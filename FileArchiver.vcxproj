@@ -1,0 +1,28 @@
+<Project>
+  <ItemGroup>
+    <ClCompile Include="source/FileArchiver/LibImpl.cpp" />
+    <ClCompile Include="source/FileArchiver/MainWindow.cpp" />
+    <ClCompile Include="source/FileArchiver/WinMain.cpp" />
+    <ClCompile Include="source/GcLib/gstd/Application.cpp" />
+    <ClCompile Include="source/GcLib/gstd/File.cpp" />
+    <ClCompile Include="source/GcLib/gstd/ArchiveTable.cpp" />
+    <ClCompile Include="source/GcLib/gstd/ArchiveWriter.cpp" />
+    <ClCompile Include="source/GcLib/gstd/ArchiveCodec.cpp" />
+    <ClCompile Include="source/GcLib/gstd/FileManager.cpp" />
+    <ClCompile Include="source/GcLib/gstd/RecordBuffer.cpp" />
+    <ClCompile Include="source/GcLib/gstd/PropertyFile.cpp" />
+    <ClCompile Include="source/GcLib/gstd/FpsController.cpp" />
+    <ClCompile Include="source/GcLib/gstd/GstdUtility.cpp" />
+    <ClCompile Include="source/GcLib/gstd/Logger.cpp" />
+    <ClCompile Include="source/GcLib/gstd/MersenneTwister.cpp" />
+    <ClCompile Include="source/GcLib/gstd/Script.cpp" />
+    <ClCompile Include="source/GcLib/gstd/ScriptValue.cpp" />
+    <ClCompile Include="source/GcLib/gstd/ScriptParser.cpp" />
+    <ClCompile Include="source/GcLib/gstd/ScriptMachine.cpp" />
+    <ClCompile Include="source/GcLib/gstd/ScriptClient.cpp" />
+    <ClCompile Include="source/GcLib/gstd/Task.cpp" />
+    <ClCompile Include="source/GcLib/gstd/Thread.cpp" />
+    <ClCompile Include="source/GcLib/gstd/Window.cpp" />
+    <ResourceCompile Include="source/FileArchiver/FileArchiver.rc" />
+  </ItemGroup>
+</Project>

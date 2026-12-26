@@ -1,0 +1,17 @@
+#ifndef DNH_REFORGE_H
+#define DNH_REFORGE_H
+#define IDI_REFORGE 201
+#define REFORGE_VERSION "1.0.0"
+#define REFORGE_NUMBERS 1,0,0,0
+#ifdef REFORGE_COMMIT
+#define REFORGE_COMMIT_JSON "\"" REFORGE_COMMIT "\""
+#define REFORGE_COMMIT_LOG REFORGE_COMMIT
+#else
+#define REFORGE_COMMIT_JSON "null"
+#define REFORGE_COMMIT_LOG "unknown"
+#endif
+#define REFORGE_ID "DanmakufuReforge " REFORGE_VERSION
+#define REFORGE_WIDE_(s) L##s
+#define REFORGE_WIDE(s) REFORGE_WIDE_(s)
+#define REFORGE_TITLE L"\u5f3e\u5e55\u98a8Reforge " REFORGE_WIDE(REFORGE_VERSION)
+#endif

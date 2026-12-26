@@ -1,0 +1,6 @@
+{"event":"start"}
+{"event":"ready"}
+{"event":"WriteLog","message":"開始\n\"テスト\""}
+{"event":"diagnostic","severity":"warning","code":"script.warning","message":"警告例","path":null,"line":null,"column":null,"vmLine":null}
+{"event":"diagnostic","severity":"error","code":"script.runtime","message":"型が一致しません","path":"C:\\作品 A\\inc\\共通.txt","line":12,"column":null,"vmLine":42}
+{"event":"exit","exitCode":5}

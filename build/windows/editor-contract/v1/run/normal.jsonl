@@ -1,0 +1,4 @@
+{"event":"start"}
+{"event":"ready"}
+{"event":"WriteLog","message":"連携確認"}
+{"event":"exit","exitCode":0}

@@ -1,0 +1,5 @@
+{"event":"start"}
+{"event":"ready"}
+{"event":"WriteLog","message":"連携確認"}
+{"event":"diagnostic","severity":"error","code":"script.runtime","message":"runtime failure","path":"C:/作品 A/runtime.txt","line":7,"column":null,"vmLine":7}
+{"event":"exit","exitCode":5}

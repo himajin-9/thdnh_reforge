@@ -1,0 +1,48 @@
+{
+  "dictionaryVersion": 1,
+  "commit": null,
+  "functions": [
+    {
+      "name": "Added",
+      "table": "demo",
+      "argc": 0,
+      "parameters": null,
+      "returns": null
+    },
+    {
+      "name": "Example",
+      "table": "demo",
+      "argc": 2,
+      "parameters": null,
+      "returns": null
+    },
+    {
+      "name": "Example",
+      "table": "other",
+      "argc": null,
+      "parameters": null,
+      "returns": null
+    },
+    {
+      "name": "NoArgs",
+      "table": "demo",
+      "argc": 0,
+      "parameters": null,
+      "returns": null
+    }
+  ],
+  "constants": [
+    {
+      "name": "NEW",
+      "table": "demo"
+    },
+    {
+      "name": "SHARED",
+      "table": "demo"
+    },
+    {
+      "name": "SHARED",
+      "table": "other"
+    }
+  ]
+}

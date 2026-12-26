@@ -1,0 +1,3 @@
+{"event":"start"}
+{"event":"diagnostic","severity":"error","code":"script.io","message":"#Include file is not found[C:/作品 A/absent.txt].\u000d\u000a(#includeで置換するファイル[C:/作品 A/absent.txt]が見つかりません)","path":"C:\\作品 A\\missing.txt","line":5,"column":null,"vmLine":5}
+{"event":"exit","exitCode":3}
