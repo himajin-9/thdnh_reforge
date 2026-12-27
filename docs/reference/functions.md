@@ -1,620 +1,580 @@
-# 関数索引 1.0.1（570件）
+# スクリプト関数索引
 
-[言語と使用例](README.md) ｜ [登録元](../../source/) 開発元 8ac407e6c011953a6f83893c5a25815f4a64b856
+Reforge 1.0.1 · 配布用ソース `66d4b383903ef7f3587757765e9a820696f4aad7` · 静的調査（実機未検証）
 
-表ごとの登録候補です。同名は登録表で区別します。分類は参照先の目安です。個別の使用可能なスクリプト種別、型、戻り値、定数値は使用例に明記したもの以外は未確認です。0 は引数なし、未確認は情報なしを示します。
+全570登録の書式、処理、戻り値と、324件の使用例を収録しています。使用例中の `id` や `graphic` などは呼び出し元で用意する変数です。矢印の右側は結果の例です。
 
-## 共通（commonFunction）
+整数は real で渡します。符号付き32ビット整数への変換では、特に記載がない限り範囲内の値の小数部をゼロ方向へ切り捨てます。「値なし」は 0、false、空文字列、空配列と区別しています。
 
-|名前|引数の数|
-|---|---|
-|<code>ClearAreaCommonData</code>|1|
-|<code>ClearCommonData</code>|0|
-|<code>CloseScript</code>|1|
-|<code>CopyCommonDataArea</code>|2|
-|<code>CreateCommonDataArea</code>|1|
-|<code>DeleteAreaCommonData</code>|2|
-|<code>DeleteCommonData</code>|1|
-|<code>GetAreaCommonData</code>|3|
-|<code>GetCommonData</code>|2|
-|<code>GetCommonDataAreaKeyList</code>|0|
-|<code>GetCommonDataValueKeyList</code>|1|
-|<code>GetCurrentDateTimeS</code>|0|
-|<code>GetCurrentScriptDirectory</code>|0|
-|<code>GetDirectoryList</code>|1|
-|<code>GetEventArgument</code>|1|
-|<code>GetEventType</code>|0|
-|<code>GetFileDirectory</code>|1|
-|<code>GetFilePathList</code>|1|
-|<code>GetMainScriptDirectory</code>|0|
-|<code>GetModuleDirectory</code>|0|
-|<code>GetOwnScriptID</code>|0|
-|<code>GetScriptArgument</code>|1|
-|<code>GetScriptArgumentCount</code>|0|
-|<code>GetScriptResult</code>|1|
-|<code>IntToString</code>|1|
-|<code>IsCloseScript</code>|1|
-|<code>IsCommonDataAreaExists</code>|1|
-|<code>LoadScript</code>|1|
-|<code>LoadScriptInThread</code>|1|
-|<code>NotifyEvent</code>|3|
-|<code>NotifyEventAll</code>|2|
-|<code>RaiseError</code>|1|
-|<code>SetAreaCommonData</code>|3|
-|<code>SetAutoDeleteObject</code>|1|
-|<code>SetCommonData</code>|2|
-|<code>SetDefaultCommonDataArea</code>|1|
-|<code>SetScriptArgument</code>|3|
-|<code>SetScriptResult</code>|1|
-|<code>SplitString</code>|2|
-|<code>StartScript</code>|1|
-|<code>ToString</code>|1|
-|<code>TrimString</code>|1|
-|<code>WriteLog</code>|1|
-|<code>acos</code>|1|
-|<code>asin</code>|1|
-|<code>atan</code>|1|
-|<code>atan2</code>|2|
-|<code>atoi</code>|1|
-|<code>ator</code>|1|
-|<code>cos</code>|1|
-|<code>itoa</code>|1|
-|<code>log</code>|1|
-|<code>log10</code>|1|
-|<code>max</code>|2|
-|<code>min</code>|2|
-|<code>rand</code>|2|
-|<code>rtoa</code>|1|
-|<code>rtos</code>|2|
-|<code>sin</code>|1|
-|<code>tan</code>|1|
-|<code>vtos</code>|2|
+[演算と配列](operations.md) | [共通機能](commonFunction.md) | [イベント](eventFunction.md) | [描画・音声・オブジェクト](dxFunction.md) | [ステージ](stgFunction.md) | [ゲーム制御](stgControlFunction.md) | [パッケージ](stgPackageFunction.md) | [自機](stgPlayerFunction.md) | [ショット](stgShotFunction.md)
 
-## 描画・音声等（dxFunction）
-
-|名前|引数の数|
-|---|---|
-|<code>CreateRenderTarget</code>|1|
-|<code>Get2DCameraAngleZ</code>|0|
-|<code>Get2DCameraRatio</code>|0|
-|<code>Get2DCameraRatioX</code>|0|
-|<code>Get2DCameraRatioY</code>|0|
-|<code>Get2DCameraX</code>|0|
-|<code>Get2DCameraY</code>|0|
-|<code>Get2dPosition</code>|3|
-|<code>GetCameraAzimuthAngle</code>|0|
-|<code>GetCameraElevationAngle</code>|0|
-|<code>GetCameraFocusX</code>|0|
-|<code>GetCameraFocusY</code>|0|
-|<code>GetCameraFocusZ</code>|0|
-|<code>GetCameraPitch</code>|0|
-|<code>GetCameraRadius</code>|0|
-|<code>GetCameraRoll</code>|0|
-|<code>GetCameraX</code>|0|
-|<code>GetCameraY</code>|0|
-|<code>GetCameraYaw</code>|0|
-|<code>GetCameraZ</code>|0|
-|<code>GetKeyState</code>|1|
-|<code>GetMouseMoveZ</code>|0|
-|<code>GetMouseState</code>|1|
-|<code>GetMouseX</code>|0|
-|<code>GetMouseY</code>|0|
-|<code>GetObject2dPosition</code>|1|
-|<code>GetObjectDistance</code>|2|
-|<code>GetScreenHeight</code>|0|
-|<code>GetScreenWidth</code>|0|
-|<code>GetTextureHeight</code>|1|
-|<code>GetTextureWidth</code>|1|
-|<code>GetTransitionRenderTargetName</code>|0|
-|<code>GetVirtualKeyState</code>|1|
-|<code>InstallFont</code>|1|
-|<code>IsPixelShaderSupported</code>|2|
-|<code>LoadSound</code>|1|
-|<code>LoadTexture</code>|1|
-|<code>LoadTextureInLoadThread</code>|1|
-|<code>ObjFileB_GetPointer</code>|1|
-|<code>ObjFileB_ReadBoolean</code>|1|
-|<code>ObjFileB_ReadByte</code>|1|
-|<code>ObjFileB_ReadDouble</code>|1|
-|<code>ObjFileB_ReadFloat</code>|1|
-|<code>ObjFileB_ReadInteger</code>|1|
-|<code>ObjFileB_ReadLong</code>|1|
-|<code>ObjFileB_ReadShort</code>|1|
-|<code>ObjFileB_ReadString</code>|2|
-|<code>ObjFileB_Seek</code>|2|
-|<code>ObjFileB_SetByteOrder</code>|2|
-|<code>ObjFileB_SetCharacterCode</code>|2|
-|<code>ObjFileT_AddLine</code>|2|
-|<code>ObjFileT_ClearLine</code>|1|
-|<code>ObjFileT_GetLineCount</code>|1|
-|<code>ObjFileT_GetLineText</code>|2|
-|<code>ObjFileT_SplitLineText</code>|3|
-|<code>ObjFile_Create</code>|1|
-|<code>ObjFile_GetSize</code>|1|
-|<code>ObjFile_Open</code>|2|
-|<code>ObjFile_OpenNW</code>|2|
-|<code>ObjFile_Store</code>|1|
-|<code>ObjMesh_Create</code>|0|
-|<code>ObjMesh_GetPath</code>|1|
-|<code>ObjMesh_Load</code>|2|
-|<code>ObjMesh_SetAlpha</code>|2|
-|<code>ObjMesh_SetAnimation</code>|3|
-|<code>ObjMesh_SetColor</code>|4|
-|<code>ObjMesh_SetCoordinate2D</code>|2|
-|<code>ObjPrim_Create</code>|1|
-|<code>ObjPrim_GetVertexCount</code>|1|
-|<code>ObjPrim_GetVertexPosition</code>|2|
-|<code>ObjPrim_SetPrimitiveType</code>|2|
-|<code>ObjPrim_SetTexture</code>|2|
-|<code>ObjPrim_SetVertexAlpha</code>|3|
-|<code>ObjPrim_SetVertexColor</code>|5|
-|<code>ObjPrim_SetVertexCount</code>|2|
-|<code>ObjPrim_SetVertexPosition</code>|5|
-|<code>ObjPrim_SetVertexUV</code>|4|
-|<code>ObjPrim_SetVertexUVT</code>|4|
-|<code>ObjRender_GetAngleX</code>|1|
-|<code>ObjRender_GetAngleY</code>|1|
-|<code>ObjRender_GetAngleZ</code>|1|
-|<code>ObjRender_GetBlendType</code>|1|
-|<code>ObjRender_GetScaleX</code>|1|
-|<code>ObjRender_GetScaleY</code>|1|
-|<code>ObjRender_GetScaleZ</code>|1|
-|<code>ObjRender_GetX</code>|1|
-|<code>ObjRender_GetY</code>|1|
-|<code>ObjRender_GetZ</code>|1|
-|<code>ObjRender_SetAlpha</code>|2|
-|<code>ObjRender_SetAngleX</code>|2|
-|<code>ObjRender_SetAngleXYZ</code>|4|
-|<code>ObjRender_SetAngleY</code>|2|
-|<code>ObjRender_SetAngleZ</code>|2|
-|<code>ObjRender_SetBlendType</code>|2|
-|<code>ObjRender_SetColor</code>|4|
-|<code>ObjRender_SetColorHSV</code>|4|
-|<code>ObjRender_SetCullingMode</code>|2|
-|<code>ObjRender_SetFogEnable</code>|2|
-|<code>ObjRender_SetPermitCamera</code>|2|
-|<code>ObjRender_SetPosition</code>|4|
-|<code>ObjRender_SetRalativeObject</code>|3|
-|<code>ObjRender_SetScaleX</code>|2|
-|<code>ObjRender_SetScaleXYZ</code>|4|
-|<code>ObjRender_SetScaleY</code>|2|
-|<code>ObjRender_SetScaleZ</code>|2|
-|<code>ObjRender_SetX</code>|2|
-|<code>ObjRender_SetY</code>|2|
-|<code>ObjRender_SetZ</code>|2|
-|<code>ObjRender_SetZTest</code>|2|
-|<code>ObjRender_SetZWrite</code>|2|
-|<code>ObjShader_Create</code>|0|
-|<code>ObjShader_ResetShader</code>|1|
-|<code>ObjShader_SetFloat</code>|3|
-|<code>ObjShader_SetFloatArray</code>|3|
-|<code>ObjShader_SetMatrix</code>|3|
-|<code>ObjShader_SetMatrixArray</code>|3|
-|<code>ObjShader_SetShaderF</code>|2|
-|<code>ObjShader_SetShaderO</code>|2|
-|<code>ObjShader_SetTechnique</code>|2|
-|<code>ObjShader_SetTexture</code>|3|
-|<code>ObjShader_SetVector</code>|6|
-|<code>ObjSound_Create</code>|0|
-|<code>ObjSound_GetVolumeRate</code>|1|
-|<code>ObjSound_IsPlaying</code>|1|
-|<code>ObjSound_Load</code>|2|
-|<code>ObjSound_Play</code>|1|
-|<code>ObjSound_SetFade</code>|2|
-|<code>ObjSound_SetLoopEnable</code>|2|
-|<code>ObjSound_SetLoopSampleCount</code>|3|
-|<code>ObjSound_SetLoopTime</code>|3|
-|<code>ObjSound_SetPanRate</code>|2|
-|<code>ObjSound_SetRestartEnable</code>|2|
-|<code>ObjSound_SetSoundDivision</code>|2|
-|<code>ObjSound_SetVolumeRate</code>|2|
-|<code>ObjSound_Stop</code>|1|
-|<code>ObjSprite2D_SetDestCenter</code>|1|
-|<code>ObjSprite2D_SetDestRect</code>|5|
-|<code>ObjSprite2D_SetSourceRect</code>|5|
-|<code>ObjSprite3D_SetBillboard</code>|2|
-|<code>ObjSprite3D_SetDestRect</code>|5|
-|<code>ObjSprite3D_SetSourceDestRect</code>|5|
-|<code>ObjSprite3D_SetSourceRect</code>|5|
-|<code>ObjSpriteList2D_AddVertex</code>|1|
-|<code>ObjSpriteList2D_ClearVertexCount</code>|1|
-|<code>ObjSpriteList2D_CloseVertex</code>|1|
-|<code>ObjSpriteList2D_SetDestCenter</code>|1|
-|<code>ObjSpriteList2D_SetDestRect</code>|5|
-|<code>ObjSpriteList2D_SetSourceRect</code>|5|
-|<code>ObjText_Create</code>|0|
-|<code>ObjText_GetTextLength</code>|1|
-|<code>ObjText_GetTextLengthCU</code>|1|
-|<code>ObjText_GetTextLengthCUL</code>|1|
-|<code>ObjText_GetTotalHeight</code>|1|
-|<code>ObjText_GetTotalWidth</code>|1|
-|<code>ObjText_SetAutoTransCenter</code>|2|
-|<code>ObjText_SetFontBold</code>|2|
-|<code>ObjText_SetFontBorderColor</code>|4|
-|<code>ObjText_SetFontBorderType</code>|2|
-|<code>ObjText_SetFontBorderWidth</code>|2|
-|<code>ObjText_SetFontColorBottom</code>|4|
-|<code>ObjText_SetFontColorTop</code>|4|
-|<code>ObjText_SetFontSize</code>|2|
-|<code>ObjText_SetFontType</code>|2|
-|<code>ObjText_SetHorizontalAlignment</code>|2|
-|<code>ObjText_SetLinePitch</code>|2|
-|<code>ObjText_SetMaxHeight</code>|2|
-|<code>ObjText_SetMaxWidth</code>|2|
-|<code>ObjText_SetSidePitch</code>|2|
-|<code>ObjText_SetSyntacticAnalysis</code>|2|
-|<code>ObjText_SetText</code>|2|
-|<code>ObjText_SetTransCenter</code>|3|
-|<code>ObjText_SetVertexColor</code>|5|
-|<code>ObjTrajectory3D_SetAlphaVariation</code>|2|
-|<code>ObjTrajectory3D_SetComplementCount</code>|2|
-|<code>ObjTrajectory3D_SetInitialPoint</code>|7|
-|<code>Obj_Delete</code>|1|
-|<code>Obj_DeleteValue</code>|2|
-|<code>Obj_GetRenderPriority</code>|1|
-|<code>Obj_GetRenderPriorityI</code>|1|
-|<code>Obj_GetType</code>|1|
-|<code>Obj_GetValue</code>|2|
-|<code>Obj_GetValueD</code>|3|
-|<code>Obj_IsDeleted</code>|1|
-|<code>Obj_IsValueExists</code>|2|
-|<code>Obj_IsVisible</code>|1|
-|<code>Obj_SetRenderPriority</code>|2|
-|<code>Obj_SetRenderPriorityI</code>|2|
-|<code>Obj_SetValue</code>|3|
-|<code>Obj_SetVisible</code>|2|
-|<code>PlayBGM</code>|3|
-|<code>PlaySE</code>|1|
-|<code>RemoveSound</code>|1|
-|<code>RemoveTexture</code>|1|
-|<code>Reset2DCamera</code>|0|
-|<code>ResetShader</code>|2|
-|<code>ResetShaderI</code>|2|
-|<code>SaveRenderedTextureA1</code>|2|
-|<code>SaveRenderedTextureA2</code>|6|
-|<code>Set2DCameraAngleZ</code>|1|
-|<code>Set2DCameraFocusX</code>|1|
-|<code>Set2DCameraFocusY</code>|1|
-|<code>Set2DCameraRatio</code>|1|
-|<code>Set2DCameraRatioX</code>|1|
-|<code>Set2DCameraRatioY</code>|1|
-|<code>SetCameraAzimuthAngle</code>|1|
-|<code>SetCameraElevationAngle</code>|1|
-|<code>SetCameraFocusX</code>|1|
-|<code>SetCameraFocusXYZ</code>|3|
-|<code>SetCameraFocusY</code>|1|
-|<code>SetCameraFocusZ</code>|1|
-|<code>SetCameraPerspectiveClip</code>|2|
-|<code>SetCameraPitch</code>|1|
-|<code>SetCameraRadius</code>|1|
-|<code>SetCameraRoll</code>|1|
-|<code>SetCameraYaw</code>|1|
-|<code>SetFogEnable</code>|1|
-|<code>SetFogParam</code>|5|
-|<code>SetRenderTarget</code>|1|
-|<code>SetShader</code>|3|
-|<code>SetShaderI</code>|3|
-|<code>SetVirtualKeyState</code>|2|
-|<code>StopSound</code>|1|
-
-## イベント（eventFunction）
-
-|名前|引数の数|
-|---|---|
-|<code>EndScript</code>|0|
-|<code>GetEventValue</code>|1|
-|<code>GetTarget</code>|0|
-|<code>IsSkip</code>|0|
-|<code>SetEventValue</code>|2|
-
-## VM 演算（operations）
-
-|名前|引数の数|
-|---|---|
-|<code>absolute</code>|1|
-|<code>add</code>|2|
-|<code>append</code>|2|
-|<code>assert</code>|2|
-|<code>ceil</code>|1|
-|<code>compare</code>|2|
-|<code>concatenate</code>|2|
-|<code>divide</code>|2|
-|<code>erase</code>|2|
-|<code>floor</code>|1|
-|<code>index!</code>|2|
-|<code>index_</code>|2|
-|<code>length</code>|1|
-|<code>modc</code>|2|
-|<code>multiply</code>|2|
-|<code>negative</code>|1|
-|<code>not</code>|1|
-|<code>power</code>|2|
-|<code>predecessor</code>|1|
-|<code>remainder</code>|2|
-|<code>round</code>|1|
-|<code>slice</code>|3|
-|<code>subtract</code>|2|
-|<code>successor</code>|1|
-|<code>trunc</code>|1|
-|<code>truncate</code>|1|
-
-## 進行制御（stgControlFunction）
-
-|名前|引数の数|
-|---|---|
-|<code>AddArchiveFile</code>|1|
-|<code>AddGraze</code>|1|
-|<code>AddPoint</code>|1|
-|<code>AddReplayTargetVirtualKey</code>|1|
-|<code>AddScore</code>|1|
-|<code>AddVirtualKey</code>|3|
-|<code>ClearInvalidRenderPriority</code>|0|
-|<code>GetCurrentFps</code>|0|
-|<code>GetFreePlayerScriptCount</code>|0|
-|<code>GetFreePlayerScriptInfo</code>|2|
-|<code>GetGraze</code>|0|
-|<code>GetLoadFreePlayerScriptList</code>|0|
-|<code>GetMainPackageScriptPath</code>|0|
-|<code>GetPackageTime</code>|0|
-|<code>GetPlayerID</code>|0|
-|<code>GetPlayerReplayName</code>|0|
-|<code>GetPoint</code>|0|
-|<code>GetReplayInfo</code>|2|
-|<code>GetReplayUserData</code>|2|
-|<code>GetReservedRenderTargetName</code>|1|
-|<code>GetScore</code>|0|
-|<code>GetScriptInfoA1</code>|2|
-|<code>GetScriptPathList</code>|2|
-|<code>GetStageTime</code>|0|
-|<code>GetStageTimeF</code>|0|
-|<code>GetStgFrameHeight</code>|0|
-|<code>GetStgFrameLeft</code>|0|
-|<code>GetStgFrameTop</code>|0|
-|<code>GetStgFrameWidth</code>|0|
-|<code>GetValidReplayIndices</code>|0|
-|<code>IsReplay</code>|0|
-|<code>IsReplayUserDataExists</code>|2|
-|<code>IsValidReplayIndex</code>|1|
-|<code>LoadCommonDataAreaA1</code>|1|
-|<code>LoadCommonDataAreaA2</code>|2|
-|<code>LoadReplayList</code>|0|
-|<code>RenderToTextureA1</code>|4|
-|<code>RenderToTextureB1</code>|3|
-|<code>SaveCommonDataAreaA1</code>|1|
-|<code>SaveCommonDataAreaA2</code>|2|
-|<code>SaveReplay</code>|2|
-|<code>SaveSnapShotA1</code>|1|
-|<code>SaveSnapShotA2</code>|5|
-|<code>SetEndSceneScriptPath</code>|1|
-|<code>SetInvalidRenderPriorityA1</code>|2|
-|<code>SetPauseScriptPath</code>|1|
-|<code>SetReplayInfo</code>|2|
-|<code>SetReplaySaveSceneScriptPath</code>|1|
-|<code>SetReplayUserData</code>|2|
-|<code>SetSkipModeKey</code>|1|
-
-## ステージ（stgFunction）
-
-|名前|引数の数|
-|---|---|
-|<code>CancelCollectItems</code>|0|
-|<code>CloseStgScene</code>|0|
-|<code>CollectAllItems</code>|0|
-|<code>CollectItemsByType</code>|1|
-|<code>CollectItemsInCircle</code>|3|
-|<code>CreateCurveLaserA1</code>|8|
-|<code>CreateItemA1</code>|4|
-|<code>CreateItemA2</code>|6|
-|<code>CreateItemScore</code>|3|
-|<code>CreateItemU1</code>|4|
-|<code>CreateItemU2</code>|6|
-|<code>CreateLooseLaserA1</code>|8|
-|<code>CreateShotA1</code>|6|
-|<code>CreateShotA2</code>|8|
-|<code>CreateShotB1</code>|6|
-|<code>CreateShotB2</code>|10|
-|<code>CreateShotOA1</code>|5|
-|<code>CreateShotOB1</code>|5|
-|<code>CreateStraightLaserA1</code>|8|
-|<code>DeleteShotAll</code>|2|
-|<code>DeleteShotInCircle</code>|5|
-|<code>GetAllEnemyID</code>|0|
-|<code>GetAllEnemyIntersectionPosition</code>|0|
-|<code>GetAngleToPlayer</code>|1|
-|<code>GetCameraFocusPermitPriorityI</code>|0|
-|<code>GetEnemyBossObjectID</code>|0|
-|<code>GetEnemyBossSceneObjectID</code>|0|
-|<code>GetEnemyIntersectionPosition</code>|3|
-|<code>GetEnemyIntersectionPositionByIdA1</code>|1|
-|<code>GetEnemyIntersectionPositionByIdA2</code>|3|
-|<code>GetIntersectionRegistedEnemyID</code>|0|
-|<code>GetItemRenderPriorityI</code>|0|
-|<code>GetMainStgScriptDirectory</code>|0|
-|<code>GetMainStgScriptPath</code>|0|
-|<code>GetPlayerClip</code>|0|
-|<code>GetPlayerDownStateFrame</code>|0|
-|<code>GetPlayerInvincibilityFrame</code>|0|
-|<code>GetPlayerLife</code>|0|
-|<code>GetPlayerObjectID</code>|0|
-|<code>GetPlayerPower</code>|0|
-|<code>GetPlayerRebirthFrame</code>|0|
-|<code>GetPlayerRenderPriorityI</code>|0|
-|<code>GetPlayerScriptID</code>|0|
-|<code>GetPlayerSpeed</code>|0|
-|<code>GetPlayerSpell</code>|0|
-|<code>GetPlayerState</code>|0|
-|<code>GetPlayerX</code>|0|
-|<code>GetPlayerY</code>|0|
-|<code>GetReplayFps</code>|0|
-|<code>GetShotCount</code>|1|
-|<code>GetShotDataInfoA1</code>|3|
-|<code>GetShotIdInCircleA1</code>|3|
-|<code>GetShotIdInCircleA2</code>|4|
-|<code>GetShotRenderPriorityI</code>|0|
-|<code>GetStgFrameRenderPriorityMaxI</code>|0|
-|<code>GetStgFrameRenderPriorityMinI</code>|0|
-|<code>IsIntersected_Line_Circle</code>|8|
-|<code>IsIntersected_Obj_Obj</code>|2|
-|<code>IsPermitPlayerShot</code>|0|
-|<code>IsPermitPlayerSpell</code>|0|
-|<code>IsPlayerLastSpellWait</code>|0|
-|<code>IsPlayerSpellActive</code>|0|
-|<code>LoadCommonDataAreaFromReplayFile</code>|1|
-|<code>LoadEnemyShotData</code>|1|
-|<code>LoadItemData</code>|1|
-|<code>ObjCol_GetIntersectedCount</code>|1|
-|<code>ObjCol_GetListOfIntersectedEnemyID</code>|1|
-|<code>ObjCol_IsIntersected</code>|1|
-|<code>ObjCrLaser_SetTipDecrement</code>|2|
-|<code>ObjEnemyBossScene_Add</code>|3|
-|<code>ObjEnemyBossScene_Create</code>|0|
-|<code>ObjEnemyBossScene_GetInfo</code>|2|
-|<code>ObjEnemyBossScene_LoadInThread</code>|1|
-|<code>ObjEnemyBossScene_Regist</code>|1|
-|<code>ObjEnemyBossScene_SetSpellTimer</code>|2|
-|<code>ObjEnemyBossScene_StartSpell</code>|1|
-|<code>ObjEnemy_AddIntersectionCircleA</code>|4|
-|<code>ObjEnemy_AddLife</code>|2|
-|<code>ObjEnemy_Create</code>|1|
-|<code>ObjEnemy_GetInfo</code>|2|
-|<code>ObjEnemy_Regist</code>|1|
-|<code>ObjEnemy_SetDamageRate</code>|3|
-|<code>ObjEnemy_SetIntersectionCircleToPlayer</code>|4|
-|<code>ObjEnemy_SetIntersectionCircleToShot</code>|4|
-|<code>ObjEnemy_SetLife</code>|2|
-|<code>ObjItem_Create</code>|1|
-|<code>ObjItem_GetInfo</code>|2|
-|<code>ObjItem_Regist</code>|1|
-|<code>ObjItem_SetAutoCollectEnable</code>|2|
-|<code>ObjItem_SetDefinedMovePatternA1</code>|2|
-|<code>ObjItem_SetItemID</code>|2|
-|<code>ObjItem_SetRenderScoreEnable</code>|2|
-|<code>ObjLaser_GetIntersectionWidth</code>|1|
-|<code>ObjLaser_GetLength</code>|1|
-|<code>ObjLaser_GetRenderWidth</code>|1|
-|<code>ObjLaser_SetGrazeInvalidFrame</code>|2|
-|<code>ObjLaser_SetIntersectionWidth</code>|2|
-|<code>ObjLaser_SetInvalidLength</code>|3|
-|<code>ObjLaser_SetItemDistance</code>|2|
-|<code>ObjLaser_SetLength</code>|2|
-|<code>ObjLaser_SetRenderWidth</code>|2|
-|<code>ObjMove_AddPatternA1</code>|4|
-|<code>ObjMove_AddPatternA2</code>|7|
-|<code>ObjMove_AddPatternA3</code>|8|
-|<code>ObjMove_AddPatternA4</code>|9|
-|<code>ObjMove_AddPatternB1</code>|4|
-|<code>ObjMove_AddPatternB2</code>|8|
-|<code>ObjMove_AddPatternB3</code>|9|
-|<code>ObjMove_GetAngle</code>|1|
-|<code>ObjMove_GetSpeed</code>|1|
-|<code>ObjMove_GetX</code>|1|
-|<code>ObjMove_GetY</code>|1|
-|<code>ObjMove_SetAcceleration</code>|2|
-|<code>ObjMove_SetAngle</code>|2|
-|<code>ObjMove_SetAngularVelocity</code>|2|
-|<code>ObjMove_SetDestAtFrame</code>|4|
-|<code>ObjMove_SetDestAtSpeed</code>|4|
-|<code>ObjMove_SetDestAtWeight</code>|5|
-|<code>ObjMove_SetMaxSpeed</code>|2|
-|<code>ObjMove_SetPosition</code>|3|
-|<code>ObjMove_SetSpeed</code>|2|
-|<code>ObjMove_SetX</code>|2|
-|<code>ObjMove_SetY</code>|2|
-|<code>ObjPlayer_AddIntersectionCircleA1</code>|5|
-|<code>ObjPlayer_AddIntersectionCircleA2</code>|4|
-|<code>ObjPlayer_ClearIntersection</code>|1|
-|<code>ObjShot_AddShotA1</code>|3|
-|<code>ObjShot_AddShotA2</code>|5|
-|<code>ObjShot_Create</code>|1|
-|<code>ObjShot_FadeDelete</code>|1|
-|<code>ObjShot_GetDamage</code>|1|
-|<code>ObjShot_GetDelay</code>|1|
-|<code>ObjShot_GetImageID</code>|1|
-|<code>ObjShot_GetPenetration</code>|1|
-|<code>ObjShot_IsSpellResist</code>|1|
-|<code>ObjShot_Regist</code>|1|
-|<code>ObjShot_SetAutoDelete</code>|2|
-|<code>ObjShot_SetDamage</code>|2|
-|<code>ObjShot_SetDelay</code>|2|
-|<code>ObjShot_SetDeleteFrame</code>|2|
-|<code>ObjShot_SetEraseShot</code>|2|
-|<code>ObjShot_SetGraphic</code>|2|
-|<code>ObjShot_SetIntersectionCircleA1</code>|2|
-|<code>ObjShot_SetIntersectionCircleA2</code>|4|
-|<code>ObjShot_SetIntersectionEnable</code>|2|
-|<code>ObjShot_SetIntersectionLine</code>|6|
-|<code>ObjShot_SetItemChange</code>|2|
-|<code>ObjShot_SetPenetration</code>|2|
-|<code>ObjShot_SetSourceBlendType</code>|2|
-|<code>ObjShot_SetSpellFactor</code>|2|
-|<code>ObjShot_SetSpellResist</code>|2|
-|<code>ObjShot_ToItem</code>|1|
-|<code>ObjStLaser_GetAngle</code>|1|
-|<code>ObjStLaser_SetAngle</code>|2|
-|<code>ObjStLaser_SetSource</code>|2|
-|<code>ReloadEnemyShotData</code>|1|
-|<code>ReloadItemData</code>|1|
-|<code>SaveCommonDataAreaToReplayFile</code>|1|
-|<code>SetDefaultBonusItemEnable</code>|1|
-|<code>SetForbidPlayerShot</code>|1|
-|<code>SetForbidPlayerSpell</code>|1|
-|<code>SetItemRenderPriorityI</code>|1|
-|<code>SetPlayerAutoItemCollectLine</code>|1|
-|<code>SetPlayerClip</code>|4|
-|<code>SetPlayerDownStateFrame</code>|1|
-|<code>SetPlayerInvincibilityFrame</code>|1|
-|<code>SetPlayerLife</code>|1|
-|<code>SetPlayerPower</code>|1|
-|<code>SetPlayerRebirthFrame</code>|1|
-|<code>SetPlayerRebirthLossFrame</code>|1|
-|<code>SetPlayerSpeed</code>|2|
-|<code>SetPlayerSpell</code>|1|
-|<code>SetShotAutoDeleteClip</code>|4|
-|<code>SetShotIntersectionCircle</code>|3|
-|<code>SetShotIntersectionLine</code>|5|
-|<code>SetShotRenderPriorityI</code>|1|
-|<code>SetStgFrame</code>|6|
-|<code>StartItemScript</code>|1|
-|<code>StartShotScript</code>|1|
-|<code>StartSlow</code>|2|
-|<code>StopSlow</code>|1|
-
-## パッケージ（stgPackageFunction）
-
-|名前|引数の数|
-|---|---|
-|<code>ClosePackage</code>|0|
-|<code>FinalizeStageScene</code>|0|
-|<code>GetStageSceneResult</code>|0|
-|<code>GetStageSceneState</code>|0|
-|<code>InitializeStageScene</code>|0|
-|<code>PauseStageScene</code>|1|
-|<code>SetStageIndex</code>|1|
-|<code>SetStageMainScript</code>|1|
-|<code>SetStagePlayerScript</code>|1|
-|<code>SetStageReplayFile</code>|1|
-|<code>StartStageScene</code>|0|
-|<code>TerminateStageScene</code>|0|
-
-## 自機（stgPlayerFunction）
-
-|名前|引数の数|
-|---|---|
-|<code>CallSpell</code>|0|
-|<code>CreatePlayerShotA1</code>|7|
-|<code>GetSpellManageObject</code>|0|
-|<code>LoadPlayerShotData</code>|1|
-|<code>ObjSpell_Create</code>|0|
-|<code>ObjSpell_Regist</code>|1|
-|<code>ObjSpell_SetDamage</code>|2|
-|<code>ObjSpell_SetEraseShot</code>|2|
-|<code>ObjSpell_SetIntersectionCircle</code>|4|
-|<code>ObjSpell_SetIntersectionLine</code>|6|
-|<code>ObjSpell_SetPenetration</code>|2|
-|<code>ReloadPlayerShotData</code>|1|
-
-## 弾（stgShotFunction）
-
-|名前|引数の数|
-|---|---|
-|<code>SetShotDeleteEventEnable</code>|2|
+- [AddArchiveFile](stgControlFunction.md#stgControlFunction-AddArchiveFile) · ゲーム制御 · 1 引数
+- [AddGraze](stgControlFunction.md#stgControlFunction-AddGraze) · ゲーム制御 · 1 引数
+- [AddPoint](stgControlFunction.md#stgControlFunction-AddPoint) · ゲーム制御 · 1 引数
+- [AddReplayTargetVirtualKey](stgControlFunction.md#stgControlFunction-AddReplayTargetVirtualKey) · ゲーム制御 · 1 引数
+- [AddScore](stgControlFunction.md#stgControlFunction-AddScore) · ゲーム制御 · 1 引数
+- [AddVirtualKey](stgControlFunction.md#stgControlFunction-AddVirtualKey) · ゲーム制御 · 3 引数
+- [CallSpell](stgPlayerFunction.md#stgPlayerFunction-CallSpell) · 自機 · 0 引数
+- [CancelCollectItems](stgFunction.md#stgFunction-CancelCollectItems) · ステージ · 0 引数
+- [ClearAreaCommonData](commonFunction.md#commonFunction-ClearAreaCommonData) · 共通機能 · 1 引数
+- [ClearCommonData](commonFunction.md#commonFunction-ClearCommonData) · 共通機能 · 0 引数
+- [ClearInvalidRenderPriority](stgControlFunction.md#stgControlFunction-ClearInvalidRenderPriority) · ゲーム制御 · 0 引数
+- [ClosePackage](stgPackageFunction.md#stgPackageFunction-ClosePackage) · パッケージ · 0 引数
+- [CloseScript](commonFunction.md#commonFunction-CloseScript) · 共通機能 · 1 引数
+- [CloseStgScene](stgFunction.md#stgFunction-CloseStgScene) · ステージ · 0 引数
+- [CollectAllItems](stgFunction.md#stgFunction-CollectAllItems) · ステージ · 0 引数
+- [CollectItemsByType](stgFunction.md#stgFunction-CollectItemsByType) · ステージ · 1 引数
+- [CollectItemsInCircle](stgFunction.md#stgFunction-CollectItemsInCircle) · ステージ · 3 引数
+- [CopyCommonDataArea](commonFunction.md#commonFunction-CopyCommonDataArea) · 共通機能 · 2 引数
+- [CreateCommonDataArea](commonFunction.md#commonFunction-CreateCommonDataArea) · 共通機能 · 1 引数
+- [CreateCurveLaserA1](stgFunction.md#stgFunction-CreateCurveLaserA1) · ステージ · 8 引数
+- [CreateItemA1](stgFunction.md#stgFunction-CreateItemA1) · ステージ · 4 引数
+- [CreateItemA2](stgFunction.md#stgFunction-CreateItemA2) · ステージ · 6 引数
+- [CreateItemScore](stgFunction.md#stgFunction-CreateItemScore) · ステージ · 3 引数
+- [CreateItemU1](stgFunction.md#stgFunction-CreateItemU1) · ステージ · 4 引数
+- [CreateItemU2](stgFunction.md#stgFunction-CreateItemU2) · ステージ · 6 引数
+- [CreateLooseLaserA1](stgFunction.md#stgFunction-CreateLooseLaserA1) · ステージ · 8 引数
+- [CreatePlayerShotA1](stgPlayerFunction.md#stgPlayerFunction-CreatePlayerShotA1) · 自機 · 7 引数
+- [CreateRenderTarget](dxFunction.md#dxFunction-CreateRenderTarget) · 描画・音声・オブジェクト · 1 引数
+- [CreateShotA1](stgFunction.md#stgFunction-CreateShotA1) · ステージ · 6 引数
+- [CreateShotA2](stgFunction.md#stgFunction-CreateShotA2) · ステージ · 8 引数
+- [CreateShotB1](stgFunction.md#stgFunction-CreateShotB1) · ステージ · 6 引数
+- [CreateShotB2](stgFunction.md#stgFunction-CreateShotB2) · ステージ · 10 引数
+- [CreateShotOA1](stgFunction.md#stgFunction-CreateShotOA1) · ステージ · 5 引数
+- [CreateShotOB1](stgFunction.md#stgFunction-CreateShotOB1) · ステージ · 5 引数
+- [CreateStraightLaserA1](stgFunction.md#stgFunction-CreateStraightLaserA1) · ステージ · 8 引数
+- [DeleteAreaCommonData](commonFunction.md#commonFunction-DeleteAreaCommonData) · 共通機能 · 2 引数
+- [DeleteCommonData](commonFunction.md#commonFunction-DeleteCommonData) · 共通機能 · 1 引数
+- [DeleteShotAll](stgFunction.md#stgFunction-DeleteShotAll) · ステージ · 2 引数
+- [DeleteShotInCircle](stgFunction.md#stgFunction-DeleteShotInCircle) · ステージ · 5 引数
+- [EndScript](eventFunction.md#eventFunction-EndScript) · イベント · 0 引数
+- [FinalizeStageScene](stgPackageFunction.md#stgPackageFunction-FinalizeStageScene) · パッケージ · 0 引数
+- [Get2DCameraAngleZ](dxFunction.md#dxFunction-Get2DCameraAngleZ) · 描画・音声・オブジェクト · 0 引数
+- [Get2DCameraRatio](dxFunction.md#dxFunction-Get2DCameraRatio) · 描画・音声・オブジェクト · 0 引数
+- [Get2DCameraRatioX](dxFunction.md#dxFunction-Get2DCameraRatioX) · 描画・音声・オブジェクト · 0 引数
+- [Get2DCameraRatioY](dxFunction.md#dxFunction-Get2DCameraRatioY) · 描画・音声・オブジェクト · 0 引数
+- [Get2DCameraX](dxFunction.md#dxFunction-Get2DCameraX) · 描画・音声・オブジェクト · 0 引数
+- [Get2DCameraY](dxFunction.md#dxFunction-Get2DCameraY) · 描画・音声・オブジェクト · 0 引数
+- [Get2dPosition](dxFunction.md#dxFunction-Get2dPosition) · 描画・音声・オブジェクト · 3 引数
+- [GetAllEnemyID](stgFunction.md#stgFunction-GetAllEnemyID) · ステージ · 0 引数
+- [GetAllEnemyIntersectionPosition](stgFunction.md#stgFunction-GetAllEnemyIntersectionPosition) · ステージ · 0 引数
+- [GetAngleToPlayer](stgFunction.md#stgFunction-GetAngleToPlayer) · ステージ · 1 引数
+- [GetAreaCommonData](commonFunction.md#commonFunction-GetAreaCommonData) · 共通機能 · 3 引数
+- [GetCameraAzimuthAngle](dxFunction.md#dxFunction-GetCameraAzimuthAngle) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraElevationAngle](dxFunction.md#dxFunction-GetCameraElevationAngle) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraFocusPermitPriorityI](stgFunction.md#stgFunction-GetCameraFocusPermitPriorityI) · ステージ · 0 引数
+- [GetCameraFocusX](dxFunction.md#dxFunction-GetCameraFocusX) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraFocusY](dxFunction.md#dxFunction-GetCameraFocusY) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraFocusZ](dxFunction.md#dxFunction-GetCameraFocusZ) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraPitch](dxFunction.md#dxFunction-GetCameraPitch) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraRadius](dxFunction.md#dxFunction-GetCameraRadius) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraRoll](dxFunction.md#dxFunction-GetCameraRoll) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraX](dxFunction.md#dxFunction-GetCameraX) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraY](dxFunction.md#dxFunction-GetCameraY) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraYaw](dxFunction.md#dxFunction-GetCameraYaw) · 描画・音声・オブジェクト · 0 引数
+- [GetCameraZ](dxFunction.md#dxFunction-GetCameraZ) · 描画・音声・オブジェクト · 0 引数
+- [GetCommonData](commonFunction.md#commonFunction-GetCommonData) · 共通機能 · 2 引数
+- [GetCommonDataAreaKeyList](commonFunction.md#commonFunction-GetCommonDataAreaKeyList) · 共通機能 · 0 引数
+- [GetCommonDataValueKeyList](commonFunction.md#commonFunction-GetCommonDataValueKeyList) · 共通機能 · 1 引数
+- [GetCurrentDateTimeS](commonFunction.md#commonFunction-GetCurrentDateTimeS) · 共通機能 · 0 引数
+- [GetCurrentFps](stgControlFunction.md#stgControlFunction-GetCurrentFps) · ゲーム制御 · 0 引数
+- [GetCurrentScriptDirectory](commonFunction.md#commonFunction-GetCurrentScriptDirectory) · 共通機能 · 0 引数
+- [GetDirectoryList](commonFunction.md#commonFunction-GetDirectoryList) · 共通機能 · 1 引数
+- [GetEnemyBossObjectID](stgFunction.md#stgFunction-GetEnemyBossObjectID) · ステージ · 0 引数
+- [GetEnemyBossSceneObjectID](stgFunction.md#stgFunction-GetEnemyBossSceneObjectID) · ステージ · 0 引数
+- [GetEnemyIntersectionPosition](stgFunction.md#stgFunction-GetEnemyIntersectionPosition) · ステージ · 3 引数
+- [GetEnemyIntersectionPositionByIdA1](stgFunction.md#stgFunction-GetEnemyIntersectionPositionByIdA1) · ステージ · 1 引数
+- [GetEnemyIntersectionPositionByIdA2](stgFunction.md#stgFunction-GetEnemyIntersectionPositionByIdA2) · ステージ · 3 引数
+- [GetEventArgument](commonFunction.md#commonFunction-GetEventArgument) · 共通機能 · 1 引数
+- [GetEventType](commonFunction.md#commonFunction-GetEventType) · 共通機能 · 0 引数
+- [GetEventValue](eventFunction.md#eventFunction-GetEventValue) · イベント · 1 引数
+- [GetFileDirectory](commonFunction.md#commonFunction-GetFileDirectory) · 共通機能 · 1 引数
+- [GetFilePathList](commonFunction.md#commonFunction-GetFilePathList) · 共通機能 · 1 引数
+- [GetFreePlayerScriptCount](stgControlFunction.md#stgControlFunction-GetFreePlayerScriptCount) · ゲーム制御 · 0 引数
+- [GetFreePlayerScriptInfo](stgControlFunction.md#stgControlFunction-GetFreePlayerScriptInfo) · ゲーム制御 · 2 引数
+- [GetGraze](stgControlFunction.md#stgControlFunction-GetGraze) · ゲーム制御 · 0 引数
+- [GetIntersectionRegistedEnemyID](stgFunction.md#stgFunction-GetIntersectionRegistedEnemyID) · ステージ · 0 引数
+- [GetItemRenderPriorityI](stgFunction.md#stgFunction-GetItemRenderPriorityI) · ステージ · 0 引数
+- [GetKeyState](dxFunction.md#dxFunction-GetKeyState) · 描画・音声・オブジェクト · 1 引数
+- [GetLoadFreePlayerScriptList](stgControlFunction.md#stgControlFunction-GetLoadFreePlayerScriptList) · ゲーム制御 · 0 引数
+- [GetMainPackageScriptPath](stgControlFunction.md#stgControlFunction-GetMainPackageScriptPath) · ゲーム制御 · 0 引数
+- [GetMainScriptDirectory](commonFunction.md#commonFunction-GetMainScriptDirectory) · 共通機能 · 0 引数
+- [GetMainStgScriptDirectory](stgFunction.md#stgFunction-GetMainStgScriptDirectory) · ステージ · 0 引数
+- [GetMainStgScriptPath](stgFunction.md#stgFunction-GetMainStgScriptPath) · ステージ · 0 引数
+- [GetModuleDirectory](commonFunction.md#commonFunction-GetModuleDirectory) · 共通機能 · 0 引数
+- [GetMouseMoveZ](dxFunction.md#dxFunction-GetMouseMoveZ) · 描画・音声・オブジェクト · 0 引数
+- [GetMouseState](dxFunction.md#dxFunction-GetMouseState) · 描画・音声・オブジェクト · 1 引数
+- [GetMouseX](dxFunction.md#dxFunction-GetMouseX) · 描画・音声・オブジェクト · 0 引数
+- [GetMouseY](dxFunction.md#dxFunction-GetMouseY) · 描画・音声・オブジェクト · 0 引数
+- [GetObject2dPosition](dxFunction.md#dxFunction-GetObject2dPosition) · 描画・音声・オブジェクト · 1 引数
+- [GetObjectDistance](dxFunction.md#dxFunction-GetObjectDistance) · 描画・音声・オブジェクト · 2 引数
+- [GetOwnScriptID](commonFunction.md#commonFunction-GetOwnScriptID) · 共通機能 · 0 引数
+- [GetPackageTime](stgControlFunction.md#stgControlFunction-GetPackageTime) · ゲーム制御 · 0 引数
+- [GetPlayerClip](stgFunction.md#stgFunction-GetPlayerClip) · ステージ · 0 引数
+- [GetPlayerDownStateFrame](stgFunction.md#stgFunction-GetPlayerDownStateFrame) · ステージ · 0 引数
+- [GetPlayerID](stgControlFunction.md#stgControlFunction-GetPlayerID) · ゲーム制御 · 0 引数
+- [GetPlayerInvincibilityFrame](stgFunction.md#stgFunction-GetPlayerInvincibilityFrame) · ステージ · 0 引数
+- [GetPlayerLife](stgFunction.md#stgFunction-GetPlayerLife) · ステージ · 0 引数
+- [GetPlayerObjectID](stgFunction.md#stgFunction-GetPlayerObjectID) · ステージ · 0 引数
+- [GetPlayerPower](stgFunction.md#stgFunction-GetPlayerPower) · ステージ · 0 引数
+- [GetPlayerRebirthFrame](stgFunction.md#stgFunction-GetPlayerRebirthFrame) · ステージ · 0 引数
+- [GetPlayerRenderPriorityI](stgFunction.md#stgFunction-GetPlayerRenderPriorityI) · ステージ · 0 引数
+- [GetPlayerReplayName](stgControlFunction.md#stgControlFunction-GetPlayerReplayName) · ゲーム制御 · 0 引数
+- [GetPlayerScriptID](stgFunction.md#stgFunction-GetPlayerScriptID) · ステージ · 0 引数
+- [GetPlayerSpeed](stgFunction.md#stgFunction-GetPlayerSpeed) · ステージ · 0 引数
+- [GetPlayerSpell](stgFunction.md#stgFunction-GetPlayerSpell) · ステージ · 0 引数
+- [GetPlayerState](stgFunction.md#stgFunction-GetPlayerState) · ステージ · 0 引数
+- [GetPlayerX](stgFunction.md#stgFunction-GetPlayerX) · ステージ · 0 引数
+- [GetPlayerY](stgFunction.md#stgFunction-GetPlayerY) · ステージ · 0 引数
+- [GetPoint](stgControlFunction.md#stgControlFunction-GetPoint) · ゲーム制御 · 0 引数
+- [GetReplayFps](stgFunction.md#stgFunction-GetReplayFps) · ステージ · 0 引数
+- [GetReplayInfo](stgControlFunction.md#stgControlFunction-GetReplayInfo) · ゲーム制御 · 2 引数
+- [GetReplayUserData](stgControlFunction.md#stgControlFunction-GetReplayUserData) · ゲーム制御 · 2 引数
+- [GetReservedRenderTargetName](stgControlFunction.md#stgControlFunction-GetReservedRenderTargetName) · ゲーム制御 · 1 引数
+- [GetScore](stgControlFunction.md#stgControlFunction-GetScore) · ゲーム制御 · 0 引数
+- [GetScreenHeight](dxFunction.md#dxFunction-GetScreenHeight) · 描画・音声・オブジェクト · 0 引数
+- [GetScreenWidth](dxFunction.md#dxFunction-GetScreenWidth) · 描画・音声・オブジェクト · 0 引数
+- [GetScriptArgument](commonFunction.md#commonFunction-GetScriptArgument) · 共通機能 · 1 引数
+- [GetScriptArgumentCount](commonFunction.md#commonFunction-GetScriptArgumentCount) · 共通機能 · 0 引数
+- [GetScriptInfoA1](stgControlFunction.md#stgControlFunction-GetScriptInfoA1) · ゲーム制御 · 2 引数
+- [GetScriptPathList](stgControlFunction.md#stgControlFunction-GetScriptPathList) · ゲーム制御 · 2 引数
+- [GetScriptResult](commonFunction.md#commonFunction-GetScriptResult) · 共通機能 · 1 引数
+- [GetShotCount](stgFunction.md#stgFunction-GetShotCount) · ステージ · 1 引数
+- [GetShotDataInfoA1](stgFunction.md#stgFunction-GetShotDataInfoA1) · ステージ · 3 引数
+- [GetShotIdInCircleA1](stgFunction.md#stgFunction-GetShotIdInCircleA1) · ステージ · 3 引数
+- [GetShotIdInCircleA2](stgFunction.md#stgFunction-GetShotIdInCircleA2) · ステージ · 4 引数
+- [GetShotRenderPriorityI](stgFunction.md#stgFunction-GetShotRenderPriorityI) · ステージ · 0 引数
+- [GetSpellManageObject](stgPlayerFunction.md#stgPlayerFunction-GetSpellManageObject) · 自機 · 0 引数
+- [GetStageSceneResult](stgPackageFunction.md#stgPackageFunction-GetStageSceneResult) · パッケージ · 0 引数
+- [GetStageSceneState](stgPackageFunction.md#stgPackageFunction-GetStageSceneState) · パッケージ · 0 引数
+- [GetStageTime](stgControlFunction.md#stgControlFunction-GetStageTime) · ゲーム制御 · 0 引数
+- [GetStageTimeF](stgControlFunction.md#stgControlFunction-GetStageTimeF) · ゲーム制御 · 0 引数
+- [GetStgFrameHeight](stgControlFunction.md#stgControlFunction-GetStgFrameHeight) · ゲーム制御 · 0 引数
+- [GetStgFrameLeft](stgControlFunction.md#stgControlFunction-GetStgFrameLeft) · ゲーム制御 · 0 引数
+- [GetStgFrameRenderPriorityMaxI](stgFunction.md#stgFunction-GetStgFrameRenderPriorityMaxI) · ステージ · 0 引数
+- [GetStgFrameRenderPriorityMinI](stgFunction.md#stgFunction-GetStgFrameRenderPriorityMinI) · ステージ · 0 引数
+- [GetStgFrameTop](stgControlFunction.md#stgControlFunction-GetStgFrameTop) · ゲーム制御 · 0 引数
+- [GetStgFrameWidth](stgControlFunction.md#stgControlFunction-GetStgFrameWidth) · ゲーム制御 · 0 引数
+- [GetTarget](eventFunction.md#eventFunction-GetTarget) · イベント · 0 引数
+- [GetTextureHeight](dxFunction.md#dxFunction-GetTextureHeight) · 描画・音声・オブジェクト · 1 引数
+- [GetTextureWidth](dxFunction.md#dxFunction-GetTextureWidth) · 描画・音声・オブジェクト · 1 引数
+- [GetTransitionRenderTargetName](dxFunction.md#dxFunction-GetTransitionRenderTargetName) · 描画・音声・オブジェクト · 0 引数
+- [GetValidReplayIndices](stgControlFunction.md#stgControlFunction-GetValidReplayIndices) · ゲーム制御 · 0 引数
+- [GetVirtualKeyState](dxFunction.md#dxFunction-GetVirtualKeyState) · 描画・音声・オブジェクト · 1 引数
+- [InitializeStageScene](stgPackageFunction.md#stgPackageFunction-InitializeStageScene) · パッケージ · 0 引数
+- [InstallFont](dxFunction.md#dxFunction-InstallFont) · 描画・音声・オブジェクト · 1 引数
+- [IntToString](commonFunction.md#commonFunction-IntToString) · 共通機能 · 1 引数
+- [IsCloseScript](commonFunction.md#commonFunction-IsCloseScript) · 共通機能 · 1 引数
+- [IsCommonDataAreaExists](commonFunction.md#commonFunction-IsCommonDataAreaExists) · 共通機能 · 1 引数
+- [IsIntersected_Line_Circle](stgFunction.md#stgFunction-IsIntersected_Line_Circle) · ステージ · 8 引数
+- [IsIntersected_Obj_Obj](stgFunction.md#stgFunction-IsIntersected_Obj_Obj) · ステージ · 2 引数
+- [IsPermitPlayerShot](stgFunction.md#stgFunction-IsPermitPlayerShot) · ステージ · 0 引数
+- [IsPermitPlayerSpell](stgFunction.md#stgFunction-IsPermitPlayerSpell) · ステージ · 0 引数
+- [IsPixelShaderSupported](dxFunction.md#dxFunction-IsPixelShaderSupported) · 描画・音声・オブジェクト · 2 引数
+- [IsPlayerLastSpellWait](stgFunction.md#stgFunction-IsPlayerLastSpellWait) · ステージ · 0 引数
+- [IsPlayerSpellActive](stgFunction.md#stgFunction-IsPlayerSpellActive) · ステージ · 0 引数
+- [IsReplay](stgControlFunction.md#stgControlFunction-IsReplay) · ゲーム制御 · 0 引数
+- [IsReplayUserDataExists](stgControlFunction.md#stgControlFunction-IsReplayUserDataExists) · ゲーム制御 · 2 引数
+- [IsSkip](eventFunction.md#eventFunction-IsSkip) · イベント · 0 引数
+- [IsValidReplayIndex](stgControlFunction.md#stgControlFunction-IsValidReplayIndex) · ゲーム制御 · 1 引数
+- [LoadCommonDataAreaA1](stgControlFunction.md#stgControlFunction-LoadCommonDataAreaA1) · ゲーム制御 · 1 引数
+- [LoadCommonDataAreaA2](stgControlFunction.md#stgControlFunction-LoadCommonDataAreaA2) · ゲーム制御 · 2 引数
+- [LoadCommonDataAreaFromReplayFile](stgFunction.md#stgFunction-LoadCommonDataAreaFromReplayFile) · ステージ · 1 引数
+- [LoadEnemyShotData](stgFunction.md#stgFunction-LoadEnemyShotData) · ステージ · 1 引数
+- [LoadItemData](stgFunction.md#stgFunction-LoadItemData) · ステージ · 1 引数
+- [LoadPlayerShotData](stgPlayerFunction.md#stgPlayerFunction-LoadPlayerShotData) · 自機 · 1 引数
+- [LoadReplayList](stgControlFunction.md#stgControlFunction-LoadReplayList) · ゲーム制御 · 0 引数
+- [LoadScript](commonFunction.md#commonFunction-LoadScript) · 共通機能 · 1 引数
+- [LoadScriptInThread](commonFunction.md#commonFunction-LoadScriptInThread) · 共通機能 · 1 引数
+- [LoadSound](dxFunction.md#dxFunction-LoadSound) · 描画・音声・オブジェクト · 1 引数
+- [LoadTexture](dxFunction.md#dxFunction-LoadTexture) · 描画・音声・オブジェクト · 1 引数
+- [LoadTextureInLoadThread](dxFunction.md#dxFunction-LoadTextureInLoadThread) · 描画・音声・オブジェクト · 1 引数
+- [NotifyEvent](commonFunction.md#commonFunction-NotifyEvent) · 共通機能 · 3 引数
+- [NotifyEventAll](commonFunction.md#commonFunction-NotifyEventAll) · 共通機能 · 2 引数
+- [ObjCol_GetIntersectedCount](stgFunction.md#stgFunction-ObjCol_GetIntersectedCount) · ステージ · 1 引数
+- [ObjCol_GetListOfIntersectedEnemyID](stgFunction.md#stgFunction-ObjCol_GetListOfIntersectedEnemyID) · ステージ · 1 引数
+- [ObjCol_IsIntersected](stgFunction.md#stgFunction-ObjCol_IsIntersected) · ステージ · 1 引数
+- [ObjCrLaser_SetTipDecrement](stgFunction.md#stgFunction-ObjCrLaser_SetTipDecrement) · ステージ · 2 引数
+- [ObjEnemyBossScene_Add](stgFunction.md#stgFunction-ObjEnemyBossScene_Add) · ステージ · 3 引数
+- [ObjEnemyBossScene_Create](stgFunction.md#stgFunction-ObjEnemyBossScene_Create) · ステージ · 0 引数
+- [ObjEnemyBossScene_GetInfo](stgFunction.md#stgFunction-ObjEnemyBossScene_GetInfo) · ステージ · 2 引数
+- [ObjEnemyBossScene_LoadInThread](stgFunction.md#stgFunction-ObjEnemyBossScene_LoadInThread) · ステージ · 1 引数
+- [ObjEnemyBossScene_Regist](stgFunction.md#stgFunction-ObjEnemyBossScene_Regist) · ステージ · 1 引数
+- [ObjEnemyBossScene_SetSpellTimer](stgFunction.md#stgFunction-ObjEnemyBossScene_SetSpellTimer) · ステージ · 2 引数
+- [ObjEnemyBossScene_StartSpell](stgFunction.md#stgFunction-ObjEnemyBossScene_StartSpell) · ステージ · 1 引数
+- [ObjEnemy_AddIntersectionCircleA](stgFunction.md#stgFunction-ObjEnemy_AddIntersectionCircleA) · ステージ · 4 引数
+- [ObjEnemy_AddLife](stgFunction.md#stgFunction-ObjEnemy_AddLife) · ステージ · 2 引数
+- [ObjEnemy_Create](stgFunction.md#stgFunction-ObjEnemy_Create) · ステージ · 1 引数
+- [ObjEnemy_GetInfo](stgFunction.md#stgFunction-ObjEnemy_GetInfo) · ステージ · 2 引数
+- [ObjEnemy_Regist](stgFunction.md#stgFunction-ObjEnemy_Regist) · ステージ · 1 引数
+- [ObjEnemy_SetDamageRate](stgFunction.md#stgFunction-ObjEnemy_SetDamageRate) · ステージ · 3 引数
+- [ObjEnemy_SetIntersectionCircleToPlayer](stgFunction.md#stgFunction-ObjEnemy_SetIntersectionCircleToPlayer) · ステージ · 4 引数
+- [ObjEnemy_SetIntersectionCircleToShot](stgFunction.md#stgFunction-ObjEnemy_SetIntersectionCircleToShot) · ステージ · 4 引数
+- [ObjEnemy_SetLife](stgFunction.md#stgFunction-ObjEnemy_SetLife) · ステージ · 2 引数
+- [ObjFileB_GetPointer](dxFunction.md#dxFunction-ObjFileB_GetPointer) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileB_ReadBoolean](dxFunction.md#dxFunction-ObjFileB_ReadBoolean) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileB_ReadByte](dxFunction.md#dxFunction-ObjFileB_ReadByte) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileB_ReadDouble](dxFunction.md#dxFunction-ObjFileB_ReadDouble) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileB_ReadFloat](dxFunction.md#dxFunction-ObjFileB_ReadFloat) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileB_ReadInteger](dxFunction.md#dxFunction-ObjFileB_ReadInteger) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileB_ReadLong](dxFunction.md#dxFunction-ObjFileB_ReadLong) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileB_ReadShort](dxFunction.md#dxFunction-ObjFileB_ReadShort) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileB_ReadString](dxFunction.md#dxFunction-ObjFileB_ReadString) · 描画・音声・オブジェクト · 2 引数
+- [ObjFileB_Seek](dxFunction.md#dxFunction-ObjFileB_Seek) · 描画・音声・オブジェクト · 2 引数
+- [ObjFileB_SetByteOrder](dxFunction.md#dxFunction-ObjFileB_SetByteOrder) · 描画・音声・オブジェクト · 2 引数
+- [ObjFileB_SetCharacterCode](dxFunction.md#dxFunction-ObjFileB_SetCharacterCode) · 描画・音声・オブジェクト · 2 引数
+- [ObjFileT_AddLine](dxFunction.md#dxFunction-ObjFileT_AddLine) · 描画・音声・オブジェクト · 2 引数
+- [ObjFileT_ClearLine](dxFunction.md#dxFunction-ObjFileT_ClearLine) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileT_GetLineCount](dxFunction.md#dxFunction-ObjFileT_GetLineCount) · 描画・音声・オブジェクト · 1 引数
+- [ObjFileT_GetLineText](dxFunction.md#dxFunction-ObjFileT_GetLineText) · 描画・音声・オブジェクト · 2 引数
+- [ObjFileT_SplitLineText](dxFunction.md#dxFunction-ObjFileT_SplitLineText) · 描画・音声・オブジェクト · 3 引数
+- [ObjFile_Create](dxFunction.md#dxFunction-ObjFile_Create) · 描画・音声・オブジェクト · 1 引数
+- [ObjFile_GetSize](dxFunction.md#dxFunction-ObjFile_GetSize) · 描画・音声・オブジェクト · 1 引数
+- [ObjFile_Open](dxFunction.md#dxFunction-ObjFile_Open) · 描画・音声・オブジェクト · 2 引数
+- [ObjFile_OpenNW](dxFunction.md#dxFunction-ObjFile_OpenNW) · 描画・音声・オブジェクト · 2 引数
+- [ObjFile_Store](dxFunction.md#dxFunction-ObjFile_Store) · 描画・音声・オブジェクト · 1 引数
+- [ObjItem_Create](stgFunction.md#stgFunction-ObjItem_Create) · ステージ · 1 引数
+- [ObjItem_GetInfo](stgFunction.md#stgFunction-ObjItem_GetInfo) · ステージ · 2 引数
+- [ObjItem_Regist](stgFunction.md#stgFunction-ObjItem_Regist) · ステージ · 1 引数
+- [ObjItem_SetAutoCollectEnable](stgFunction.md#stgFunction-ObjItem_SetAutoCollectEnable) · ステージ · 2 引数
+- [ObjItem_SetDefinedMovePatternA1](stgFunction.md#stgFunction-ObjItem_SetDefinedMovePatternA1) · ステージ · 2 引数
+- [ObjItem_SetItemID](stgFunction.md#stgFunction-ObjItem_SetItemID) · ステージ · 2 引数
+- [ObjItem_SetRenderScoreEnable](stgFunction.md#stgFunction-ObjItem_SetRenderScoreEnable) · ステージ · 2 引数
+- [ObjLaser_GetIntersectionWidth](stgFunction.md#stgFunction-ObjLaser_GetIntersectionWidth) · ステージ · 1 引数
+- [ObjLaser_GetLength](stgFunction.md#stgFunction-ObjLaser_GetLength) · ステージ · 1 引数
+- [ObjLaser_GetRenderWidth](stgFunction.md#stgFunction-ObjLaser_GetRenderWidth) · ステージ · 1 引数
+- [ObjLaser_SetGrazeInvalidFrame](stgFunction.md#stgFunction-ObjLaser_SetGrazeInvalidFrame) · ステージ · 2 引数
+- [ObjLaser_SetIntersectionWidth](stgFunction.md#stgFunction-ObjLaser_SetIntersectionWidth) · ステージ · 2 引数
+- [ObjLaser_SetInvalidLength](stgFunction.md#stgFunction-ObjLaser_SetInvalidLength) · ステージ · 3 引数
+- [ObjLaser_SetItemDistance](stgFunction.md#stgFunction-ObjLaser_SetItemDistance) · ステージ · 2 引数
+- [ObjLaser_SetLength](stgFunction.md#stgFunction-ObjLaser_SetLength) · ステージ · 2 引数
+- [ObjLaser_SetRenderWidth](stgFunction.md#stgFunction-ObjLaser_SetRenderWidth) · ステージ · 2 引数
+- [ObjMesh_Create](dxFunction.md#dxFunction-ObjMesh_Create) · 描画・音声・オブジェクト · 0 引数
+- [ObjMesh_GetPath](dxFunction.md#dxFunction-ObjMesh_GetPath) · 描画・音声・オブジェクト · 1 引数
+- [ObjMesh_Load](dxFunction.md#dxFunction-ObjMesh_Load) · 描画・音声・オブジェクト · 2 引数
+- [ObjMesh_SetAlpha](dxFunction.md#dxFunction-ObjMesh_SetAlpha) · 描画・音声・オブジェクト · 2 引数
+- [ObjMesh_SetAnimation](dxFunction.md#dxFunction-ObjMesh_SetAnimation) · 描画・音声・オブジェクト · 3 引数
+- [ObjMesh_SetColor](dxFunction.md#dxFunction-ObjMesh_SetColor) · 描画・音声・オブジェクト · 4 引数
+- [ObjMesh_SetCoordinate2D](dxFunction.md#dxFunction-ObjMesh_SetCoordinate2D) · 描画・音声・オブジェクト · 2 引数
+- [ObjMove_AddPatternA1](stgFunction.md#stgFunction-ObjMove_AddPatternA1) · ステージ · 4 引数
+- [ObjMove_AddPatternA2](stgFunction.md#stgFunction-ObjMove_AddPatternA2) · ステージ · 7 引数
+- [ObjMove_AddPatternA3](stgFunction.md#stgFunction-ObjMove_AddPatternA3) · ステージ · 8 引数
+- [ObjMove_AddPatternA4](stgFunction.md#stgFunction-ObjMove_AddPatternA4) · ステージ · 9 引数
+- [ObjMove_AddPatternB1](stgFunction.md#stgFunction-ObjMove_AddPatternB1) · ステージ · 4 引数
+- [ObjMove_AddPatternB2](stgFunction.md#stgFunction-ObjMove_AddPatternB2) · ステージ · 8 引数
+- [ObjMove_AddPatternB3](stgFunction.md#stgFunction-ObjMove_AddPatternB3) · ステージ · 9 引数
+- [ObjMove_GetAngle](stgFunction.md#stgFunction-ObjMove_GetAngle) · ステージ · 1 引数
+- [ObjMove_GetSpeed](stgFunction.md#stgFunction-ObjMove_GetSpeed) · ステージ · 1 引数
+- [ObjMove_GetX](stgFunction.md#stgFunction-ObjMove_GetX) · ステージ · 1 引数
+- [ObjMove_GetY](stgFunction.md#stgFunction-ObjMove_GetY) · ステージ · 1 引数
+- [ObjMove_SetAcceleration](stgFunction.md#stgFunction-ObjMove_SetAcceleration) · ステージ · 2 引数
+- [ObjMove_SetAngle](stgFunction.md#stgFunction-ObjMove_SetAngle) · ステージ · 2 引数
+- [ObjMove_SetAngularVelocity](stgFunction.md#stgFunction-ObjMove_SetAngularVelocity) · ステージ · 2 引数
+- [ObjMove_SetDestAtFrame](stgFunction.md#stgFunction-ObjMove_SetDestAtFrame) · ステージ · 4 引数
+- [ObjMove_SetDestAtSpeed](stgFunction.md#stgFunction-ObjMove_SetDestAtSpeed) · ステージ · 4 引数
+- [ObjMove_SetDestAtWeight](stgFunction.md#stgFunction-ObjMove_SetDestAtWeight) · ステージ · 5 引数
+- [ObjMove_SetMaxSpeed](stgFunction.md#stgFunction-ObjMove_SetMaxSpeed) · ステージ · 2 引数
+- [ObjMove_SetPosition](stgFunction.md#stgFunction-ObjMove_SetPosition) · ステージ · 3 引数
+- [ObjMove_SetSpeed](stgFunction.md#stgFunction-ObjMove_SetSpeed) · ステージ · 2 引数
+- [ObjMove_SetX](stgFunction.md#stgFunction-ObjMove_SetX) · ステージ · 2 引数
+- [ObjMove_SetY](stgFunction.md#stgFunction-ObjMove_SetY) · ステージ · 2 引数
+- [ObjPlayer_AddIntersectionCircleA1](stgFunction.md#stgFunction-ObjPlayer_AddIntersectionCircleA1) · ステージ · 5 引数
+- [ObjPlayer_AddIntersectionCircleA2](stgFunction.md#stgFunction-ObjPlayer_AddIntersectionCircleA2) · ステージ · 4 引数
+- [ObjPlayer_ClearIntersection](stgFunction.md#stgFunction-ObjPlayer_ClearIntersection) · ステージ · 1 引数
+- [ObjPrim_Create](dxFunction.md#dxFunction-ObjPrim_Create) · 描画・音声・オブジェクト · 1 引数
+- [ObjPrim_GetVertexCount](dxFunction.md#dxFunction-ObjPrim_GetVertexCount) · 描画・音声・オブジェクト · 1 引数
+- [ObjPrim_GetVertexPosition](dxFunction.md#dxFunction-ObjPrim_GetVertexPosition) · 描画・音声・オブジェクト · 2 引数
+- [ObjPrim_SetPrimitiveType](dxFunction.md#dxFunction-ObjPrim_SetPrimitiveType) · 描画・音声・オブジェクト · 2 引数
+- [ObjPrim_SetTexture](dxFunction.md#dxFunction-ObjPrim_SetTexture) · 描画・音声・オブジェクト · 2 引数
+- [ObjPrim_SetVertexAlpha](dxFunction.md#dxFunction-ObjPrim_SetVertexAlpha) · 描画・音声・オブジェクト · 3 引数
+- [ObjPrim_SetVertexColor](dxFunction.md#dxFunction-ObjPrim_SetVertexColor) · 描画・音声・オブジェクト · 5 引数
+- [ObjPrim_SetVertexCount](dxFunction.md#dxFunction-ObjPrim_SetVertexCount) · 描画・音声・オブジェクト · 2 引数
+- [ObjPrim_SetVertexPosition](dxFunction.md#dxFunction-ObjPrim_SetVertexPosition) · 描画・音声・オブジェクト · 5 引数
+- [ObjPrim_SetVertexUV](dxFunction.md#dxFunction-ObjPrim_SetVertexUV) · 描画・音声・オブジェクト · 4 引数
+- [ObjPrim_SetVertexUVT](dxFunction.md#dxFunction-ObjPrim_SetVertexUVT) · 描画・音声・オブジェクト · 4 引数
+- [ObjRender_GetAngleX](dxFunction.md#dxFunction-ObjRender_GetAngleX) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetAngleY](dxFunction.md#dxFunction-ObjRender_GetAngleY) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetAngleZ](dxFunction.md#dxFunction-ObjRender_GetAngleZ) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetBlendType](dxFunction.md#dxFunction-ObjRender_GetBlendType) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetScaleX](dxFunction.md#dxFunction-ObjRender_GetScaleX) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetScaleY](dxFunction.md#dxFunction-ObjRender_GetScaleY) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetScaleZ](dxFunction.md#dxFunction-ObjRender_GetScaleZ) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetX](dxFunction.md#dxFunction-ObjRender_GetX) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetY](dxFunction.md#dxFunction-ObjRender_GetY) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_GetZ](dxFunction.md#dxFunction-ObjRender_GetZ) · 描画・音声・オブジェクト · 1 引数
+- [ObjRender_SetAlpha](dxFunction.md#dxFunction-ObjRender_SetAlpha) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetAngleX](dxFunction.md#dxFunction-ObjRender_SetAngleX) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetAngleXYZ](dxFunction.md#dxFunction-ObjRender_SetAngleXYZ) · 描画・音声・オブジェクト · 4 引数
+- [ObjRender_SetAngleY](dxFunction.md#dxFunction-ObjRender_SetAngleY) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetAngleZ](dxFunction.md#dxFunction-ObjRender_SetAngleZ) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetBlendType](dxFunction.md#dxFunction-ObjRender_SetBlendType) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetColor](dxFunction.md#dxFunction-ObjRender_SetColor) · 描画・音声・オブジェクト · 4 引数
+- [ObjRender_SetColorHSV](dxFunction.md#dxFunction-ObjRender_SetColorHSV) · 描画・音声・オブジェクト · 4 引数
+- [ObjRender_SetCullingMode](dxFunction.md#dxFunction-ObjRender_SetCullingMode) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetFogEnable](dxFunction.md#dxFunction-ObjRender_SetFogEnable) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetPermitCamera](dxFunction.md#dxFunction-ObjRender_SetPermitCamera) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetPosition](dxFunction.md#dxFunction-ObjRender_SetPosition) · 描画・音声・オブジェクト · 4 引数
+- [ObjRender_SetRalativeObject](dxFunction.md#dxFunction-ObjRender_SetRalativeObject) · 描画・音声・オブジェクト · 3 引数
+- [ObjRender_SetScaleX](dxFunction.md#dxFunction-ObjRender_SetScaleX) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetScaleXYZ](dxFunction.md#dxFunction-ObjRender_SetScaleXYZ) · 描画・音声・オブジェクト · 4 引数
+- [ObjRender_SetScaleY](dxFunction.md#dxFunction-ObjRender_SetScaleY) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetScaleZ](dxFunction.md#dxFunction-ObjRender_SetScaleZ) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetX](dxFunction.md#dxFunction-ObjRender_SetX) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetY](dxFunction.md#dxFunction-ObjRender_SetY) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetZ](dxFunction.md#dxFunction-ObjRender_SetZ) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetZTest](dxFunction.md#dxFunction-ObjRender_SetZTest) · 描画・音声・オブジェクト · 2 引数
+- [ObjRender_SetZWrite](dxFunction.md#dxFunction-ObjRender_SetZWrite) · 描画・音声・オブジェクト · 2 引数
+- [ObjShader_Create](dxFunction.md#dxFunction-ObjShader_Create) · 描画・音声・オブジェクト · 0 引数
+- [ObjShader_ResetShader](dxFunction.md#dxFunction-ObjShader_ResetShader) · 描画・音声・オブジェクト · 1 引数
+- [ObjShader_SetFloat](dxFunction.md#dxFunction-ObjShader_SetFloat) · 描画・音声・オブジェクト · 3 引数
+- [ObjShader_SetFloatArray](dxFunction.md#dxFunction-ObjShader_SetFloatArray) · 描画・音声・オブジェクト · 3 引数
+- [ObjShader_SetMatrix](dxFunction.md#dxFunction-ObjShader_SetMatrix) · 描画・音声・オブジェクト · 3 引数
+- [ObjShader_SetMatrixArray](dxFunction.md#dxFunction-ObjShader_SetMatrixArray) · 描画・音声・オブジェクト · 3 引数
+- [ObjShader_SetShaderF](dxFunction.md#dxFunction-ObjShader_SetShaderF) · 描画・音声・オブジェクト · 2 引数
+- [ObjShader_SetShaderO](dxFunction.md#dxFunction-ObjShader_SetShaderO) · 描画・音声・オブジェクト · 2 引数
+- [ObjShader_SetTechnique](dxFunction.md#dxFunction-ObjShader_SetTechnique) · 描画・音声・オブジェクト · 2 引数
+- [ObjShader_SetTexture](dxFunction.md#dxFunction-ObjShader_SetTexture) · 描画・音声・オブジェクト · 3 引数
+- [ObjShader_SetVector](dxFunction.md#dxFunction-ObjShader_SetVector) · 描画・音声・オブジェクト · 6 引数
+- [ObjShot_AddShotA1](stgFunction.md#stgFunction-ObjShot_AddShotA1) · ステージ · 3 引数
+- [ObjShot_AddShotA2](stgFunction.md#stgFunction-ObjShot_AddShotA2) · ステージ · 5 引数
+- [ObjShot_Create](stgFunction.md#stgFunction-ObjShot_Create) · ステージ · 1 引数
+- [ObjShot_FadeDelete](stgFunction.md#stgFunction-ObjShot_FadeDelete) · ステージ · 1 引数
+- [ObjShot_GetDamage](stgFunction.md#stgFunction-ObjShot_GetDamage) · ステージ · 1 引数
+- [ObjShot_GetDelay](stgFunction.md#stgFunction-ObjShot_GetDelay) · ステージ · 1 引数
+- [ObjShot_GetImageID](stgFunction.md#stgFunction-ObjShot_GetImageID) · ステージ · 1 引数
+- [ObjShot_GetPenetration](stgFunction.md#stgFunction-ObjShot_GetPenetration) · ステージ · 1 引数
+- [ObjShot_IsSpellResist](stgFunction.md#stgFunction-ObjShot_IsSpellResist) · ステージ · 1 引数
+- [ObjShot_Regist](stgFunction.md#stgFunction-ObjShot_Regist) · ステージ · 1 引数
+- [ObjShot_SetAutoDelete](stgFunction.md#stgFunction-ObjShot_SetAutoDelete) · ステージ · 2 引数
+- [ObjShot_SetDamage](stgFunction.md#stgFunction-ObjShot_SetDamage) · ステージ · 2 引数
+- [ObjShot_SetDelay](stgFunction.md#stgFunction-ObjShot_SetDelay) · ステージ · 2 引数
+- [ObjShot_SetDeleteFrame](stgFunction.md#stgFunction-ObjShot_SetDeleteFrame) · ステージ · 2 引数
+- [ObjShot_SetEraseShot](stgFunction.md#stgFunction-ObjShot_SetEraseShot) · ステージ · 2 引数
+- [ObjShot_SetGraphic](stgFunction.md#stgFunction-ObjShot_SetGraphic) · ステージ · 2 引数
+- [ObjShot_SetIntersectionCircleA1](stgFunction.md#stgFunction-ObjShot_SetIntersectionCircleA1) · ステージ · 2 引数
+- [ObjShot_SetIntersectionCircleA2](stgFunction.md#stgFunction-ObjShot_SetIntersectionCircleA2) · ステージ · 4 引数
+- [ObjShot_SetIntersectionEnable](stgFunction.md#stgFunction-ObjShot_SetIntersectionEnable) · ステージ · 2 引数
+- [ObjShot_SetIntersectionLine](stgFunction.md#stgFunction-ObjShot_SetIntersectionLine) · ステージ · 6 引数
+- [ObjShot_SetItemChange](stgFunction.md#stgFunction-ObjShot_SetItemChange) · ステージ · 2 引数
+- [ObjShot_SetPenetration](stgFunction.md#stgFunction-ObjShot_SetPenetration) · ステージ · 2 引数
+- [ObjShot_SetSourceBlendType](stgFunction.md#stgFunction-ObjShot_SetSourceBlendType) · ステージ · 2 引数
+- [ObjShot_SetSpellFactor](stgFunction.md#stgFunction-ObjShot_SetSpellFactor) · ステージ · 2 引数
+- [ObjShot_SetSpellResist](stgFunction.md#stgFunction-ObjShot_SetSpellResist) · ステージ · 2 引数
+- [ObjShot_ToItem](stgFunction.md#stgFunction-ObjShot_ToItem) · ステージ · 1 引数
+- [ObjSound_Create](dxFunction.md#dxFunction-ObjSound_Create) · 描画・音声・オブジェクト · 0 引数
+- [ObjSound_GetVolumeRate](dxFunction.md#dxFunction-ObjSound_GetVolumeRate) · 描画・音声・オブジェクト · 1 引数
+- [ObjSound_IsPlaying](dxFunction.md#dxFunction-ObjSound_IsPlaying) · 描画・音声・オブジェクト · 1 引数
+- [ObjSound_Load](dxFunction.md#dxFunction-ObjSound_Load) · 描画・音声・オブジェクト · 2 引数
+- [ObjSound_Play](dxFunction.md#dxFunction-ObjSound_Play) · 描画・音声・オブジェクト · 1 引数
+- [ObjSound_SetFade](dxFunction.md#dxFunction-ObjSound_SetFade) · 描画・音声・オブジェクト · 2 引数
+- [ObjSound_SetLoopEnable](dxFunction.md#dxFunction-ObjSound_SetLoopEnable) · 描画・音声・オブジェクト · 2 引数
+- [ObjSound_SetLoopSampleCount](dxFunction.md#dxFunction-ObjSound_SetLoopSampleCount) · 描画・音声・オブジェクト · 3 引数
+- [ObjSound_SetLoopTime](dxFunction.md#dxFunction-ObjSound_SetLoopTime) · 描画・音声・オブジェクト · 3 引数
+- [ObjSound_SetPanRate](dxFunction.md#dxFunction-ObjSound_SetPanRate) · 描画・音声・オブジェクト · 2 引数
+- [ObjSound_SetRestartEnable](dxFunction.md#dxFunction-ObjSound_SetRestartEnable) · 描画・音声・オブジェクト · 2 引数
+- [ObjSound_SetSoundDivision](dxFunction.md#dxFunction-ObjSound_SetSoundDivision) · 描画・音声・オブジェクト · 2 引数
+- [ObjSound_SetVolumeRate](dxFunction.md#dxFunction-ObjSound_SetVolumeRate) · 描画・音声・オブジェクト · 2 引数
+- [ObjSound_Stop](dxFunction.md#dxFunction-ObjSound_Stop) · 描画・音声・オブジェクト · 1 引数
+- [ObjSpell_Create](stgPlayerFunction.md#stgPlayerFunction-ObjSpell_Create) · 自機 · 0 引数
+- [ObjSpell_Regist](stgPlayerFunction.md#stgPlayerFunction-ObjSpell_Regist) · 自機 · 1 引数
+- [ObjSpell_SetDamage](stgPlayerFunction.md#stgPlayerFunction-ObjSpell_SetDamage) · 自機 · 2 引数
+- [ObjSpell_SetEraseShot](stgPlayerFunction.md#stgPlayerFunction-ObjSpell_SetEraseShot) · 自機 · 2 引数
+- [ObjSpell_SetIntersectionCircle](stgPlayerFunction.md#stgPlayerFunction-ObjSpell_SetIntersectionCircle) · 自機 · 4 引数
+- [ObjSpell_SetIntersectionLine](stgPlayerFunction.md#stgPlayerFunction-ObjSpell_SetIntersectionLine) · 自機 · 6 引数
+- [ObjSpell_SetPenetration](stgPlayerFunction.md#stgPlayerFunction-ObjSpell_SetPenetration) · 自機 · 2 引数
+- [ObjSprite2D_SetDestCenter](dxFunction.md#dxFunction-ObjSprite2D_SetDestCenter) · 描画・音声・オブジェクト · 1 引数
+- [ObjSprite2D_SetDestRect](dxFunction.md#dxFunction-ObjSprite2D_SetDestRect) · 描画・音声・オブジェクト · 5 引数
+- [ObjSprite2D_SetSourceRect](dxFunction.md#dxFunction-ObjSprite2D_SetSourceRect) · 描画・音声・オブジェクト · 5 引数
+- [ObjSprite3D_SetBillboard](dxFunction.md#dxFunction-ObjSprite3D_SetBillboard) · 描画・音声・オブジェクト · 2 引数
+- [ObjSprite3D_SetDestRect](dxFunction.md#dxFunction-ObjSprite3D_SetDestRect) · 描画・音声・オブジェクト · 5 引数
+- [ObjSprite3D_SetSourceDestRect](dxFunction.md#dxFunction-ObjSprite3D_SetSourceDestRect) · 描画・音声・オブジェクト · 5 引数
+- [ObjSprite3D_SetSourceRect](dxFunction.md#dxFunction-ObjSprite3D_SetSourceRect) · 描画・音声・オブジェクト · 5 引数
+- [ObjSpriteList2D_AddVertex](dxFunction.md#dxFunction-ObjSpriteList2D_AddVertex) · 描画・音声・オブジェクト · 1 引数
+- [ObjSpriteList2D_ClearVertexCount](dxFunction.md#dxFunction-ObjSpriteList2D_ClearVertexCount) · 描画・音声・オブジェクト · 1 引数
+- [ObjSpriteList2D_CloseVertex](dxFunction.md#dxFunction-ObjSpriteList2D_CloseVertex) · 描画・音声・オブジェクト · 1 引数
+- [ObjSpriteList2D_SetDestCenter](dxFunction.md#dxFunction-ObjSpriteList2D_SetDestCenter) · 描画・音声・オブジェクト · 1 引数
+- [ObjSpriteList2D_SetDestRect](dxFunction.md#dxFunction-ObjSpriteList2D_SetDestRect) · 描画・音声・オブジェクト · 5 引数
+- [ObjSpriteList2D_SetSourceRect](dxFunction.md#dxFunction-ObjSpriteList2D_SetSourceRect) · 描画・音声・オブジェクト · 5 引数
+- [ObjStLaser_GetAngle](stgFunction.md#stgFunction-ObjStLaser_GetAngle) · ステージ · 1 引数
+- [ObjStLaser_SetAngle](stgFunction.md#stgFunction-ObjStLaser_SetAngle) · ステージ · 2 引数
+- [ObjStLaser_SetSource](stgFunction.md#stgFunction-ObjStLaser_SetSource) · ステージ · 2 引数
+- [ObjText_Create](dxFunction.md#dxFunction-ObjText_Create) · 描画・音声・オブジェクト · 0 引数
+- [ObjText_GetTextLength](dxFunction.md#dxFunction-ObjText_GetTextLength) · 描画・音声・オブジェクト · 1 引数
+- [ObjText_GetTextLengthCU](dxFunction.md#dxFunction-ObjText_GetTextLengthCU) · 描画・音声・オブジェクト · 1 引数
+- [ObjText_GetTextLengthCUL](dxFunction.md#dxFunction-ObjText_GetTextLengthCUL) · 描画・音声・オブジェクト · 1 引数
+- [ObjText_GetTotalHeight](dxFunction.md#dxFunction-ObjText_GetTotalHeight) · 描画・音声・オブジェクト · 1 引数
+- [ObjText_GetTotalWidth](dxFunction.md#dxFunction-ObjText_GetTotalWidth) · 描画・音声・オブジェクト · 1 引数
+- [ObjText_SetAutoTransCenter](dxFunction.md#dxFunction-ObjText_SetAutoTransCenter) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetFontBold](dxFunction.md#dxFunction-ObjText_SetFontBold) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetFontBorderColor](dxFunction.md#dxFunction-ObjText_SetFontBorderColor) · 描画・音声・オブジェクト · 4 引数
+- [ObjText_SetFontBorderType](dxFunction.md#dxFunction-ObjText_SetFontBorderType) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetFontBorderWidth](dxFunction.md#dxFunction-ObjText_SetFontBorderWidth) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetFontColorBottom](dxFunction.md#dxFunction-ObjText_SetFontColorBottom) · 描画・音声・オブジェクト · 4 引数
+- [ObjText_SetFontColorTop](dxFunction.md#dxFunction-ObjText_SetFontColorTop) · 描画・音声・オブジェクト · 4 引数
+- [ObjText_SetFontSize](dxFunction.md#dxFunction-ObjText_SetFontSize) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetFontType](dxFunction.md#dxFunction-ObjText_SetFontType) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetHorizontalAlignment](dxFunction.md#dxFunction-ObjText_SetHorizontalAlignment) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetLinePitch](dxFunction.md#dxFunction-ObjText_SetLinePitch) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetMaxHeight](dxFunction.md#dxFunction-ObjText_SetMaxHeight) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetMaxWidth](dxFunction.md#dxFunction-ObjText_SetMaxWidth) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetSidePitch](dxFunction.md#dxFunction-ObjText_SetSidePitch) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetSyntacticAnalysis](dxFunction.md#dxFunction-ObjText_SetSyntacticAnalysis) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetText](dxFunction.md#dxFunction-ObjText_SetText) · 描画・音声・オブジェクト · 2 引数
+- [ObjText_SetTransCenter](dxFunction.md#dxFunction-ObjText_SetTransCenter) · 描画・音声・オブジェクト · 3 引数
+- [ObjText_SetVertexColor](dxFunction.md#dxFunction-ObjText_SetVertexColor) · 描画・音声・オブジェクト · 5 引数
+- [ObjTrajectory3D_SetAlphaVariation](dxFunction.md#dxFunction-ObjTrajectory3D_SetAlphaVariation) · 描画・音声・オブジェクト · 2 引数
+- [ObjTrajectory3D_SetComplementCount](dxFunction.md#dxFunction-ObjTrajectory3D_SetComplementCount) · 描画・音声・オブジェクト · 2 引数
+- [ObjTrajectory3D_SetInitialPoint](dxFunction.md#dxFunction-ObjTrajectory3D_SetInitialPoint) · 描画・音声・オブジェクト · 7 引数
+- [Obj_Delete](dxFunction.md#dxFunction-Obj_Delete) · 描画・音声・オブジェクト · 1 引数
+- [Obj_DeleteValue](dxFunction.md#dxFunction-Obj_DeleteValue) · 描画・音声・オブジェクト · 2 引数
+- [Obj_GetRenderPriority](dxFunction.md#dxFunction-Obj_GetRenderPriority) · 描画・音声・オブジェクト · 1 引数
+- [Obj_GetRenderPriorityI](dxFunction.md#dxFunction-Obj_GetRenderPriorityI) · 描画・音声・オブジェクト · 1 引数
+- [Obj_GetType](dxFunction.md#dxFunction-Obj_GetType) · 描画・音声・オブジェクト · 1 引数
+- [Obj_GetValue](dxFunction.md#dxFunction-Obj_GetValue) · 描画・音声・オブジェクト · 2 引数
+- [Obj_GetValueD](dxFunction.md#dxFunction-Obj_GetValueD) · 描画・音声・オブジェクト · 3 引数
+- [Obj_IsDeleted](dxFunction.md#dxFunction-Obj_IsDeleted) · 描画・音声・オブジェクト · 1 引数
+- [Obj_IsValueExists](dxFunction.md#dxFunction-Obj_IsValueExists) · 描画・音声・オブジェクト · 2 引数
+- [Obj_IsVisible](dxFunction.md#dxFunction-Obj_IsVisible) · 描画・音声・オブジェクト · 1 引数
+- [Obj_SetRenderPriority](dxFunction.md#dxFunction-Obj_SetRenderPriority) · 描画・音声・オブジェクト · 2 引数
+- [Obj_SetRenderPriorityI](dxFunction.md#dxFunction-Obj_SetRenderPriorityI) · 描画・音声・オブジェクト · 2 引数
+- [Obj_SetValue](dxFunction.md#dxFunction-Obj_SetValue) · 描画・音声・オブジェクト · 3 引数
+- [Obj_SetVisible](dxFunction.md#dxFunction-Obj_SetVisible) · 描画・音声・オブジェクト · 2 引数
+- [PauseStageScene](stgPackageFunction.md#stgPackageFunction-PauseStageScene) · パッケージ · 1 引数
+- [PlayBGM](dxFunction.md#dxFunction-PlayBGM) · 描画・音声・オブジェクト · 3 引数
+- [PlaySE](dxFunction.md#dxFunction-PlaySE) · 描画・音声・オブジェクト · 1 引数
+- [RaiseError](commonFunction.md#commonFunction-RaiseError) · 共通機能 · 1 引数
+- [ReloadEnemyShotData](stgFunction.md#stgFunction-ReloadEnemyShotData) · ステージ · 1 引数
+- [ReloadItemData](stgFunction.md#stgFunction-ReloadItemData) · ステージ · 1 引数
+- [ReloadPlayerShotData](stgPlayerFunction.md#stgPlayerFunction-ReloadPlayerShotData) · 自機 · 1 引数
+- [RemoveSound](dxFunction.md#dxFunction-RemoveSound) · 描画・音声・オブジェクト · 1 引数
+- [RemoveTexture](dxFunction.md#dxFunction-RemoveTexture) · 描画・音声・オブジェクト · 1 引数
+- [RenderToTextureA1](stgControlFunction.md#stgControlFunction-RenderToTextureA1) · ゲーム制御 · 4 引数
+- [RenderToTextureB1](stgControlFunction.md#stgControlFunction-RenderToTextureB1) · ゲーム制御 · 3 引数
+- [Reset2DCamera](dxFunction.md#dxFunction-Reset2DCamera) · 描画・音声・オブジェクト · 0 引数
+- [ResetShader](dxFunction.md#dxFunction-ResetShader) · 描画・音声・オブジェクト · 2 引数
+- [ResetShaderI](dxFunction.md#dxFunction-ResetShaderI) · 描画・音声・オブジェクト · 2 引数
+- [SaveCommonDataAreaA1](stgControlFunction.md#stgControlFunction-SaveCommonDataAreaA1) · ゲーム制御 · 1 引数
+- [SaveCommonDataAreaA2](stgControlFunction.md#stgControlFunction-SaveCommonDataAreaA2) · ゲーム制御 · 2 引数
+- [SaveCommonDataAreaToReplayFile](stgFunction.md#stgFunction-SaveCommonDataAreaToReplayFile) · ステージ · 1 引数
+- [SaveRenderedTextureA1](dxFunction.md#dxFunction-SaveRenderedTextureA1) · 描画・音声・オブジェクト · 2 引数
+- [SaveRenderedTextureA2](dxFunction.md#dxFunction-SaveRenderedTextureA2) · 描画・音声・オブジェクト · 6 引数
+- [SaveReplay](stgControlFunction.md#stgControlFunction-SaveReplay) · ゲーム制御 · 2 引数
+- [SaveSnapShotA1](stgControlFunction.md#stgControlFunction-SaveSnapShotA1) · ゲーム制御 · 1 引数
+- [SaveSnapShotA2](stgControlFunction.md#stgControlFunction-SaveSnapShotA2) · ゲーム制御 · 5 引数
+- [Set2DCameraAngleZ](dxFunction.md#dxFunction-Set2DCameraAngleZ) · 描画・音声・オブジェクト · 1 引数
+- [Set2DCameraFocusX](dxFunction.md#dxFunction-Set2DCameraFocusX) · 描画・音声・オブジェクト · 1 引数
+- [Set2DCameraFocusY](dxFunction.md#dxFunction-Set2DCameraFocusY) · 描画・音声・オブジェクト · 1 引数
+- [Set2DCameraRatio](dxFunction.md#dxFunction-Set2DCameraRatio) · 描画・音声・オブジェクト · 1 引数
+- [Set2DCameraRatioX](dxFunction.md#dxFunction-Set2DCameraRatioX) · 描画・音声・オブジェクト · 1 引数
+- [Set2DCameraRatioY](dxFunction.md#dxFunction-Set2DCameraRatioY) · 描画・音声・オブジェクト · 1 引数
+- [SetAreaCommonData](commonFunction.md#commonFunction-SetAreaCommonData) · 共通機能 · 3 引数
+- [SetAutoDeleteObject](commonFunction.md#commonFunction-SetAutoDeleteObject) · 共通機能 · 1 引数
+- [SetCameraAzimuthAngle](dxFunction.md#dxFunction-SetCameraAzimuthAngle) · 描画・音声・オブジェクト · 1 引数
+- [SetCameraElevationAngle](dxFunction.md#dxFunction-SetCameraElevationAngle) · 描画・音声・オブジェクト · 1 引数
+- [SetCameraFocusX](dxFunction.md#dxFunction-SetCameraFocusX) · 描画・音声・オブジェクト · 1 引数
+- [SetCameraFocusXYZ](dxFunction.md#dxFunction-SetCameraFocusXYZ) · 描画・音声・オブジェクト · 3 引数
+- [SetCameraFocusY](dxFunction.md#dxFunction-SetCameraFocusY) · 描画・音声・オブジェクト · 1 引数
+- [SetCameraFocusZ](dxFunction.md#dxFunction-SetCameraFocusZ) · 描画・音声・オブジェクト · 1 引数
+- [SetCameraPerspectiveClip](dxFunction.md#dxFunction-SetCameraPerspectiveClip) · 描画・音声・オブジェクト · 2 引数
+- [SetCameraPitch](dxFunction.md#dxFunction-SetCameraPitch) · 描画・音声・オブジェクト · 1 引数
+- [SetCameraRadius](dxFunction.md#dxFunction-SetCameraRadius) · 描画・音声・オブジェクト · 1 引数
+- [SetCameraRoll](dxFunction.md#dxFunction-SetCameraRoll) · 描画・音声・オブジェクト · 1 引数
+- [SetCameraYaw](dxFunction.md#dxFunction-SetCameraYaw) · 描画・音声・オブジェクト · 1 引数
+- [SetCommonData](commonFunction.md#commonFunction-SetCommonData) · 共通機能 · 2 引数
+- [SetDefaultBonusItemEnable](stgFunction.md#stgFunction-SetDefaultBonusItemEnable) · ステージ · 1 引数
+- [SetDefaultCommonDataArea](commonFunction.md#commonFunction-SetDefaultCommonDataArea) · 共通機能 · 1 引数
+- [SetEndSceneScriptPath](stgControlFunction.md#stgControlFunction-SetEndSceneScriptPath) · ゲーム制御 · 1 引数
+- [SetEventValue](eventFunction.md#eventFunction-SetEventValue) · イベント · 2 引数
+- [SetFogEnable](dxFunction.md#dxFunction-SetFogEnable) · 描画・音声・オブジェクト · 1 引数
+- [SetFogParam](dxFunction.md#dxFunction-SetFogParam) · 描画・音声・オブジェクト · 5 引数
+- [SetForbidPlayerShot](stgFunction.md#stgFunction-SetForbidPlayerShot) · ステージ · 1 引数
+- [SetForbidPlayerSpell](stgFunction.md#stgFunction-SetForbidPlayerSpell) · ステージ · 1 引数
+- [SetInvalidRenderPriorityA1](stgControlFunction.md#stgControlFunction-SetInvalidRenderPriorityA1) · ゲーム制御 · 2 引数
+- [SetItemRenderPriorityI](stgFunction.md#stgFunction-SetItemRenderPriorityI) · ステージ · 1 引数
+- [SetPauseScriptPath](stgControlFunction.md#stgControlFunction-SetPauseScriptPath) · ゲーム制御 · 1 引数
+- [SetPlayerAutoItemCollectLine](stgFunction.md#stgFunction-SetPlayerAutoItemCollectLine) · ステージ · 1 引数
+- [SetPlayerClip](stgFunction.md#stgFunction-SetPlayerClip) · ステージ · 4 引数
+- [SetPlayerDownStateFrame](stgFunction.md#stgFunction-SetPlayerDownStateFrame) · ステージ · 1 引数
+- [SetPlayerInvincibilityFrame](stgFunction.md#stgFunction-SetPlayerInvincibilityFrame) · ステージ · 1 引数
+- [SetPlayerLife](stgFunction.md#stgFunction-SetPlayerLife) · ステージ · 1 引数
+- [SetPlayerPower](stgFunction.md#stgFunction-SetPlayerPower) · ステージ · 1 引数
+- [SetPlayerRebirthFrame](stgFunction.md#stgFunction-SetPlayerRebirthFrame) · ステージ · 1 引数
+- [SetPlayerRebirthLossFrame](stgFunction.md#stgFunction-SetPlayerRebirthLossFrame) · ステージ · 1 引数
+- [SetPlayerSpeed](stgFunction.md#stgFunction-SetPlayerSpeed) · ステージ · 2 引数
+- [SetPlayerSpell](stgFunction.md#stgFunction-SetPlayerSpell) · ステージ · 1 引数
+- [SetRenderTarget](dxFunction.md#dxFunction-SetRenderTarget) · 描画・音声・オブジェクト · 1 引数
+- [SetReplayInfo](stgControlFunction.md#stgControlFunction-SetReplayInfo) · ゲーム制御 · 2 引数
+- [SetReplaySaveSceneScriptPath](stgControlFunction.md#stgControlFunction-SetReplaySaveSceneScriptPath) · ゲーム制御 · 1 引数
+- [SetReplayUserData](stgControlFunction.md#stgControlFunction-SetReplayUserData) · ゲーム制御 · 2 引数
+- [SetScriptArgument](commonFunction.md#commonFunction-SetScriptArgument) · 共通機能 · 3 引数
+- [SetScriptResult](commonFunction.md#commonFunction-SetScriptResult) · 共通機能 · 1 引数
+- [SetShader](dxFunction.md#dxFunction-SetShader) · 描画・音声・オブジェクト · 3 引数
+- [SetShaderI](dxFunction.md#dxFunction-SetShaderI) · 描画・音声・オブジェクト · 3 引数
+- [SetShotAutoDeleteClip](stgFunction.md#stgFunction-SetShotAutoDeleteClip) · ステージ · 4 引数
+- [SetShotDeleteEventEnable](stgShotFunction.md#stgShotFunction-SetShotDeleteEventEnable) · ショット · 2 引数
+- [SetShotIntersectionCircle](stgFunction.md#stgFunction-SetShotIntersectionCircle) · ステージ · 3 引数
+- [SetShotIntersectionLine](stgFunction.md#stgFunction-SetShotIntersectionLine) · ステージ · 5 引数
+- [SetShotRenderPriorityI](stgFunction.md#stgFunction-SetShotRenderPriorityI) · ステージ · 1 引数
+- [SetSkipModeKey](stgControlFunction.md#stgControlFunction-SetSkipModeKey) · ゲーム制御 · 1 引数
+- [SetStageIndex](stgPackageFunction.md#stgPackageFunction-SetStageIndex) · パッケージ · 1 引数
+- [SetStageMainScript](stgPackageFunction.md#stgPackageFunction-SetStageMainScript) · パッケージ · 1 引数
+- [SetStagePlayerScript](stgPackageFunction.md#stgPackageFunction-SetStagePlayerScript) · パッケージ · 1 引数
+- [SetStageReplayFile](stgPackageFunction.md#stgPackageFunction-SetStageReplayFile) · パッケージ · 1 引数
+- [SetStgFrame](stgFunction.md#stgFunction-SetStgFrame) · ステージ · 6 引数
+- [SetVirtualKeyState](dxFunction.md#dxFunction-SetVirtualKeyState) · 描画・音声・オブジェクト · 2 引数
+- [SplitString](commonFunction.md#commonFunction-SplitString) · 共通機能 · 2 引数
+- [StartItemScript](stgFunction.md#stgFunction-StartItemScript) · ステージ · 1 引数
+- [StartScript](commonFunction.md#commonFunction-StartScript) · 共通機能 · 1 引数
+- [StartShotScript](stgFunction.md#stgFunction-StartShotScript) · ステージ · 1 引数
+- [StartSlow](stgFunction.md#stgFunction-StartSlow) · ステージ · 2 引数
+- [StartStageScene](stgPackageFunction.md#stgPackageFunction-StartStageScene) · パッケージ · 0 引数
+- [StopSlow](stgFunction.md#stgFunction-StopSlow) · ステージ · 1 引数
+- [StopSound](dxFunction.md#dxFunction-StopSound) · 描画・音声・オブジェクト · 1 引数
+- [TerminateStageScene](stgPackageFunction.md#stgPackageFunction-TerminateStageScene) · パッケージ · 0 引数
+- [ToString](commonFunction.md#commonFunction-ToString) · 共通機能 · 1 引数
+- [TrimString](commonFunction.md#commonFunction-TrimString) · 共通機能 · 1 引数
+- [WriteLog](commonFunction.md#commonFunction-WriteLog) · 共通機能 · 1 引数
+- [absolute](operations.md#operations-absolute) · 演算と配列 · 1 引数
+- [acos](commonFunction.md#commonFunction-acos) · 共通機能 · 1 引数
+- [add](operations.md#operations-add) · 演算と配列 · 2 引数
+- [append](operations.md#operations-append) · 演算と配列 · 2 引数
+- [asin](commonFunction.md#commonFunction-asin) · 共通機能 · 1 引数
+- [assert](operations.md#operations-assert) · 演算と配列 · 2 引数
+- [atan](commonFunction.md#commonFunction-atan) · 共通機能 · 1 引数
+- [atan2](commonFunction.md#commonFunction-atan2) · 共通機能 · 2 引数
+- [atoi](commonFunction.md#commonFunction-atoi) · 共通機能 · 1 引数
+- [ator](commonFunction.md#commonFunction-ator) · 共通機能 · 1 引数
+- [ceil](operations.md#operations-ceil) · 演算と配列 · 1 引数
+- [compare](operations.md#operations-compare) · 演算と配列 · 2 引数
+- [concatenate](operations.md#operations-concatenate) · 演算と配列 · 2 引数
+- [cos](commonFunction.md#commonFunction-cos) · 共通機能 · 1 引数
+- [divide](operations.md#operations-divide) · 演算と配列 · 2 引数
+- [erase](operations.md#operations-erase) · 演算と配列 · 2 引数
+- [floor](operations.md#operations-floor) · 演算と配列 · 1 引数
+- [index!](operations.md#operations-index-bang) · 演算と配列 · 2 引数
+- [index_](operations.md#operations-index_) · 演算と配列 · 2 引数
+- [itoa](commonFunction.md#commonFunction-itoa) · 共通機能 · 1 引数
+- [length](operations.md#operations-length) · 演算と配列 · 1 引数
+- [log](commonFunction.md#commonFunction-log) · 共通機能 · 1 引数
+- [log10](commonFunction.md#commonFunction-log10) · 共通機能 · 1 引数
+- [max](commonFunction.md#commonFunction-max) · 共通機能 · 2 引数
+- [min](commonFunction.md#commonFunction-min) · 共通機能 · 2 引数
+- [modc](operations.md#operations-modc) · 演算と配列 · 2 引数
+- [multiply](operations.md#operations-multiply) · 演算と配列 · 2 引数
+- [negative](operations.md#operations-negative) · 演算と配列 · 1 引数
+- [not](operations.md#operations-not) · 演算と配列 · 1 引数
+- [power](operations.md#operations-power) · 演算と配列 · 2 引数
+- [predecessor](operations.md#operations-predecessor) · 演算と配列 · 1 引数
+- [rand](commonFunction.md#commonFunction-rand) · 共通機能 · 2 引数
+- [remainder](operations.md#operations-remainder) · 演算と配列 · 2 引数
+- [round](operations.md#operations-round) · 演算と配列 · 1 引数
+- [rtoa](commonFunction.md#commonFunction-rtoa) · 共通機能 · 1 引数
+- [rtos](commonFunction.md#commonFunction-rtos) · 共通機能 · 2 引数
+- [sin](commonFunction.md#commonFunction-sin) · 共通機能 · 1 引数
+- [slice](operations.md#operations-slice) · 演算と配列 · 3 引数
+- [subtract](operations.md#operations-subtract) · 演算と配列 · 2 引数
+- [successor](operations.md#operations-successor) · 演算と配列 · 1 引数
+- [tan](commonFunction.md#commonFunction-tan) · 共通機能 · 1 引数
+- [trunc](operations.md#operations-trunc) · 演算と配列 · 1 引数
+- [truncate](operations.md#operations-truncate) · 演算と配列 · 1 引数
+- [vtos](commonFunction.md#commonFunction-vtos) · 共通機能 · 2 引数
