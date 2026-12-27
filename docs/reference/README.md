@@ -1,4 +1,4 @@
-# スクリプトリファレンス 1.0.0
+# スクリプトリファレンス 1.0.1
 
 [入口](../../README.md) ｜ [マニュアル](../manual/README.md) ｜ [関数索引](functions.md) ｜ [定数索引](constants.md)
 

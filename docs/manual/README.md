@@ -1,4 +1,4 @@
-# 弾幕風Reforge 1.0.0 操作マニュアル
+# 弾幕風Reforge 1.0.1 操作マニュアル
 
 [入口](../../README.md) ｜ [言語・API](../reference/README.md) ｜ [既知の制限](../alpha/KNOWN-ISSUES.txt)
 
@@ -7,7 +7,7 @@
 1. [Releases](https://github.com/himajin-9/thdnh_reforge/releases) に対象版がある場合は、製品 ZIP と SHA256SUMS を取得します。自動生成の Source code には exe がありません。未署名です。展開前に PowerShell で次の値を同じ版の SHA256SUMS の ZIP 行と照合し、不一致・警告時は中止してください。
 
    ```powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath .\Danmakufu-Reforge-1.0.0-win64.zip
+   Get-FileHash -Algorithm SHA256 -LiteralPath .\Danmakufu-Reforge-1.0.1-win64.zip
    ```
 
 2. 書き込める新しい空フォルダーに展開します。[原作者の配布元](https://touhougc.web.fc2.com/products/th_dnh_ph3.html) から適法に入手済みの ph3 作業コピーを使い、[配置手順](../alpha/README.txt) に沿って resource/img、resource/script の System_SingleStage.txt と System_PluralStage.txt、script/default_system、script/player の標準自機と依存素材を同じ位置に置きます。素材は別途必要です。旧 exe や DLL はコピーしません。
@@ -26,7 +26,7 @@
 
 通常プレイはまず「基本計測」で短く記録し、終了後に profiling/日時-PID/ を確認します。「API詳細」は api.csv を追加し計測負荷も増えます。同一条件で比較し、計測後は無効に戻してください。ログの作品名や個人情報は共有前に除きます。
 
-固定条件ベンチマークには専用スクリプトが必要です。1.0.0 製品 ZIP には含まれません。対応する検証環境だけで Option のモードとシナリオを選び、保存後に本体を起動してください。通常プレイに戻すときは必ず「通常」で保存します。
+固定条件ベンチマークには専用スクリプトが必要です。1.0.1 製品 ZIP には含まれません。対応する検証環境だけで Option のモードとシナリオを選び、保存後に本体を起動してください。通常プレイに戻すときは必ず「通常」で保存します。
 
 ## エディタ連携と FAQ
 

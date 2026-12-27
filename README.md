@@ -1,4 +1,4 @@
-# 弾幕風Reforge 1.0.0
+# 弾幕風Reforge 1.0.1
 
 [製品サイト](https://github.com/himajin-9/thdnh_reforge) ｜ [リリース一覧](https://github.com/himajin-9/thdnh_reforge/releases) ｜ [操作マニュアル](docs/manual/README.md) ｜ [言語・関数・定数](docs/reference/README.md)
 
@@ -12,8 +12,8 @@ Windows 11 x64 向け。mkm 氏の [東方弾幕風 ph3](https://touhougc.web.fc
 
 |本体|エディタ|対応範囲|
 |---|---|---|
-|1.0.0|Ph3 Editor 1.0.0 Windows|保存済み単発原稿、個別停止、診断、静的検査、手動辞書|
-|1.0.0|ブラウザ版|本体の直接起動なし|
+|1.0.1|Ph3 Editor 1.0.0 Windows|保存済み単発原稿、個別停止、診断、静的検査、手動辞書|
+|1.0.1|ブラウザ版|本体の直接起動なし|
 |不明・不一致|各版|自動起動せず手動確認|
 
 protocol・manifest・log・check・辞書は v1。隣接する th_dnh.exe.editor.json と実行ファイルの組を維持し、別添 engine-api.json は source-commit.txt と照合して手動選択してください。照会の dictionaryVersion は null です。[試験例](build/windows/editor-contract/v1/) の版・ハッシュ・パス・JSONL は試験データ専用で、配布識別には使えません。

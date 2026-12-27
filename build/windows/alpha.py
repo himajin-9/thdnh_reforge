@@ -82,7 +82,7 @@ def collect(root, sha):
     files['source-commit.txt'] = (sha + '\n').encode()
     date = datetime.now(timezone.utc).date()
     files['RELEASE-NOTES.txt'] = (
-        f'弾幕風Reforge {VERSION} / himajin-9 / 正式版\n{sha}\n'
+        f'弾幕風Reforge {VERSION} / himajin-9 / 1.0 系初の一般配布予定版\n{sha}\n'
         f'作成日 {date} UTC / Linux x64 / Zig 0.14.1 / Windows x64 / 未署名 / 配布日未定\n'
         '標準素材は別途必要です。README.txt と KNOWN-ISSUES.txt を確認してください。\n'
     ).encode()

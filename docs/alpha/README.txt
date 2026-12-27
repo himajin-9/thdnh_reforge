@@ -1,4 +1,4 @@
-弾幕風Reforge　Windows 11 x64 1.0.0
+弾幕風Reforge　Windows 11 x64 1.0.1
 東方弾幕風 ph3 非公式改変版　改変・配布名義 himajin-9
 原版作者 mkm 氏の公式版・公認版ではありません。
 
