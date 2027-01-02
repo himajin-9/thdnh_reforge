@@ -14,5 +14,5 @@ Windows 11 x64 用の東方弾幕風 ph3 非公式改変版です。原版作者
 
 世代の指定を省くと従来の世代3で読み込みます。作品のコピーでルート原稿に `#ScriptVersion[4]` を指定すると、新しい関数や構文を使えます。[対応エディタ](https://github.com/himajin-9/thdnh_script_editor/releases)は別配布です。本体の検査・実行には Windows 版を選び、[本体連携の手順](docs/manual/README.md#エディタと組み合わせる)を確認してください。
 
-- [移行と旧版への復旧](docs/manual/migration.md) · [世代別の関数・定数](docs/reference/README.md) · [起動後の確認](TEST-GUIDE.md)
+- [移行と旧版への復旧](docs/manual/migration.md) · [機能別スクリプトリファレンス](docs/reference/by-category/README.md) · [世代別の関数・定数](docs/reference/README.md) · [起動後の確認](TEST-GUIDE.md)
 - [変更履歴](CHANGELOG.md) · [既知の制約](KNOWN-ISSUES.md) · [版の識別とソース](RELEASE-NOTES.md) · [利用条件と第三者表示](NOTICE.md)
