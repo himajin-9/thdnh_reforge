@@ -1,4 +1,5 @@
 #include "StgStageScriptInternal.hpp"
+#include <array>
 
 using namespace stage_script_detail;
 
@@ -36,6 +37,12 @@ ref_count_ptr<ManagedScript> StgStageScriptManager::Create(int type)
 	{
 		case StgStageScript::TYPE_STAGE:
 			res = new StgStageScript(stageController_);
+			// System_PluralStage starts the work's actual main script synchronously.
+			if(GetCurrentThreadId() == GetMainThreadID() && startingPlural_)
+			{
+				startingPlural_ = false;
+				static_cast<StgStageScript*>(res.GetPointer())->controlsPlay_ = true;
+			}
 			break;
 		case StgStageScript::TYPE_SYSTEM:
 			res = new StgStageSystemScript(stageController_);
@@ -97,6 +104,15 @@ StgStageScriptObjectManager::~StgStageScriptObjectManager()
 		if(obj != NULL)
 			obj->Clear();
 	}
+}
+void StgStageScriptObjectManager::DeleteObject(int id)
+{
+	if(id == attackScene_)
+	{
+		attackScene_ = DxScript::ID_INVALID;
+		if(auto* scene = dynamic_cast<StgEnemyBossSceneObject*>(GetObjectPointer(id)))scene->AbortAttack();
+	}
+	DxScriptObjectManager::DeleteObject(id);
 }
 void StgStageScriptObjectManager::RenderObject()
 {
@@ -550,21 +566,44 @@ function const stgFunction[] =
 
 	{"NO_CHANGE", constant<StgMovePattern::NO_CHANGE>::func, 0},
 };
+static constexpr std::array<gstd::function, 1> qualifiedStage = {{
+	{"Move::SetVelocity", StgStageScript::Func_Move_SetVelocity, 3},
+}};
+
+static constexpr std::array<gstd::function, 6> qualifiedAttack = {{
+	{"Attack::EnableEndEvent", StgStageScript::Func_EnableEndEvent, 0},
+	{"Attack::GetEndReason", StgStageScript::Func_GetEndReason, 0},
+	{"Attack::GetEndDestination", StgStageScript::Func_GetEndDestination, 0},
+	{"Attack::IsLastAttack", StgStageScript::Func_IsLastAttack, 0},
+	{"Attack::HasNextAttack", StgStageScript::Func_HasNextAttack, 0},
+	{"Attack::WaitForEffect", StgStageScript::Func_WaitForEffect, 2},
+}};
+static constexpr std::array<gstd::function, 1> qualifiedAttackConstant = {{
+	{"Attack::End", StgStageScript::Func_AttackEnd, 0},
+}};
+
 // This compiler only sees the function tables. Never create a script_machine
 // or call any registered stage function without a running stage.
-void StgStageScript::CheckSource(const std::wstring& path, std::vector<char>& source)
+void StgStageScript::CheckSource(const std::wstring& path, const gstd::ScriptEncoding::Source& source,
+	const gstd::ScriptEncoding::Overrides& choices)
 {
 	struct Compiler : StgControlScript {
 		Compiler() : StgControlScript(ObjectManagerRef()) {
-			_AddFunction(stgFunction, sizeof(stgFunction) / sizeof(function));
+			_AddFunction(stgFunction, sizeof(stgFunction) / sizeof(function), gstd::BuiltinTable::Stage);
+			_AddFunction(qualifiedStage.data(), static_cast<int>(qualifiedStage.size()), gstd::BuiltinTable::QualifiedStage);
+
+			_AddFunction(qualifiedAttack.data(), static_cast<int>(qualifiedAttack.size()), gstd::BuiltinTable::QualifiedAttack);
+
+			_AddFunction(qualifiedAttackConstant.data(), static_cast<int>(qualifiedAttackConstant.size()), gstd::BuiltinTable::QualifiedAttackConstant);
 		}
-		void Check(const std::wstring& path, std::vector<char>& source) {
-			engine_->SetPath(path);
-			SetSource(source);
+		void Check(const std::wstring& path, const gstd::ScriptEncoding::Source& source) {
+			_BeginSource(path);
+			_SetSource(source);
 			_CompileEngine();
 		}
 	};
 	Compiler compiler;
+	compiler.SetSourceEncodings(choices);
 	compiler.Check(path, source);
 }
 
@@ -574,7 +613,12 @@ StgStageScript::StgStageScript(StgStageController* stageController)
 	stageController_ = stageController;
 
 	typeScript_ = TYPE_STAGE;
-	_AddFunction(stgFunction, sizeof(stgFunction) / sizeof(function));
+	_AddFunction(stgFunction, sizeof(stgFunction) / sizeof(function), gstd::BuiltinTable::Stage);
+	_AddFunction(qualifiedStage.data(), static_cast<int>(qualifiedStage.size()), gstd::BuiltinTable::QualifiedStage);
+
+	_AddFunction(qualifiedAttack.data(), static_cast<int>(qualifiedAttack.size()), gstd::BuiltinTable::QualifiedAttack);
+
+	_AddFunction(qualifiedAttackConstant.data(), static_cast<int>(qualifiedAttackConstant.size()), gstd::BuiltinTable::QualifiedAttackConstant);
 
 	ref_count_ptr<StgStageInformation> info = stageController_->GetStageInformation();
 	mt_ = info->GetMersenneTwister();
@@ -583,6 +627,8 @@ StgStageScript::StgStageScript(StgStageController* stageController)
 }
 StgStageScript::~StgStageScript()
 {
+	// Also handle an owner dropped directly from the running list.
+	StgStageScript::ReleaseExecutionState();
 }
 ref_count_ptr<StgStageScriptObjectManager> StgStageScript::GetStgObjectManager()
 {
@@ -753,6 +799,9 @@ gstd::value StgStageScript::Func_CloseStgScene(gstd::script_machine* machine, in
 	StgStageController* stageController = script->stageController_;
 	ref_count_ptr<StgStageInformation> info = stageController->GetStageInformation();
 	info->SetEnd();
+	// This can be called by the waiting task or by a script ahead of it.
+	if(script->mainThreadID_ == GetCurrentThreadId() && stageController->GetEnemyManager())
+		stageController->GetEnemyManager()->UpdateEffect(StgAttack::EffectUpdate::Cancel);
 
 	return value();
 }
@@ -921,6 +970,14 @@ gstd::value StgStageScript::Func_ObjMove_SetAngle(gstd::script_machine* machine,
 	double angle = argv[1].as_real();
 	obj->SetDirectionAngle(angle);
 	return value();
+}
+gstd::value StgStageScript::Func_Move_SetVelocity(gstd::script_machine* machine, int, gstd::value const* argv)
+{
+	// The VM has already evaluated all three arguments. Keep both legacy
+	// conversions, ID lookups and pattern changes in the original order.
+	Func_ObjMove_SetSpeed(machine, 2, argv);
+	const gstd::value direction[] = {argv[0], argv[2]};
+	return Func_ObjMove_SetAngle(machine, 2, direction);
 }
 gstd::value StgStageScript::Func_ObjMove_SetAcceleration(gstd::script_machine* machine, int argc, gstd::value const * argv)
 {
@@ -1335,7 +1392,7 @@ function const stgPlayerFunction[] =
 StgStagePlayerScript::StgStagePlayerScript(StgStageController* stageController) : StgStageScript(stageController)
 {
 	typeScript_ = TYPE_PLAYER;
-	_AddFunction(stgPlayerFunction, sizeof(stgPlayerFunction) / sizeof(function));
+	_AddFunction(stgPlayerFunction, sizeof(stgPlayerFunction) / sizeof(function), gstd::BuiltinTable::Player);
 }
 StgStagePlayerScript::~StgStagePlayerScript()
 {

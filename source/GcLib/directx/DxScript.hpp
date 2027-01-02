@@ -702,6 +702,7 @@ namespace directx
 			static gstd::value Func_ObjRender_SetScaleY(gstd::script_machine* machine, int argc, gstd::value const * argv);
 			static gstd::value Func_ObjRender_SetScaleZ(gstd::script_machine* machine, int argc, gstd::value const * argv);
 			static gstd::value Func_ObjRender_SetScaleXYZ(gstd::script_machine* machine, int argc, gstd::value const * argv);
+			static gstd::value Func_Render_SetTransform(gstd::script_machine* machine, int argc, gstd::value const * argv);
 			static gstd::value Func_ObjRender_SetColor(gstd::script_machine* machine, int argc, gstd::value const * argv);
 			static gstd::value Func_ObjRender_SetColorHSV(gstd::script_machine* machine, int argc, gstd::value const * argv);
 			static gstd::value Func_ObjRender_SetAlpha(gstd::script_machine* machine, int argc, gstd::value const * argv);

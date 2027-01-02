@@ -4,6 +4,7 @@
 #include"GstdConstant.hpp"
 #include"GstdUtility.hpp"
 #include"Script.hpp"
+#include "ScriptEncoding.hpp"
 #include"MersenneTwister.hpp"
 #include"Thread.hpp"
 #include"File.hpp"
@@ -40,7 +41,7 @@ namespace gstd
 
 			void SetPath(std::wstring path){path_ = path;}
 			std::wstring GetPath(){return path_;}
-			void SetSource(std::vector<char>& source);
+			void SetSource(const std::vector<char>& source);
 			std::vector<char>& GetSource(){return source_;}
 			int GetEncoding(){return encoding_;}
 			void SetEngine(gstd::ref_count_ptr<script_engine> engine){engine_ = engine;}
@@ -52,18 +53,24 @@ namespace gstd
 	/**********************************************************
 	//ScriptEngineCache
 	**********************************************************/
+	struct ScriptCompilation;
+	struct ScriptDiagnostic {
+		std::wstring path;
+		ScriptVersion::Diagnostic detail;
+	};
+
 	class ScriptEngineCache
 	{
-		protected:
-			std::map<std::wstring, ref_count_ptr<ScriptEngineData> > cache_;
-		public:
-			ScriptEngineCache();
-			virtual ~ScriptEngineCache();
-			void Clear();
+		friend class ScriptClientBase;
+		using Entry = std::shared_ptr<const ScriptCompilation>;
+		std::multimap<std::wstring, Entry> cache_;
+		CriticalSection lock_;
+		unsigned long long epoch_ = 0;
 
-			void AddCache(std::wstring name, ref_count_ptr<ScriptEngineData> data);
-			ref_count_ptr<ScriptEngineData> GetCache(std::wstring name);
-			bool IsExists(std::wstring name);
+		Entry Find(const ScriptCompilation& request, unsigned long long& epoch);
+		void Publish(Entry result, const Entry& previous, unsigned long long epoch);
+	public:
+		void Clear();
 	};
 
 	/**********************************************************
@@ -73,6 +80,13 @@ namespace gstd
 	{
 		private:
 			static script_type_manager typeManagerDefault_;
+			std::vector<BindingRange> tableEnds_;
+			std::unique_ptr<ScriptCompilation> request_;
+			std::vector<ScriptDiagnostic> diagnostics_;
+			CompileProfilePtr profile_;
+			ScriptEncoding::Overrides encodings_;
+			void _ReportVersion(const std::wstring& path, const ScriptVersion::Result& version);
+			void _Warn(const ScriptDiagnostic& warning);
 		public:
 			enum
 			{
@@ -99,13 +113,15 @@ namespace gstd
 
 			static value ReadArgument(const std::vector<value>& args, long double position, const wchar_t* error);
 			void _AddFunction(char const * name, callback f, unsigned arguments);
-			void _AddFunction(const function* f,int count);
+			void _AddFunction(const function* f, int count, BuiltinTable table = BuiltinTable::Other);
 			void _RaiseErrorFromEngine();
 			void _RaiseErrorFromMachine();
 			void _RaiseError(int line, std::wstring message, const char* kind = "script.call", const char* types = "");
 			std::wstring _GetErrorLineSource(int line);
 			virtual std::vector<char> _Include(std::vector<char>& source);
 			virtual bool _CreateEngine();
+			void _BeginSource(const std::wstring& path);
+			void _SetSource(const ScriptEncoding::Source& source, CompileProfilePtr issuer = nullptr);
 			void _CompileEngine();
 			std::wstring _ExtendPath(std::wstring path);
 
@@ -116,9 +132,15 @@ namespace gstd
 			virtual ~ScriptClientBase();
 			void SetScriptEngineCache(gstd::ref_count_ptr<ScriptEngineCache> cache){cache_ = cache;}
 			gstd::ref_count_ptr<ScriptEngineData> GetEngine(){return engine_;}
+			// Keys are resolved physical script paths, including individual includes.
+			// The next SetSource snapshots these choices before any worker can compile.
+			void SetSourceEncodings(const ScriptEncoding::Overrides& choices) { encodings_ = choices; }
 			virtual bool SetSourceFromFile(std::wstring path);
 			virtual void SetSource(std::vector<char>& source);
 			virtual void SetSource(std::string source);
+			void SetGeneratedSource(const std::string& source, CompileProfilePtr issuer);
+			CompileProfilePtr GetCompileProfile() const {return profile_;}
+			const std::vector<ScriptDiagnostic>& GetVersionDiagnostics() const {return diagnostics_;}
 
 			std::wstring GetPath(){return engine_->GetPath();}
 			void SetPath(std::wstring path){engine_->SetPath(path);}
@@ -155,6 +177,10 @@ namespace gstd
 			//共通関数：スクリプト引数結果
 			static value Func_GetScriptArgument(script_machine* machine, int argc, value const * argv);
 			static value Func_GetScriptArgumentCount(script_machine* machine, int argc, value const * argv);
+			static value Func_SetSpawnGroup(script_machine*, int, value const*);
+			static value Func_StopGroup(script_machine*, int, value const*);
+			static value Func_GetGroupCount(script_machine*, int, value const*);
+			static value Func_EnableGroup(script_machine*, int, value const*);
 			static value Func_SetScriptResult(script_machine* machine, int argc, value const * argv);
 
 			//共通関数：数学系
@@ -170,6 +196,8 @@ namespace gstd
 			static value Func_Atan(script_machine* machine, int argc, value const * argv);
 			static value Func_Atan2(script_machine* machine, int argc, value const * argv);
 			static value Func_Rand(script_machine* machine, int argc, value const * argv);
+			template<bool Integer>
+			static value Func_Random(script_machine* machine, int argc, value const* argv);
 
 			//共通関数：文字列操作
 			static value Func_ToString(script_machine* machine, int argc, value const * argv);
@@ -229,13 +257,17 @@ namespace gstd
 				int lineStartOriginal_;
 				int lineEndOriginal_;
 				std::wstring path_;
+				std::shared_ptr<const ScriptEncoding::Positions> positions_;
+				int prefix_ = 0;
+				ScriptEncoding::Position OriginalPosition(int line, int scalar) const;
 			};
 		protected:
 			std::list<Entry> listEntry_;
 		public:
 			ScriptFileLineMap();
 			virtual ~ScriptFileLineMap();
-			void AddEntry(std::wstring path, int lineAdd, int lineCount);
+			void AddEntry(std::wstring path, int lineAdd, int lineCount,
+				std::shared_ptr<const ScriptEncoding::Positions> positions = nullptr, int prefix = 0);
 			Entry GetEntry(int line);
 			std::wstring GetPath(int line);
 			std::list<Entry> GetEntryList(){return listEntry_;}

@@ -3,6 +3,8 @@
 
 #include"StgCommon.hpp"
 #include"StgControlScript.hpp"
+#include "StgAttack.hpp"
+#include <memory>
 
 class StgStageScriptObjectManager;
 class StgStageScript;
@@ -14,6 +16,8 @@ class StgNormalShotObject;
 **********************************************************/
 class StgStageScriptManager : public StgControlScriptManager
 {
+		friend class StgStageController;
+		bool startingPlural_ = false;
 	protected:
 		StgStageController* stageController_;
 		ref_count_ptr<StgStageScriptObjectManager> objManager_;
@@ -47,6 +51,8 @@ class StgStageScriptManager : public StgControlScriptManager
 **********************************************************/
 class StgStageScriptObjectManager : public DxScriptObjectManager
 {
+		friend class StgEnemyBossSceneObject;
+		int attackScene_ = DxScript::ID_INVALID;
 		StgStageController* stageController_;
 
 		int idObjPleyer_;
@@ -54,6 +60,7 @@ class StgStageScriptObjectManager : public DxScriptObjectManager
 	public:
 		StgStageScriptObjectManager(StgStageController* stageController);
 		~StgStageScriptObjectManager();
+		void DeleteObject(int id) override;
 		virtual void RenderObject();
 		virtual void RenderObject(int priMin, int priMax);
 
@@ -69,6 +76,14 @@ class StgStageScriptObjectManager : public DxScriptObjectManager
 **********************************************************/
 class StgStageScript : public StgControlScript
 {
+		friend class StgEnemyBossSceneObject;
+		std::shared_ptr<StgAttack> attack_;
+		bool enableEnd_ = false;
+		void _NotifyAttackEnd();
+		bool _CanWaitForEffect();
+		void _UpdateEffect(StgAttack::EffectUpdate update);
+		void ReleaseExecutionState() noexcept override;
+		static const StgAttack* _Ended(gstd::script_machine* machine);
 		friend StgStageScriptManager;
 	public:
 		enum
@@ -164,8 +179,17 @@ class StgStageScript : public StgControlScript
 		static gstd::value _LoadShotData(gstd::script_machine* machine, const gstd::value& path, int owner, bool reload);
 		int _CreateNormalShot(ref_count_ptr<StgNormalShotObject>::unsync& obj);
 	public:
-		static void CheckSource(const std::wstring& path, std::vector<char>& source);
+		static void CheckSource(const std::wstring& path, const gstd::ScriptEncoding::Source& source,
+			const gstd::ScriptEncoding::Overrides& choices = {});
 		StgStageScript(StgStageController* stageController);
+		void SetEndScript() override;
+		static gstd::value Func_AttackEnd(gstd::script_machine*, int, gstd::value const*);
+		static gstd::value Func_EnableEndEvent(gstd::script_machine*, int, gstd::value const*);
+		static gstd::value Func_WaitForEffect(gstd::script_machine*, int, gstd::value const*);
+		static gstd::value Func_GetEndReason(gstd::script_machine*, int, gstd::value const*);
+		static gstd::value Func_GetEndDestination(gstd::script_machine*, int, gstd::value const*);
+		static gstd::value Func_IsLastAttack(gstd::script_machine*, int, gstd::value const*);
+		static gstd::value Func_HasNextAttack(gstd::script_machine*, int, gstd::value const*);
 		virtual ~StgStageScript();
 
 		ref_count_ptr<StgStageScriptObjectManager> GetStgObjectManager();
@@ -285,6 +309,7 @@ class StgStageScript : public StgControlScript
 		static gstd::value Func_ObjMove_SetPosition(gstd::script_machine* machine, int argc, gstd::value const * argv);
 		static gstd::value Func_ObjMove_SetSpeed(gstd::script_machine* machine, int argc, gstd::value const * argv);
 		static gstd::value Func_ObjMove_SetAngle(gstd::script_machine* machine, int argc, gstd::value const * argv);
+		static gstd::value Func_Move_SetVelocity(gstd::script_machine* machine, int argc, gstd::value const* argv);
 		static gstd::value Func_ObjMove_SetAcceleration(gstd::script_machine* machine, int argc, gstd::value const * argv);
 		static gstd::value Func_ObjMove_SetMaxSpeed(gstd::script_machine* machine, int argc, gstd::value const * argv);
 		static gstd::value Func_ObjMove_SetAngularVelocity(gstd::script_machine* machine, int argc, gstd::value const * argv);	

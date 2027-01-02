@@ -1,38 +1,44 @@
-# 弾幕風Reforge 1.0.1 操作マニュアル
+# 2.0.0 導入と基本操作
 
-[入口](../../README.md) ｜ [言語・API](../reference/README.md) ｜ [既知の制限](../alpha/KNOWN-ISSUES.txt)
+## 照合と展開
 
-## 導入と更新
+1. [v2.0.0](https://github.com/himajin-9/thdnh_reforge/releases/tag/v2.0.0) で `Danmakufu-Reforge-2.0.0-win64-GNU.zip` と `SHA256SUMS` を同じ場所に保存します。ファイル名・サイズを確認し、SHA-256 を一覧の同名の行と比べます。
+2. Windows ではファイルを右クリックして「すべて展開」を選びます。書き込み可能な短いローカルパスを使い、既存の本体フォルダーに重ねないでください。`SHA256SUMS` の `extracted/` は展開先を指します。`th_dnh.exe` と `config.exe` が並ぶ階層が基準です。
+3. ZIP と展開後の EXE などの SHA-256 は、エクスプローラーでそのファイルのフォルダーを開き、ターミナルの PowerShell で次のように確認できます。ファイル名を確認したいものに置き換えてください。英字の大文字・小文字は区別しません。
 
-1. [Releases](https://github.com/himajin-9/thdnh_reforge/releases) に対象版がある場合は、製品 ZIP と SHA256SUMS を取得します。自動生成の Source code には exe がありません。未署名です。展開前に PowerShell で次の値を同じ版の SHA256SUMS の ZIP 行と照合し、不一致・警告時は中止してください。
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Danmakufu-Reforge-2.0.0-win64-GNU.zip' | Select-Object -ExpandProperty Hash
+```
 
-   ```powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath .\Danmakufu-Reforge-1.0.1-win64.zip
-   ```
+3製品は未署名です。SHA-256 の一致は発行元や実行時の安全性を保証しません。値が異なる場合や Windows、保護ソフトが警告・起動拒否した場合は中止してください。保護機能や設定を変更せず、例外も追加しないでください。
 
-2. 書き込める新しい空フォルダーに展開します。[原作者の配布元](https://touhougc.web.fc2.com/products/th_dnh_ph3.html) から適法に入手済みの ph3 作業コピーを使い、[配置手順](../alpha/README.txt) に沿って resource/img、resource/script の System_SingleStage.txt と System_PluralStage.txt、script/default_system、script/player の標準自機と依存素材を同じ位置に置きます。素材は別途必要です。旧 exe や DLL はコピーしません。
-3. 原作や利用者作品をバックアップし、作品の相対配置と保存先を確認します。設定、セーブ、リプレイは版ごとに分けます。戻す際は全ツールを終了して元フォルダーから起動します。
+## 環境と素材の準備
 
-## 4つのツール
+- Intel / AMD の Windows 11 x64 と Direct3D 9 を使います。起動時に x64 版 D3DX9_43 など旧 DirectX の追加コンポーネントが求められた場合は [Microsoft の案内](https://www.microsoft.com/ja-jp/download/details.aspx?id=8109)を確認してください。個別の DLL 配布サイトは使わないでください。
+- 使用許可のある ph3 のコピーから次の標準素材を同じ相対位置に置きます。作品・素材を使う権利は各提供元の条件を確認してください。旧版の EXE、DLL、設定やセーブは混ぜません。
 
-|実行ファイル|最初の操作|
+| 展開先からの場所 | 用意する内容 |
 |---|---|
-|config.exe|ウィンドウ表示と作品の解像度を選び、Option でベンチマーク「通常」、実作品プロファイリング「無効」にして OK で保存します。|
-|th_dnh.exe|自作の単発原稿を script 以下に置き、起動して原稿と自機を選びます。パッケージ固有の設定は作者の手順を確認します。|
-|DnhViewer.exe|自機と敵のスクリプトをドラッグして登録し、対象を選んで再生します。|
-|FileArchiver.exe|自作のファイルだけを作業用にまとめ、入力と別の出力先を指定します。作成後はコピーした環境で読込を確認し、原本も保管します。|
+| `resource/img/` | 標準の画像と必要な付属ファイル |
+| `resource/script/` | `System_SingleStage.txt` と `System_PluralStage.txt` および依存ファイル |
+| `script/default_system/` | 既定システム一式 |
+| `script/player/` | 使用する標準自機と依存素材 |
 
-## 計測
+## 動作を確かめる
 
-通常プレイはまず「基本計測」で短く記録し、終了後に profiling/日時-PID/ を確認します。「API詳細」は api.csv を追加し計測負荷も増えます。同一条件で比較し、計測後は無効に戻してください。ログの作品名や個人情報は共有前に除きます。
+1. `config.exe` でウィンドウ表示、作品の解像度と入力を選びます。最初はベンチマークを通常、実作品プロファイリングを無効にします。OK で保存し、再度開いて設定を確認します。
+2. 自作の単発原稿と必要なファイルを相対配置を保って `script` 以下にコピーします。`th_dnh.exe` で原稿と自機を選び、移動、描画、効果音、ポーズ、再開、終了を確かめます。パッケージでは作品ごとの起動手順を使います。
+3. アーカイブを使う場合は `FileArchiver.exe` で自作ファイルの作業用フォルダーを指定し、別の空の場所へ出力します。元のファイルがない別の作業コピーで本体から読み込めることを確かめます。原稿は残してください。
 
-固定条件ベンチマークには専用スクリプトが必要です。1.0.1 製品 ZIP には含まれません。対応する検証環境だけで Option のモードとシナリオを選び、保存後に本体を起動してください。通常プレイに戻すときは必ず「通常」で保存します。
+## エディタと組み合わせる
 
-## エディタ連携と FAQ
+[対応エディタ](https://github.com/himajin-9/thdnh_script_editor/releases) の Windows 版（生成元 `870f4677`）を本体・旧版と別の空フォルダーに展開します。Windows 版には WebView2 Runtime が必要です。ブラウザ版は編集・ダウンロード保存用です。
 
-[Windows 版 Ph3 Editor](https://github.com/himajin-9/thdnh_script_editor) 1.0.0 で本体・自機・作業先・設定を登録し、保存済み単発原稿で検査します。静的検査は動的読込や実行時型を保証しません。
+1. Windows 版で単発原稿のコピーを開き、文字コードと改行を確認して別名で保存します。「本体連携」→「本体フォルダを選択…」で今回の `th_dnh.exe` のある場所を指定します。
+2. 「照合（起動なし）」で確認します。世代4を使う場合は、信頼できる本体か、場所が合っているかを確かめて「起動して照会…」を使います。対応する世代を確認できなければ中止してください。
+3. 原本を保護する一時変換を有効にしたまま「静的検査…」を実行します。診断は「元の行へ」で確認できます。自機と設定は静的検査には不要です。
+4. 実行時は `config.exe` で保存した `config.dat` と自機を確認し、「現在の原稿を実行…」を選びます。停止するときは「本体連携」→「この実行を停止」を押し、終了表示を待ちます。
 
-- 自動起動できない場合は同じ ZIP の th_dnh.exe と隣の th_dnh.exe.editor.json に戻し、ドライブ付きローカルパスで試してください。ブラウザ版の本体起動は対象外です。
-- 辞書は同じ Release の engine-api.json を source-commit.txt と照合して手動取込します。辞書の commit が異なる場合は使いません。
-- 素材欠落時は相対パス、原稿の文字コード、標準素材の配置を確認します。D3DX9 不足時は [公式ランタイム](https://www.microsoft.com/ja-jp/download/details.aspx?id=8109) を確認してください。
-- 破損やクラッシュがあれば操作を中止し、[報告方法](../../SECURITY.md) を確認してください。
+本体の横の `th_dnh.exe.editor.json`、`th_dnh.exe.generations.json`、`th_dnh.exe.diagnostics.json` と `th_dnh.g3.v2.json`・`th_dnh.g4.v2.json` は同じ版のまま置いてください。`engine-api.json` は従来形式です。原稿の位置の表示は、補助文字を含む場合に Unicode スカラーと UTF-16 で異なることがあります。
+
+[移行と復旧](migration.md) ・ [関数と定数](../reference/README.md) ・ [既知の制約](../../KNOWN-ISSUES.md)

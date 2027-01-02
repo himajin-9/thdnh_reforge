@@ -17,14 +17,16 @@ static int RunGame();
 static void CheckScript(EditorRun::Run& run)
 {
 	// Read once so header selection and compilation see identical bytes.
-	std::vector<char> source;
+	gstd::ScriptEncoding::Source input;
 	try {
 		ManagedFileReader reader(new File(run.script), NULL);
 		if(!reader.Open()){
 			run.Fail(3, L"Cannot read script", run.script);
 			return;
 		}
-		gstd::ScriptSource::Read(reader, reader.GetFileSize(), run.script, source);
+		std::vector<char> source;
+		gstd::ScriptSource::Read(reader, reader.GetFileSize(), run.script, source, false);
+		input = gstd::ScriptEncoding::Prepare(std::move(source));
 	}
 	catch(gstd::wexception& error){
 		run.Fail(3, error.what(), run.script);
@@ -32,12 +34,12 @@ static void CheckScript(EditorRun::Run& run)
 	}
 
 	try {
-		auto info = ScriptInformation::CreateScriptInformation(run.script, L"", std::string(source.begin(), source.end()));
+		auto info = ScriptInformation::CreateScriptInformation(run.script, L"", input);
 		if(info == NULL || info->GetType() != ScriptInformation::TYPE_SINGLE){
 			run.Fail(4, L"Expected a Single script", run.script);
 			return;
 		}
-		StgStageScript::CheckSource(run.script, source);
+		StgStageScript::CheckSource(run.script, input);
 	}
 	catch(gstd::wexception& error){
 		// Preserve an earlier diagnostic with mapped include coordinates.
@@ -59,7 +61,7 @@ int APIENTRY wWinMain(HINSTANCE hInstance,
 			EditorLaunch::Session session;
 			status = session.Prepare(request);
 			if(status != EditorLaunch::Ready)return status;
-			EditorRun::Run run(session.LogHandle(), session.StopHandle(), request.script, request.player, request.config);
+			EditorRun::Run run(session.LogHandle(), session.StopHandle(), request.script, request.player, request.config, request.diagnostics);
 			if(!SetCurrentDirectoryW(request.workdir.c_str()))run.Fail(3, L"Cannot set working directory");
 			if(!run.Poll()){
 				gstd::ScriptClientBase::EnableEditorIncludes();

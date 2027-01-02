@@ -25,7 +25,7 @@ void StgPackageController::Initialize()
 	std::wstring pathMainScript = infoScript->GetScriptPath();
 	ELogger::WriteTop(StringUtility::Format(L"パッケージスクリプト[%s]", pathMainScript.c_str()));
 	_int64 idScript = scriptManager_->LoadScript(pathMainScript, StgPackageScript::TYPE_PACKAGE_MAIN);
-	scriptManager_->StartScript(idScript);
+	scriptManager_->StartController(idScript);
 
 	infoPackage_->SetPackageStartTime(timeGetTime());
 }

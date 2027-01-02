@@ -567,9 +567,11 @@ value absolute(script_machine * machine, int argc, value const * argv)
 #ifdef __BORLANDC__
 #pragma argsused
 #endif
+static constexpr long double piValue = (long double) 3.14159265358979323846;
+
 value pi(script_machine * machine, int argc, value const * argv)
 {
-	return value(machine->get_engine()->get_real_type(), (long double) 3.14159265358979323846);
+	return value(machine->get_engine()->get_real_type(), piValue);
 }
 
 #ifdef __BORLANDC__
@@ -585,6 +587,41 @@ value assert_(script_machine * machine, int argc, value const * argv)
 }
 
 namespace script_detail {
+value fold_scalar(script_engine& engine, callback op, const value* args, int count)
+{
+	auto real = [&](long double x) { return value(engine.get_real_type(), x); };
+	if(count == 0)
+	{
+		if(op == true_ || op == false_) return value(engine.get_boolean_type(), op == true_);
+		if(op == pi) return real(piValue);
+		return value();
+	}
+
+	if(count == 1)
+	{
+		if(op == not_) return value(engine.get_boolean_type(), !args[0].as_boolean());
+		if(op == negative) return real(-args[0].as_real());
+		if(op == absolute) return real(std::fabsl(args[0].as_real()));
+		return value();
+	}
+	if(count != 2) return value();
+	if(op == compare)
+	{
+		const auto order = CompareValues(args[0], args[1]);
+		if(order == ValueOrder::TypeMismatch) return value();
+		return real(static_cast<long double>(order));
+	}
+	const long double x = args[0].as_real();
+	const long double y = args[1].as_real();
+	if(op == add) return real(x + y);
+	if(op == subtract) return real(x - y);
+	if(op == multiply) return real(x * y);
+	if(op == divide) return real(x / y);
+	if(op == static_cast<callback>(remainder)) return real(fmodl2(x, y));
+	if(op == power) return real(std::powl(x, y));
+	return value();
+}
+
 function const operations[] = {
 	{"true", true_, 0},
 	{"false", false_, 0},

@@ -1,4 +1,5 @@
 #include "../../GcLib/gstd/FileSearch.hpp"
+#include "../../GcLib/gstd/ScriptSource.hpp"
 #include "../../GcLib/gstd/EditorRun.hpp"
 #include"DnhCommon.hpp"
 #include"DnhGcLibImpl.hpp"
@@ -8,7 +9,8 @@
 **********************************************************/
 const std::wstring ScriptInformation::DEFAULT = L"DEFAULT";
 
-ref_count_ptr<ScriptInformation> ScriptInformation::CreateScriptInformation(std::wstring pathScript, bool bNeedHeader)
+ref_count_ptr<ScriptInformation> ScriptInformation::CreateScriptInformation(std::wstring pathScript, bool bNeedHeader,
+	const gstd::ScriptEncoding::Overrides& choices)
 {
 	ref_count_ptr<FileReader> reader = FileManager::GetBase()->GetFileReader(pathScript);
 	if(reader == NULL || !reader->Open())
@@ -17,19 +19,43 @@ ref_count_ptr<ScriptInformation> ScriptInformation::CreateScriptInformation(std:
 		return NULL;
 	}
 
-	std::string source = "";
-	int size = reader->GetFileSize();
-	source.resize(size);
-	reader->Read(&source[0], size);
-
-	ref_count_ptr<ScriptInformation> res = CreateScriptInformation(pathScript, L"", source, bNeedHeader);
-	return res;
+	std::vector<char> source;
+	ScriptSource::Read(*reader.GetPointer(), reader->GetFileSize(), pathScript, source, false);
+	auto input = ScriptEncoding::Prepare(std::move(source), 0,
+		ScriptEncoding::Choice(choices, PathProperty::GetUnique(pathScript)));
+	return CreateScriptInformation(pathScript, L"", input, bNeedHeader);
 }
 ref_count_ptr<ScriptInformation> ScriptInformation::CreateScriptInformation(std::wstring pathScript, std::wstring pathArchive, std::string source, bool bNeedHeader)
 {
-	ref_count_ptr<ScriptInformation> res = NULL;
+	// Listing a directory or an archive can encounter unrelated, truncated
+	// files. Keep a bad entry local to this metadata probe.
+	ScriptEncoding::Source input;
+	try {
+		input = ScriptEncoding::Prepare(std::vector<char>(source.begin(), source.end()));
+	} catch (gstd::wexception&) {
+		return NULL;
+	}
+	return CreateScriptInformation(pathScript, pathArchive, input, bNeedHeader);
+}
 
-	Scanner scanner(source);
+ref_count_ptr<ScriptInformation> ScriptInformation::CreateScriptInformation(std::wstring pathScript, std::wstring pathArchive,
+	gstd::ScriptEncoding::Source& input, bool bNeedHeader)
+{
+	ref_count_ptr<ScriptInformation> res = NULL;
+	auto version = input.version;
+	if(!version.Accepted())
+	{
+		const auto& error = version.error;
+		// Listing a directory may examine unrelated files. Only a selected
+		// entry point may fail the active v1 session.
+		auto* run = EditorRun::Current();
+		if(run && (pathScript == run->script || pathScript == run->player))
+			run->Reject(pathScript, error);
+		Logger::WriteTop(pathScript + L"(" + std::to_wstring(error.line) + L"): " + error.message);
+		return NULL;
+	}
+
+	Scanner scanner(input.bytes);
 	int encoding = scanner.GetEncoding();
 	try
 	{
@@ -52,7 +78,7 @@ ref_count_ptr<ScriptInformation> ScriptInformation::CreateScriptInformation(std:
 
 		while(scanner.HasNext())
 		{
-			Token& tok = scanner.Next();
+			Token& tok = scanner.NextScriptToken();
 			if(tok.GetType() == Token::TK_EOF)//Eofの識別子が来たらファイルの調査終了
 			{
 				break;
@@ -148,6 +174,7 @@ ref_count_ptr<ScriptInformation> ScriptInformation::CreateScriptInformation(std:
 			}
 
 			res = new ScriptInformation();
+			res->version_ = std::move(version);
 			res->SetScriptPath(pathScript);
 			res->SetArchivePath(pathArchive);
 			res->SetType(type);

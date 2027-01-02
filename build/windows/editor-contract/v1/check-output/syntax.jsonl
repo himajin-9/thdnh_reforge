@@ -1,3 +1,0 @@
-{"event":"start"}
-{"event":"diagnostic","severity":"error","code":"script.compile","message":"Invalid expression.\u000d\u000a(項として無効な式があります)","path":"C:\\作品 A\\syntax.txt","line":5,"column":null,"vmLine":5}
-{"event":"exit","exitCode":4}

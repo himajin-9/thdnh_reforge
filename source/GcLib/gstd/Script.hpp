@@ -24,7 +24,9 @@
 #pragma warning (disable:4018)	//signed と unsigned の数値を比較
 #pragma warning (disable:4244)	//double' から 'float' に変換
 #include<memory>
+#include "ScriptFailure.hpp"
 #include<list>
+#include<mutex>
 #include<vector>
 #include<string>
 #include<map>
@@ -334,6 +336,28 @@ namespace gstd
 		void overwrite(value const & source);	//危険！外から呼ぶな
 
 	private:
+		friend class script_machine;
+		// Literal bodies in shared bytecode are read-only. Even copying a value
+		// normally would modify its non-atomic reference count.
+		value copy_literal() const
+		{
+			type_data* type = data->type;
+			switch (type->get_kind()) {
+			case type_data::tk_real: return value(type, data->real_value);
+			case type_data::tk_char: return value(type, data->char_value);
+			case type_data::tk_boolean: return value(type, data->boolean_value);
+			case type_data::tk_array: {
+				value copy;
+				copy.unique();
+				copy.data->type = type;
+				for (unsigned i = 0; i < data->array_value.length; ++i)
+					copy.data->array_value.push_back(data->array_value.at[i].copy_literal());
+				return copy;
+			}
+			}
+			throw std::logic_error("Invalid script literal type");
+		}
+
 		inline void release() 
 		{
 			if(data != NULL)
@@ -374,6 +398,47 @@ namespace gstd
 		unsigned arguments;
 	};
 
+	// Only the named production tables opt in to qualified lookup. A same-name
+	// callback added by a host must not acquire a built-in alias.
+	enum class BuiltinTable { Other, Operations, Client, Stage, Player, QualifiedClient, QualifiedStage, QualifiedDx,
+		QualifiedControl, QualifiedAttack, QualifiedAttackConstant, QualifiedTask };
+	using BindingRange = std::pair<size_t, BuiltinTable>; // exclusive end, origin
+	class CompileProfile
+	{
+		std::vector<std::string> names_;
+		std::vector<function> bindings_;
+		std::vector<BindingRange> tableEnds_;
+	public:
+		enum class Lookup { Legacy, BuiltinNamespaces };
+		static constexpr unsigned DoWhile = 1u << 0;
+		static constexpr unsigned Continue = 1u << 1;
+		static constexpr unsigned IndexedCompound = 1u << 2;
+		static constexpr unsigned Constants = 1u << 3;
+		const int version;
+		const unsigned syntaxFeatures;
+		const Lookup lookup;
+		const unsigned abi = 1;
+		const int encoding;
+		const bool editorIncludes;
+
+		CompileProfile(int generation, int encoding, bool editor, int count,
+			const function* bindings, const std::vector<BindingRange>& ends = {});
+		CompileProfile(const CompileProfile&) = delete;
+		CompileProfile& operator=(const CompileProfile&) = delete;
+		const function* Bindings() const { return bindings_.data(); }
+		int Count() const { return static_cast<int>(bindings_.size()); }
+		BuiltinTable TableAt(size_t index) const {
+			for (const auto& range : tableEnds_)
+				if (index < range.first) return range.second;
+			return BuiltinTable::Other;
+		}
+		bool SameContext(const CompileProfile& other) const;
+		bool operator==(const CompileProfile& other) const {
+			return encoding == other.encoding && SameContext(other);
+		}
+	};
+	using CompileProfilePtr = std::shared_ptr<const CompileProfile>;
+
 	class script_type_manager
 	{
 	public:
@@ -404,6 +469,7 @@ namespace gstd
 		script_type_manager(script_type_manager const &);
 		script_type_manager & operator = (script_type_manager const & source);
 
+		std::mutex arrayTypesLock_;
 		std::list < type_data > types;	//中身のポインタを使うのでアドレスが変わらないようにlist
 		type_data * real_type;
 		type_data * char_type;
@@ -416,7 +482,11 @@ namespace gstd
 	public:
 		script_engine(script_type_manager * a_type_manager, std::string const & source, int funcc, function const * funcv);
 		script_engine(script_type_manager * a_type_manager, std::vector<char> const & source, int funcc, function const * funcv);
+		script_engine(script_type_manager* types, const std::vector<char>& source, CompileProfilePtr profile, bool detailed = false);
 		virtual ~script_engine();
+		const ScriptFailure* get_failure() const { return diagnostics_ ? &diagnostics_->compile : nullptr; }
+		const CompileProfile& GetCompileProfile() const { return *profile_; }
+		bool uses_attack() const { return usesAttack_; }
 
 		void * data;	//クライアント用空間
 
@@ -471,6 +541,8 @@ namespace gstd
 	#endif
 
 		//コピー、代入演算子の自動生成を無効に
+		bool usesAttack_ = false;
+		bool usesTaskGroups_ = false;
 		script_engine(script_engine const & source);
 		script_engine & operator = (script_engine const & source);
 
@@ -481,6 +553,7 @@ namespace gstd
 
 		//型
 		script_type_manager * type_manager;
+		const CompileProfilePtr profile_;
 
 		//中間コード
 		enum command_kind
@@ -488,7 +561,8 @@ namespace gstd
 			pc_assign, pc_assign_writable, pc_break_loop, pc_break_routine, pc_call, pc_call_and_push_result, pc_case_begin,
 			   pc_case_end, pc_case_if, pc_case_if_not, pc_case_next, pc_compare_e, pc_compare_g, pc_compare_ge, pc_compare_l,
 			   pc_compare_le, pc_compare_ne, pc_dup, pc_dup2, pc_loop_ascent, pc_loop_back, pc_loop_count, pc_loop_descent, pc_loop_if,
-			   pc_pop, pc_push_value, pc_push_variable, pc_push_variable_writable, pc_swap, pc_yield
+			   pc_pop, pc_push_value, pc_push_variable, pc_push_variable_writable, pc_swap, pc_yield, pc_continue_loop,
+			   pc_begin_index, pc_plain_index, pc_compound_index, pc_check_operand, pc_store_index
 		};
 
 		struct block;
@@ -497,10 +571,10 @@ namespace gstd
 		{
 			command_kind command;
 			int line;	//ソースコード上の行
-			value data;	//pc_push_valueでpushするデータ
 
 			union
 			{
+				unsigned literal;
 				struct
 				{
 					int level;	//assign/push_variableの変数の環境位置
@@ -538,10 +612,16 @@ namespace gstd
 			{
 			}
 
-			code(int the_line, command_kind the_command, value const & the_data) : line(the_line), command(the_command), data(the_data)
-			{
-			}
 		};
+
+		std::vector<value> literals_;
+		code push_literal(int line, const value& literal)
+		{
+			code instruction(line, pc_push_value);
+			instruction.literal = static_cast<unsigned>(literals_.size());
+			literals_.push_back(literal);
+			return instruction;
+		}
 
 		enum block_kind
 		{
@@ -566,6 +646,14 @@ namespace gstd
 			}
 		};
 
+		// Populated only for an explicitly negotiated process. Key by stable block
+		// and instruction index, never by a pointer into a growable code buffer.
+		struct Diagnostics {
+			ScriptFailure compile;
+			std::map<const block*, std::map<unsigned, ScriptSite>> sites;
+		};
+		std::unique_ptr<Diagnostics> diagnostics_;
+
 		std::list < block > blocks;	//中身のポインタを使うのでアドレスが変わらないようにlist
 		block * main_block;
 		std::map < std::string, block * > events;
@@ -585,6 +673,7 @@ namespace gstd
 	public:
 		script_machine(script_engine * the_engine);
 		virtual ~script_machine();
+		const CompileProfile& GetCompileProfile() const { return engine->GetCompileProfile(); }
 
 		void * data;	//クライアント用空間
 
@@ -625,10 +714,17 @@ namespace gstd
 
 		const std::string& get_error_api() const { return error_api; }
 		const std::string& get_error_types() const { return error_types; }
+		const ScriptFailure* capture_failure();
 		void type_mismatch(type_data* expected, type_data* actual, unsigned element = 0);
+		void argument_type_mismatch(unsigned index, type_data* expected, type_data* actual)
+		{
+			type_mismatch(expected, actual);
+			if(failure_) failure_->argument = index;
+		}
 
 		void raise_error(std::wstring const & message)
 		{
+			capture_failure();
 			error = true;
 			error_message = message;
 			finished = true;
@@ -647,6 +743,35 @@ namespace gstd
 		}
 
 		bool has_event(const std::string& event_name);
+		bool in_initialize() const;
+
+		// Only the synchronous root is restricted. Spawned tasks may suspend.
+		class SynchronousEvent
+		{
+			script_machine& vm_;
+			SynchronousEvent* previous_;
+		public:
+			// The launch owns this flag through the end of the step, beyond
+			// the return from @Event. A closed group only borrows it weakly.
+			const std::shared_ptr<const bool> active;
+			std::wstring effectGroup;
+			int effectFrames = 0;
+			SynchronousEvent(script_machine& vm, const std::shared_ptr<const bool>& flag)
+				: vm_(vm), previous_(vm.syncEvent_), active(flag) { vm.syncEvent_ = this; }
+			SynchronousEvent(const SynchronousEvent&) = delete;
+			~SynchronousEvent() { vm_.syncEvent_ = previous_; }
+		};
+
+		bool set_spawn_group(const std::wstring& name);
+		bool stop_group(const std::wstring& name);
+		int group_count(const std::wstring& name) const;
+		bool enable_group(const std::wstring& name);
+
+		// Register on the synchronous root, then snapshot at handler return.
+		bool request_effect(const bool* launch, const std::wstring& name, int frames);
+		bool capture_effect(const std::wstring& name);
+		bool has_effect() const;
+		void stop_effect();
 
 		int get_current_line();
 
@@ -656,8 +781,13 @@ namespace gstd
 		script_machine & operator = (script_machine const & source);
 
 		script_engine * engine;
+		std::vector<value> literals_;
 		script_engine::block* eventBlock_;
 		script_engine::block* mainLoopBlock_;
+		SynchronousEvent* syncEvent_ = nullptr;
+		struct task_groups;
+		std::unique_ptr<task_groups> groups_;
+		void run_event(script_engine::block* event);
 		script_engine::block* lookup(const std::string& name) const;
 		script_engine::block* findEvent(const std::string& name) const;
 
@@ -666,6 +796,8 @@ namespace gstd
 		int error_line;
 		std::string error_api;
 		std::string error_types;
+		std::unique_ptr<ScriptFailure> failure_;
+		void describe_types(type_data* expected, type_data* actual);
 
 		bool bTerminate;
 
@@ -682,7 +814,18 @@ namespace gstd
 			variables_t variables;
 			stack_t stack;
 			bool has_result;
+
+			// A statement can suspend in its index, RHS or operator. Each call
+			// has its own frame. No address into a value or buffer survives it.
+			std::vector<unsigned long long> bindingVersions;
+			struct {
+				unsigned long long binding;
+				unsigned length;
+				int position;
+				type_data* element; // Stable for the lifetime of the engine.
+			} indexed;
 		};
+		void indexed_assignment(environment* frame, const script_engine::code& op);
 
 		environment * first_using_environment;
 		environment * last_using_environment;
@@ -690,6 +833,9 @@ namespace gstd
 		environment * last_garbage_environment;
 		environment * new_environment(environment * parent, script_engine::block * b);
 		void dispose_environment(environment * object);
+		void release_frame(environment* frame);
+		void finish_stops();
+		void yield_grouped(environment* frame);
 
 		typedef lightweight_vector < environment * > threads_t;
 
@@ -699,8 +845,21 @@ namespace gstd
 		bool stopped;
 		bool resuming;
 
-		void yield()
+		void yield(environment* frame)
 		{
+			if(groups_)return yield_grouped(frame);
+			if(syncEvent_)
+			{
+				// Only fresh tasks run inside a synchronous event. A nested
+				// callback may have inserted a suspended sibling between this
+				// task and its caller. Resume the caller, not that sibling.
+				while(frame && frame->sub->kind != script_engine::bk_microthread)
+					frame = frame->parent;
+				while(frame && current_thread_index > 0)
+					if(threads[--current_thread_index] == frame->parent)return;
+				raise_error(L"Missing synchronous task caller.");
+				return;
+			}
 			if(current_thread_index > 0)
 				--current_thread_index;
 			else

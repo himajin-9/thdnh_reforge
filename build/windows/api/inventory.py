@@ -17,7 +17,9 @@ def strip_comments(text):
 
 def project_sources():
     projects = defaultdict(set)
-    for project in ROOT.glob('*.vcxproj'):
+    # The retired project can still be present in a full development checkout.
+    for name in ('DnhExecutor', 'DnhConfig', 'FileArchiver'):
+        project = ROOT / (name + '.vcxproj')
         for node in ElementTree.parse(project).findall('.//{*}ClCompile[@Include]'):
             projects[ROOT / node.attrib['Include'].replace('\\', '/')].add(project.name)
     return projects

@@ -2,6 +2,7 @@
 #define __TOUHOUDANMAKUFU_DNHCOMMON__
 
 #include"DnhConstant.hpp"
+#include "../../GcLib/gstd/ScriptEncoding.hpp"
 
 /**********************************************************
 //ScriptInformation
@@ -24,6 +25,7 @@ class ScriptInformation
 		class Sort;
 		struct PlayerListSort;
 	private:
+		gstd::ScriptVersion::Result version_;
 		int type_;
 		std::wstring pathArchive_;
 		std::wstring pathScript_;
@@ -43,6 +45,7 @@ class ScriptInformation
 	public:
 		ScriptInformation() : type_(TYPE_UNKNOWN) {}
 		virtual ~ScriptInformation(){}
+		const gstd::ScriptVersion::Result& GetScriptVersion() const { return version_; }
 		int GetType(){return type_;}
 		void SetType(int type){type_ = type;}
 		std::wstring GetArchivePath(){return pathArchive_;}
@@ -73,7 +76,10 @@ class ScriptInformation
 		std::vector<ref_count_ptr<ScriptInformation> > CreatePlayerScriptInformationList();
 
 	public:
-		static ref_count_ptr<ScriptInformation> CreateScriptInformation(std::wstring pathScript, bool bNeedHeader = true);
+		static ref_count_ptr<ScriptInformation> CreateScriptInformation(std::wstring pathScript, bool bNeedHeader = true,
+			const gstd::ScriptEncoding::Overrides& choices = {});
+		static ref_count_ptr<ScriptInformation> CreateScriptInformation(std::wstring pathScript, std::wstring pathArchive,
+			gstd::ScriptEncoding::Source& input, bool bNeedHeader = true);
 		static ref_count_ptr<ScriptInformation> CreateScriptInformation(std::wstring pathScript, std::wstring pathArchive, std::string source, bool bNeedHeader = true);
 		
 		static std::vector<ref_count_ptr<ScriptInformation> > CreateScriptInformationList(std::wstring path, bool bNeedHeader = true);

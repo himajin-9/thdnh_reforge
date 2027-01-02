@@ -47,6 +47,9 @@ class StgStageController
 		virtual ~StgStageController();
 		void Initialize(ref_count_ptr<StgStageStartData> startData);
 		void CloseScene();
+		bool IsAttackInterrupted();
+		const wchar_t* GetAttackDestination();
+		void AbortAttack(const wchar_t* where);
 		void Work();
 		void Render();
 		void RenderToTransitionTexture();

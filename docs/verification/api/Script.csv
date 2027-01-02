@@ -1,30 +1,30 @@
-"管理ID（登録単位）","公開名・組込み名","引数数","実装関数","登録ソース","登録行","実装行","優先度（初期）","検証状況","関連Issue/PR","備考","検証コミット","検証環境","テスト・期待結果","検証結果"
-"GcLib/gstd/Script.cpp@1420","true","0","true_","source/GcLib/gstd/Script.cpp","1420","1092","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","真偽値、否定、円周率が一致"
-"GcLib/gstd/Script.cpp@1421","false","0","false_","source/GcLib/gstd/Script.cpp","1421","1100","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","真偽値、否定、円周率が一致"
-"GcLib/gstd/Script.cpp@1422","pi","0","pi","source/GcLib/gstd/Script.cpp","1422","1402","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","真偽値、否定、円周率が一致"
-"GcLib/gstd/Script.cpp@1423","length","1","length","source/GcLib/gstd/Script.cpp","1423","1113","高","限定検証済み","#16 #18 #18 #18","シナリオの一部。単独の出力・全分岐は未確認","ae7f344600662d7084aba60e4313f2cf37569de6","Zig x64 / Wine 12.0-rc2 / SampleA01","30 ClearAreaCommonData(""copy""); length(GetCommonDataValueKeyList(""copy"")) → 0.000000 | base texture-scene.py の変換・ファイル・画像のログ照合 → 期待ログ一致","一致（PR #18、単独・全分岐は未確認）"
-"GcLib/gstd/Script.cpp@1424","not","1","not_","source/GcLib/gstd/Script.cpp","1424","1108","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","真偽値、否定、円周率が一致"
-"GcLib/gstd/Script.cpp@1425","negative","1","negative","source/GcLib/gstd/Script.cpp","1425","946","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","符号、小数、2の32乗と複合式が一致"
-"GcLib/gstd/Script.cpp@1426","predecessor","1","predecessor","source/GcLib/gstd/Script.cpp","1426","1033","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","数値、文字、真偽値と配列エラーを確認"
-"GcLib/gstd/Script.cpp@1427","successor","1","successor","source/GcLib/gstd/Script.cpp","1427","1061","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","数値、文字、真偽値と配列エラーを確認"
-"GcLib/gstd/Script.cpp@1428","round","1","round","source/GcLib/gstd/Script.cpp","1428","1358","中","限定検証済み","#18 #18 #18","","ae7f344600662d7084aba60e4313f2cf37569de6","Zig x64 / Wine 12.0-rc2 / SampleA01","13 round(1.75) → 2.000000","一致（PR #18、単独・全分岐は未確認）"
-"GcLib/gstd/Script.cpp@1429","trunc","1","truncate","source/GcLib/gstd/Script.cpp","1429","1367","中","限定検証済み","#18 #18 #18","","ae7f344600662d7084aba60e4313f2cf37569de6","Zig x64 / Wine 12.0-rc2 / SampleA01","14 trunc(-1.75) → -1.000000","一致（PR #18、単独・全分岐は未確認）"
-"GcLib/gstd/Script.cpp@1430","truncate","1","truncate","source/GcLib/gstd/Script.cpp","1430","1367","中","限定検証済み","#18 #18 #18","","ae7f344600662d7084aba60e4313f2cf37569de6","Zig x64 / Wine 12.0-rc2 / SampleA01","15 truncate(1.75) → 1.000000","一致（PR #18、単独・全分岐は未確認）"
-"GcLib/gstd/Script.cpp@1431","ceil","1","ceil","source/GcLib/gstd/Script.cpp","1431","1377","中","限定検証済み","#18 #18 #18","","ae7f344600662d7084aba60e4313f2cf37569de6","Zig x64 / Wine 12.0-rc2 / SampleA01","16 ceil(-1.75) → -1.000000","一致（PR #18、単独・全分岐は未確認）"
-"GcLib/gstd/Script.cpp@1432","floor","1","floor","source/GcLib/gstd/Script.cpp","1432","1385","中","限定検証済み","#18 #18 #18","","ae7f344600662d7084aba60e4313f2cf37569de6","Zig x64 / Wine 12.0-rc2 / SampleA01","17 floor(-1.75) → -2.000000","一致（PR #18、単独・全分岐は未確認）"
-"GcLib/gstd/Script.cpp@1433","absolute","1","absolute","source/GcLib/gstd/Script.cpp","1433","1393","中","限定検証済み","#18 #18 #18","","ae7f344600662d7084aba60e4313f2cf37569de6","Zig x64 / Wine 12.0-rc2 / SampleA01","18 absolute(-2.5) → 2.500000","一致（PR #18、単独・全分岐は未確認）"
-"GcLib/gstd/Script.cpp@1434","add","2","add","source/GcLib/gstd/Script.cpp","1434","837","中","限定検証済み","#28 #30","","53acb94340445d9cedc5731e8d02d0df8281b16f","Zig x64 / Wine","type-scene.py の正常系と配列型不一致の計7ケース","正常系は通知後まで到達、異常系は演算名と型を確認。全分岐は対象外"
-"GcLib/gstd/Script.cpp@1435","subtract","2","subtract","source/GcLib/gstd/Script.cpp","1435","872","中","限定検証済み","#28 #30","","53acb94340445d9cedc5731e8d02d0df8281b16f","Zig x64 / Wine","type-scene.py の正常系と配列型不一致の計7ケース","正常系は通知後まで到達、異常系は演算名と型を確認。全分岐は対象外"
-"GcLib/gstd/Script.cpp@1436","multiply","2","multiply","source/GcLib/gstd/Script.cpp","1436","910","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","符号、小数、2の32乗と複合式が一致"
-"GcLib/gstd/Script.cpp@1437","divide","2","divide","source/GcLib/gstd/Script.cpp","1437","918","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","符号、小数、2の32乗と複合式が一致"
-"GcLib/gstd/Script.cpp@1438","remainder","2","remainder","source/GcLib/gstd/Script.cpp","1438","926","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","負数の剰余と割り切れる場合の既存動作を確認"
-"GcLib/gstd/Script.cpp@1439","modc","2","modc","source/GcLib/gstd/Script.cpp","1439","936","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","負数の剰余と割り切れる場合の既存動作を確認"
-"GcLib/gstd/Script.cpp@1440","power","2","power","source/GcLib/gstd/Script.cpp","1440","954","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","符号、小数、2の32乗と複合式が一致"
-"GcLib/gstd/Script.cpp@1441","index_","2","index","source/GcLib/gstd/Script.cpp","1441","1119","中","限定検証済み","#31","境界試験のみ","3547c7988aa0a83911cbcd3ebd824fbad6788705","Zig x64 / Wine 12.0-rc2","vm-index-test.cpp 配列長3、各添字13値（小数・巨大値・NaN・±Inf含む）の結果とエラーAPI・行","期待値一致"
-"GcLib/gstd/Script.cpp@1442","index!","2","index_writable","source/GcLib/gstd/Script.cpp","1442","1156","中","限定検証済み","#31","境界試験のみ","3547c7988aa0a83911cbcd3ebd824fbad6788705","Zig x64 / Wine 12.0-rc2","vm-index-test.cpp 配列長3、各添字13値（小数・巨大値・NaN・±Inf含む）の結果とエラーAPI・行","期待値一致"
-"GcLib/gstd/Script.cpp@1443","slice","3","slice","source/GcLib/gstd/Script.cpp","1443","1194","中","限定検証済み","#31","境界試験のみ","3547c7988aa0a83911cbcd3ebd824fbad6788705","Zig x64 / Wine 12.0-rc2","vm-index-test.cpp 配列長3、各添字13値（小数・巨大値・NaN・±Inf含む）の結果とエラーAPI・行","期待値一致"
-"GcLib/gstd/Script.cpp@1444","erase","2","erase","source/GcLib/gstd/Script.cpp","1444","1248","中","限定検証済み","#31","境界試験のみ","3547c7988aa0a83911cbcd3ebd824fbad6788705","Zig x64 / Wine 12.0-rc2","vm-index-test.cpp 配列長3、各添字13値（小数・巨大値・NaN・±Inf含む）の結果とエラーAPI・行","期待値一致"
-"GcLib/gstd/Script.cpp@1445","append","2","append","source/GcLib/gstd/Script.cpp","1445","1298","中","限定検証済み","#28 #30","","53acb94340445d9cedc5731e8d02d0df8281b16f","Zig x64 / Wine","type-scene.py の正常系と配列型不一致の計7ケース","正常系は通知後まで到達、異常系は演算名と型を確認。全分岐は対象外"
-"GcLib/gstd/Script.cpp@1446","concatenate","2","concatenate","source/GcLib/gstd/Script.cpp","1446","1328","中","限定検証済み","#28 #30","","53acb94340445d9cedc5731e8d02d0df8281b16f","Zig x64 / Wine","type-scene.py の正常系と配列型不一致の計7ケース","正常系は通知後まで到達、異常系は演算名と型を確認。全分岐は対象外"
-"GcLib/gstd/Script.cpp@1447","compare","2","compare","source/GcLib/gstd/Script.cpp","1447","962","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","文字列、入れ子配列、型違いと値なしを確認"
-"GcLib/gstd/Script.cpp@1448","assert","2","assert_","source/GcLib/gstd/Script.cpp","1448","1410","中","限定検証済み","#31","組み込み演算、描画なし","59d681552e955a7f93eff64c1887c40b14e79eb0","Zig 0.14.1 x64 / Wine 10","vm-index-test.exe operatorChecks","成功時の続行、失敗時の停止とメッセージが一致"
+管理ID（登録単位）,公開名・組込み名,引数数,実装関数,登録ソース
+GcLib/gstd/Script.cpp@1420,true,0,true_,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1421,false,0,false_,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1422,pi,0,pi,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1423,length,1,length,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1424,not,1,not_,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1425,negative,1,negative,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1426,predecessor,1,predecessor,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1427,successor,1,successor,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1428,round,1,round,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1429,trunc,1,truncate,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1430,truncate,1,truncate,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1431,ceil,1,ceil,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1432,floor,1,floor,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1433,absolute,1,absolute,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1434,add,2,add,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1435,subtract,2,subtract,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1436,multiply,2,multiply,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1437,divide,2,divide,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1438,remainder,2,remainder,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1439,modc,2,modc,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1440,power,2,power,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1441,index_,2,index,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1442,index!,2,index_writable,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1443,slice,3,slice,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1444,erase,2,erase,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1445,append,2,append,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1446,concatenate,2,concatenate,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1447,compare,2,compare,source/GcLib/gstd/Script.cpp
+GcLib/gstd/Script.cpp@1448,assert,2,assert_,source/GcLib/gstd/Script.cpp

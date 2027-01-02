@@ -241,6 +241,8 @@ script_type_manager::script_type_manager()
 
 type_data * script_type_manager::get_array_type(type_data * element)
 {
+	// Compilers and machines share stable type identities, never a list traversal.
+	std::lock_guard<std::mutex> guard(arrayTypesLock_);
 	for(std::list < type_data >::iterator i = types.begin(); i != types.end(); ++i)
 	{
 		if(i->get_kind() == type_data::tk_array && i->get_element() == element)

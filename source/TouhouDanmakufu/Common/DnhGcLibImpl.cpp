@@ -133,6 +133,7 @@ EFpsController::EFpsController()
 **********************************************************/
 void EFileManager::ResetArchiveFile()
 {
+	Lock guard(lock_);
 	mapArchiveFile_.clear();
 }
 

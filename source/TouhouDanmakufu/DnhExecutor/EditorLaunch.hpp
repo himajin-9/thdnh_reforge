@@ -10,6 +10,7 @@ namespace EditorLaunch {
     struct Request {
         std::wstring script, player, workdir, config, log, stopEvent;
         bool check = false;
+        bool diagnostics = false;
     };
 
     inline bool Absolute(const std::wstring& path) {
@@ -42,6 +43,16 @@ namespace EditorLaunch {
         std::wstring* values[] = {&r.script, &r.player, &r.workdir, &r.config, &r.log, &r.stopEvent};
         bool known = false, invalid = false;
         for (int i = 1; i < argc; ++i) {
+            if (!wcscmp(argv[i], L"--diagnostics") ||
+                !wcsncmp(argv[i], L"--diagnostics=", wcslen(L"--diagnostics="))) {
+#ifdef REFORGE_COMMIT
+                if (i == 1 && !wcscmp(argv[i], L"--diagnostics=2")) {
+                    known = r.diagnostics = true;
+                    continue;
+                }
+#endif
+                return BadArguments;
+            }
             if (!wcscmp(argv[i], L"--check")) {
                 if (r.check) return BadArguments;
                 known = r.check = true;
@@ -56,7 +67,7 @@ namespace EditorLaunch {
             *values[k] = argv[++i];
         }
         if (!known) return Normal;
-        if (invalid || argc != (r.check ? 8 : 13) || !Resolve(r.workdir, L"")) return BadArguments;
+        if (invalid || argc != (r.check ? 8 : 13) + int(r.diagnostics) || !Resolve(r.workdir, L"")) return BadArguments;
         if (r.check && (!r.player.empty() || !r.config.empty() || !r.stopEvent.empty())) return BadArguments;
         if (!r.check && (!Resolve(r.player, r.workdir) || !Resolve(r.config, r.workdir))) return BadArguments;
         for (auto path : {&r.script, &r.log})

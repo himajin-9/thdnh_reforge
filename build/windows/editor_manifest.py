@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 
-def generate(exe, version=None, commit=None):
+def read_build(exe, version=None, commit=None):
     data = exe.read_bytes()
     if exe.name != "th_dnh.exe" or len(data) < 64 or data[:2] != b"MZ":
         raise ValueError("Expected th_dnh.exe")
@@ -30,6 +30,11 @@ def generate(exe, version=None, commit=None):
         raise ValueError("Invalid build ID")
     info = dict(manifestVersion=1, exe=exe.name, sha256=hashlib.sha256(data).hexdigest(),
                 buildId=build, protocol=record["protocol"])
+    return data, record, info
+
+
+def generate(exe, version=None, commit=None):
+    _, _, info = read_build(exe, version, commit)
     target = exe.with_name(exe.name + ".editor.json")
     with tempfile.TemporaryDirectory(dir=exe.parent) as tmp:
         dest = Path(tmp) / target.name

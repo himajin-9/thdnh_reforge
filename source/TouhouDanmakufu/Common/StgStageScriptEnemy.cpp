@@ -2,6 +2,127 @@
 
 using namespace stage_script_detail;
 
+void StgStageScript::SetEndScript()
+{
+	if(attack_)
+	{
+		attack_->BeginClose();
+		_UpdateEffect(StgAttack::EffectUpdate::Cancel);
+	}
+	ManagedScript::SetEndScript();
+}
+
+void StgStageScript::ReleaseExecutionState() noexcept
+{
+	if(!attack_)return;
+	_UpdateEffect(StgAttack::EffectUpdate::Cancel);
+	attack_->ReleaseOwner();
+	attack_.reset();
+}
+
+void StgStageScript::_NotifyAttackEnd()
+{
+	if(!enableEnd_ || !attack_ || attack_->notified || IsEndScript() ||
+		bError_ || !machine_ || machine_->get_error() || machine_->get_stopped())return;
+	attack_->notified = true;
+	StgAttack::Dispatch dispatch(attack_);
+	script_machine::SynchronousEvent scope(*machine_, std::shared_ptr<const bool>(attack_, &attack_->active));
+	RequestEvent(StgAttack::End, {CreateRealValue(static_cast<long double>(GetScriptID())),
+		CreateRealValue(static_cast<long double>(attack_->ordinal))});
+
+	// Registration may precede or follow the spawn. Capture exactly once,
+	// after the outer handler (including nested notifications) has returned.
+	if(!scope.effectFrames || !machine_->capture_effect(scope.effectGroup))return;
+	if(!_CanWaitForEffect() || scope.active.get() != &attack_->active)
+	{
+		machine_->stop_effect();
+		return;
+	}
+	attack_->effectFramesLeft = scope.effectFrames;
+	attack_->lastEffectFrame = stageController_->GetStageInformation()->GetCurrentFrame();
+}
+
+bool StgStageScript::_CanWaitForEffect()
+{
+	return attack_ && attack_->CanWait() && !IsEndScript() && !bError_ &&
+		!machine_->get_error() && !machine_->get_stopped() &&
+		!stageController_->IsAttackInterrupted() && !stageController_->GetStageInformation()->IsEnd();
+}
+
+void StgStageScript::_UpdateEffect(StgAttack::EffectUpdate update)
+{
+	if(!attack_->effectFramesLeft)return;
+	if(update == StgAttack::EffectUpdate::FrameEnd && _CanWaitForEffect())
+	{
+		// No wall clock, render tick or pause tick. Frame zero never
+		// consumes the budget, even when the limit is one.
+		int frame = stageController_->GetStageInformation()->GetCurrentFrame();
+		if(attack_->lastEffectFrame == frame)return;
+		attack_->lastEffectFrame = frame;
+		if(!machine_->has_effect())
+		{
+			attack_->effectFramesLeft = 0;
+			return;
+		}
+		if(--attack_->effectFramesLeft)return;
+	}
+	attack_->effectFramesLeft = 0;
+	machine_->stop_effect();
+}
+
+const StgAttack* StgStageScript::_Ended(script_machine* machine)
+{
+	auto* script = static_cast<StgStageScript*>(machine->data);
+	if(script->mainThreadID_ != GetCurrentThreadId())return nullptr;
+	auto* state = script->attack_.get();
+	return state && state->active && state->reason ? state : nullptr;
+}
+gstd::value StgStageScript::Func_AttackEnd(script_machine* machine, int, value const*)
+{
+	return value(machine->get_engine()->get_real_type(), static_cast<long double>(StgAttack::End));
+}
+gstd::value StgStageScript::Func_EnableEndEvent(script_machine* machine, int, value const*)
+{
+	auto* script = static_cast<StgStageScript*>(machine->data);
+	script->enableEnd_ = true;
+	return value();
+}
+gstd::value StgStageScript::Func_WaitForEffect(script_machine* machine, int, const value* args)
+{
+	auto* script = static_cast<StgStageScript*>(machine->data);
+	auto* engine = machine->get_engine();
+	bool accepted = false;
+	if(script->mainThreadID_ == GetCurrentThreadId() && script->typeEvent_ == StgAttack::End &&
+		script->_CanWaitForEffect() && args[0].has_data() && args[0].get_type() == engine->get_string_type() &&
+		args[1].has_data() && args[1].get_type() == engine->get_real_type())
+	{
+		const long double frames = args[1].as_real();
+		if(frames >= 1 && frames <= 3600 && frames == static_cast<int>(frames))
+			accepted = machine->request_effect(&script->attack_->active, args[0].as_string(), static_cast<int>(frames));
+	}
+	return value(engine->get_boolean_type(), accepted);
+}
+gstd::value StgStageScript::Func_GetEndReason(script_machine* machine, int, value const*)
+{
+	auto* state = _Ended(machine);
+	return value(machine->get_engine()->get_string_type(), std::wstring(state ? state->reason : L"unknown"));
+}
+gstd::value StgStageScript::Func_GetEndDestination(script_machine* machine, int, value const*)
+{
+	auto* state = _Ended(machine);
+	return value(machine->get_engine()->get_string_type(), std::wstring(state ? state->destination : L"unknown"));
+}
+gstd::value StgStageScript::Func_IsLastAttack(script_machine* machine, int, value const*)
+{
+	auto* state = _Ended(machine);
+	return value(machine->get_engine()->get_real_type(), state ? (state->last ? 1.L : 0.L) : -1.L);
+}
+gstd::value StgStageScript::Func_HasNextAttack(script_machine* machine, int, value const*)
+{
+	auto* state = _Ended(machine);
+	return value(machine->get_engine()->get_real_type(), state ? static_cast<long double>(state->next) : -1.L);
+}
+
 //STGã§í ä÷êîÅFìG
 gstd::value StgStageScript::Func_GetEnemyBossSceneObjectID(gstd::script_machine* machine, int argc, gstd::value const * argv)
 {

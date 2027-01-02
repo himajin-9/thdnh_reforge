@@ -92,6 +92,9 @@ namespace directx
 			};
 
 		protected:
+			// After the last executable cleanup or at manager teardown.
+			// Idempotent, with no calls back into the script.
+			virtual void ReleaseExecutionState() noexcept {}
 			static gstd::value _LoadChildScript(gstd::script_machine* machine, const gstd::value& arg, bool threaded);
 			ScriptManager* scriptManager_;
 
@@ -109,7 +112,7 @@ namespace directx
 			bool bEndScript_;
 			bool bAutoDeleteObject_;
 
-			int typeEvent_;
+			_int64 typeEvent_;
 			std::vector<gstd::value> listValueEvent_;
 			const std::vector<gstd::value>* activeEventArgs_ = nullptr;
 
@@ -128,11 +131,11 @@ namespace directx
 			void CancelLoad(Result result) override {FinishLoad(result);}
 			bool LoadAborted(){return loadResult_ == CANCELLED || loadResult_ == LOAD_FAILED;}
 			bool IsEndScript(){return bEndScript_;}
-			void SetEndScript(){bEndScript_ = true;}
+			virtual void SetEndScript(){bEndScript_ = true;}
 			bool IsAutoDeleteObject(){return bAutoDeleteObject_;}
 			void SetAutoDeleteObject(bool bEneble){bAutoDeleteObject_ = bEneble;}
 
-			gstd::value RequestEvent(int type, const std::vector<gstd::value>& listValue = std::vector<gstd::value>());
+			gstd::value RequestEvent(_int64 type, const std::vector<gstd::value>& listValue = std::vector<gstd::value>());
 
 
 			//制御共通関数：共通データ

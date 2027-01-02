@@ -27,6 +27,11 @@ class StgSystemController : public TaskBase
 		};
 
 	protected:
+		// Session state, never inferred from the number of steps or the replay flag.
+		std::wstring playMode_ = L"unknown";
+		bool playModeLocked_ = false;
+		void _ResetPlayMode(){playMode_ = L"unknown"; playModeLocked_ = false;}
+
 		ref_count_ptr<StgSystemInformation> infoSystem_;
 		ref_count_ptr<ScriptEngineCache> scriptEngineCache_;
 		gstd::ref_count_ptr<ScriptCommonDataManager> commonDataManager_;
@@ -45,6 +50,9 @@ class StgSystemController : public TaskBase
 
 	public:
 		StgSystemController();
+		const std::wstring& GetPlayMode() const {return playMode_;}
+		bool SetPlayMode(const std::wstring& name);
+		void LockPlayMode(){playModeLocked_ = true;}
 		~StgSystemController();
 		void Initialize(ref_count_ptr<StgSystemInformation> infoSystem);
 		void Start(ref_count_ptr<ScriptInformation> infoPlayer, ref_count_ptr<ReplayInformation> infoReplay);

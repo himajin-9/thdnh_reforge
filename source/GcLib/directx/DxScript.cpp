@@ -1,6 +1,7 @@
 #include"DxScript.hpp"
 #include "../gstd/PlayProfile.hpp"
 #include "DxScriptArguments.hpp"
+#include <array>
 #include "../gstd/IntegerConversion.hpp"
 #include"DxUtility.hpp"
 #include"DirectGraphics.hpp"
@@ -1645,12 +1646,17 @@ function const dxFunction[] =
 };
 
 
+static constexpr std::array<gstd::function, 1> qualifiedDx = {{
+	{"Render::SetTransform", DxScript::Func_Render_SetTransform, 7},
+}};
+
 DxScript::DxScript() : DxScript(ObjectManagerRef())
 {
 }
 DxScript::DxScript(const ObjectManagerRef& manager) : objManager_(manager)
 {
 	_AddFunction(dxFunction, sizeof(dxFunction) / sizeof(function));
+	_AddFunction(qualifiedDx.data(), static_cast<int>(qualifiedDx.size()), BuiltinTable::QualifiedDx);
 	if(objManager_ == NULL)
 	{
 		objManager_ = new DxScriptObjectManager();
@@ -2202,6 +2208,14 @@ value DxScript::Func_ObjRender_SetScaleXYZ(script_machine* machine, int argc, va
 	obj->SetScaleY(argv[2].as_real());
 	obj->SetScaleZ(argv[3].as_real());
 	return value();
+}
+value DxScript::Func_Render_SetTransform(script_machine* machine, int, value const* argv)
+{
+	// All arguments are already evaluated. The virtual position setters also
+	// update movement coordinates and, for loose lasers, their end point.
+	Func_ObjRender_SetPosition(machine, 4, argv);
+	const value scale[] = {argv[0], argv[4], argv[5], argv[6]};
+	return Func_ObjRender_SetScaleXYZ(machine, 4, scale);
 }
 value DxScript::Func_ObjRender_SetColor(script_machine* machine, int argc, value const * argv)
 {

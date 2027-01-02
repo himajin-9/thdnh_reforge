@@ -12,6 +12,7 @@ namespace gstd
 
 	class ByteBuffer;
 	class FileManager;
+	class ArchiveFileEntry;
 	/**********************************************************
 	//Writer
 	**********************************************************/
@@ -86,6 +87,8 @@ namespace gstd
 
 		public:
 			virtual bool Open() = 0;
+			// Read one complete input. Never reuse metadata across opens.
+			virtual bool OpenForSnapshot(){return Open();}
 			virtual void Close() = 0;
 			virtual int GetFileSize() = 0;
 			int Remaining() override {
@@ -96,6 +99,7 @@ namespace gstd
 			virtual BOOL SetFilePointerEnd() = 0;
 			virtual BOOL Seek(LONG offset) = 0;
 			virtual LONG GetFilePointer() = 0;
+			virtual ref_count_ptr<ArchiveFileEntry> GetArchiveEntry(){return NULL;}
 			virtual bool IsArchived(){return false;}
 			virtual bool IsCompressed(){return false;}
 
@@ -406,12 +410,15 @@ namespace gstd
 			ref_count_ptr<ArchiveFileEntry> entry_;
 			ref_count_ptr<ByteBuffer> buffer_;
 			int offset_;
+			int snapshotSize_ = -1;
+			bool _Open(bool snapshot);
 
 		public:
 			ManagedFileReader(ref_count_ptr<File> file, ref_count_ptr<ArchiveFileEntry> entry);
 			~ManagedFileReader();
 
-			virtual bool Open();
+			virtual bool Open(){return _Open(false);}
+			virtual bool OpenForSnapshot(){return _Open(true);}
 			virtual void Close();
 			virtual int GetFileSize();
 			virtual DWORD Read(LPVOID buf,DWORD size);
@@ -420,6 +427,7 @@ namespace gstd
 			virtual BOOL Seek(LONG offset);
 			virtual LONG GetFilePointer();
 
+			virtual ref_count_ptr<ArchiveFileEntry> GetArchiveEntry(){return entry_;}
 			virtual bool IsArchived();
 			virtual bool IsCompressed();
 	};

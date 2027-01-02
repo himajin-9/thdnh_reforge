@@ -610,15 +610,14 @@ void Scanner::_SkipComment()
 			}
 			else if(ch == L'*')
 			{// "/*"-"*/"
+				// Consecutive stars can also end a comment. Do not eat a
+				// second '*' as lookahead while looking for the closing '/'.
+				bool star = false;
 				while(true)
 				{
 					ch = _NextChar();
-					if(ch == L'*')
-					{
-						ch = _NextChar();
-						if(ch == L'/')
-							break;
-					}
+					if(star && ch == L'/') break;
+					star = ch == L'*';
 				}
 				ch = _NextChar();
 			}
@@ -652,6 +651,10 @@ Token& Scanner::GetToken()
 	return token_;
 }
 Token& Scanner::Next()
+{
+	return _Next(false);
+}
+Token& Scanner::_Next(bool script)
 {
 	if(!HasNext())
 	{
@@ -689,6 +692,22 @@ Token& Scanner::Next()
 		case L'<': _NextChar(); type = Token::TK_LESS; break;
 		case L'>': _NextChar(); type = Token::TK_GREATER; break;
 		
+		case L'\'':
+		{
+			// A quote or # in a character literal is not a script directive.
+			// Leave malformed literals to the compiler and other file types alone.
+			ch = _NextChar();
+			if(script && HasNext())
+			{
+				const int content = pointer_;
+				if(ch == L'\\') _NextChar();
+				if(HasNext()) _NextChar();
+				if(_CurrentChar() == L'\'') _NextChar();
+				else pointer_ = content;
+			}
+			break;
+		}
+
 		case L'"':
 		{
 			ch = _NextChar();

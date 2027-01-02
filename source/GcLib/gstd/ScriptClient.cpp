@@ -4,6 +4,8 @@
 #include "ScriptSource.hpp"
 #include "StartupLog.hpp"
 #include "IntegerConversion.hpp"
+#include "ScriptRandom.hpp"
+#include <array>
 #include"File.hpp"
 #include"Logger.hpp"
 
@@ -20,7 +22,7 @@ ScriptEngineData::ScriptEngineData()
 ScriptEngineData::~ScriptEngineData()
 {
 }
-void ScriptEngineData::SetSource(std::vector<char>& source)
+void ScriptEngineData::SetSource(const std::vector<char>& source)
 {
 	encoding_ = Encoding::SHIFT_JIS;
 	if(source.size() >= 2 && Encoding::IsUtf16Le(source.data(), 2))
@@ -33,29 +35,112 @@ void ScriptEngineData::SetSource(std::vector<char>& source)
 /**********************************************************
 //ScriptEngineCache
 **********************************************************/
-ScriptEngineCache::ScriptEngineCache()
-{
+namespace {
+	struct ScriptInput {
+		std::wstring path, archive, directory, name;
+		int offset = 0;
+		std::vector<char> bytes;
 
+		bool Read(const std::wstring& requested, bool physical)
+		{
+			path = requested;
+			ref_count_ptr<FileReader> reader;
+			if (physical) reader = new ManagedFileReader(new File(path), NULL);
+			else reader = FileManager::GetBase()->GetFileReader(path);
+			if (reader == NULL || !reader->OpenForSnapshot()) return false;
+			auto entry = reader->GetArchiveEntry();
+			if (entry != NULL) {
+				archive = entry->GetArchivePath();
+				directory = entry->GetDirectory();
+				name = entry->GetName();
+				offset = entry->GetOffset();
+			}
+			ScriptSource::Read(*reader.GetPointer(), reader->GetFileSize(), path, bytes, false);
+			return true;
+		}
+
+		bool SameOrigin(const ScriptInput& other) const
+		{
+			return path == other.path && archive == other.archive && directory == other.directory &&
+				name == other.name && offset == other.offset;
+		}
+	};
 }
-ScriptEngineCache::~ScriptEngineCache()
-{
-}
+
+// A request owns all bytes it has read. A published entry additionally owns the
+// expanded source and original-line map from precisely those inputs. Machines,
+// error state and random generators never enter the cache.
+struct gstd::ScriptCompilation {
+	CompileProfilePtr profile;
+	ScriptInput root;
+	ScriptEncoding::Overrides encodings;
+	std::shared_ptr<const ScriptEncoding::Positions> positions;
+	std::vector<ScriptInput> includes;
+	std::vector<char> expanded;
+	ScriptFileLineMap lines;
+	std::vector<ScriptDiagnostic> warnings;
+	ref_count_ptr<script_engine> program;
+
+	bool SameKey(const ScriptCompilation& other) const
+	{
+		return root.SameOrigin(other.root) && *profile == *other.profile && encodings == other.encodings;
+	}
+
+	// Reuse bytes already read when an input invalidates a hit, or the
+	// expander must restart after widening the root to UTF-16LE.
+	const ScriptInput* Include(const std::wstring& path)
+	{
+		for (const auto& input : includes)
+			if (input.path == path) return &input;
+		ScriptInput input;
+		if (!input.Read(path, profile->editorIncludes)) return nullptr;
+		includes.push_back(std::move(input));
+		return &includes.back();
+	}
+
+	bool Validate(const ScriptCompilation& previous)
+	{
+		if (root.bytes != previous.root.bytes) return false;
+		// Check in expansion order. Identical ancestor bytes and search rules
+		// imply the same logical child path. Resolve each backing file again.
+		for (const auto& old : previous.includes) {
+			const auto* input = Include(old.path);
+			if (!input || !input->SameOrigin(old) || input->bytes != old.bytes) return false;
+		}
+		return true;
+	}
+};
+
 void ScriptEngineCache::Clear()
 {
+	Lock guard(lock_);
+	++epoch_;
 	cache_.clear();
 }
-void ScriptEngineCache::AddCache(std::wstring name, ref_count_ptr<ScriptEngineData> data)
+
+ScriptEngineCache::Entry ScriptEngineCache::Find(const ScriptCompilation& request, unsigned long long& epoch)
 {
-	cache_[name] = data;
+	Lock guard(lock_);
+	epoch = epoch_;
+	auto range = cache_.equal_range(request.root.path);
+	for (auto it = range.first; it != range.second; ++it)
+		if (request.SameKey(*it->second)) return it->second;
+	return nullptr;
 }
-ref_count_ptr<ScriptEngineData> ScriptEngineCache::GetCache(std::wstring name)
+
+void ScriptEngineCache::Publish(Entry result, const Entry& previous, unsigned long long epoch)
 {
-	if(!IsExists(name))return NULL;
-	return cache_[name];
-}
-bool ScriptEngineCache::IsExists(std::wstring name)
-{
-	return cache_.find(name) != cache_.end();
+	Lock guard(lock_);
+	// No I/O or parsing under this lock. A concurrent publication or Clear
+	// supersedes our snapshot, even when this compiler finishes later.
+	if (epoch != epoch_) return;
+	auto range = cache_.equal_range(result->root.path);
+	for (auto it = range.first; it != range.second; ++it) {
+		if (!result->SameKey(*it->second)) continue;
+		if (it->second == previous) it->second = result;
+		return;
+	}
+	cache_.emplace(result->root.path, result);
 }
 
 /**********************************************************
@@ -130,6 +215,20 @@ function const commonFunction[] =
 	{"NULL",constant<0>::func, 0},
 };
 
+// New names have no corresponding unqualified or v1 registration.
+// The generation dictionary verifies this table against its public signatures.
+static constexpr std::array<function, 2> qualifiedCommon = {{
+	{"Random::Real", ScriptClientBase::Func_Random<false>, 2},
+	{"Random::Int", ScriptClientBase::Func_Random<true>, 2},
+}};
+
+static constexpr std::array<function, 4> qualifiedTask = {{
+	{"Task::SetSpawnGroup", ScriptClientBase::Func_SetSpawnGroup, 1},
+	{"Task::StopGroup", ScriptClientBase::Func_StopGroup, 1},
+	{"Task::GetGroupCount", ScriptClientBase::Func_GetGroupCount, 1},
+	{"Task::EnableGroup", ScriptClientBase::Func_EnableGroup, 1},
+}};
+
 ScriptClientBase::ScriptClientBase()
 {
 	bError_ = false;
@@ -142,7 +241,9 @@ ScriptClientBase::ScriptClientBase()
 	commonDataManager_ = new ScriptCommonDataManager();
 	mt_ = new MersenneTwister();
 	mt_->Initialize(timeGetTime());
-	_AddFunction(commonFunction, sizeof(commonFunction)/sizeof(function));
+	_AddFunction(commonFunction, sizeof(commonFunction)/sizeof(function), BuiltinTable::Client);
+	_AddFunction(qualifiedCommon.data(), static_cast<int>(qualifiedCommon.size()), BuiltinTable::QualifiedClient);
+	_AddFunction(qualifiedTask.data(), static_cast<int>(qualifiedTask.size()), BuiltinTable::QualifiedTask);
 }
 ScriptClientBase::~ScriptClientBase()
 {
@@ -158,13 +259,52 @@ void ScriptClientBase::_AddFunction(char const * name, callback f, unsigned argu
 	tFunc.func = f;
 	tFunc.arguments = arguments;
 	func_.push_back(tFunc);
+	tableEnds_.emplace_back(func_.size(), BuiltinTable::Other);
 }
-void ScriptClientBase::_AddFunction(const function* f, int count)
+void ScriptClientBase::_AddFunction(const function* f, int count, BuiltinTable table)
 {
 	if(count == 0)return;
 	if(!f || count < 0 || func_.size() > static_cast<size_t>(INT_MAX - count))
 		throw wexception(L"Invalid script function count");
 	func_.insert(func_.end(), f, f + count);
+	tableEnds_.emplace_back(func_.size(), table);
+}
+
+namespace {
+	int ScalarPrefix(const std::vector<char>& source, int offset)
+	{
+		int count = 0;
+		for(int i = offset - 2; i >= 2; i -= 2) {
+			const auto unit = ScriptEncoding::detail::Unit(source, i);
+			if(unit == '\r' || unit == '\n') break;
+			if(unit < 0xdc00 || unit > 0xdfff) ++count;
+		}
+		return count;
+	}
+
+	// Generation 4 expands to BOM-prefixed UTF-16LE. Scan only the failing
+	// token's line, then use the physical source map (including include prefix).
+	void MapIdentifier(EditorRun::Diagnostic& out, const ScriptFileLineMap::Entry& entry,
+		const std::vector<char>& source, const ScriptSite& site)
+	{
+		if(!entry.positions_ || site.offset < 2 || site.offset % 2 || site.width <= 0 ||
+			size_t(site.offset) > source.size() || size_t(site.width) > (source.size() - site.offset) / 2)
+			return;
+		const int scalar = 1 + ScalarPrefix(source, site.offset);
+		const auto start = entry.OriginalPosition(site.line, scalar);
+		const auto end = entry.OriginalPosition(site.line, scalar + site.width);
+		if(!start.line || !end.line) return;
+		out.scalar = start.scalar;
+		out.utf16 = start.column;
+		out.endScalar = end.scalar;
+		out.endUtf16 = end.column;
+	}
+
+	int OriginalLine(const ScriptFileLineMap::Entry& entry, int line)
+	{
+		return line > 0 && line >= entry.lineStart_ && line <= entry.lineEnd_
+			? entry.lineEndOriginal_ - (entry.lineEnd_ - line) : -1;
+	}
 }
 
 void ScriptClientBase::_RaiseError(int line, std::wstring message, const char* kind, const char* types)
@@ -174,12 +314,31 @@ void ScriptClientBase::_RaiseError(int line, std::wstring message, const char* k
 
 	gstd::ref_count_ptr<ScriptFileLineMap> mapLine = engine_->GetScriptFileLineMap();
 	ScriptFileLineMap::Entry entry = mapLine->GetEntry(line);
-	int lineOriginal = line > 0 && line >= entry.lineStart_ && line <= entry.lineEnd_
-		? entry.lineEndOriginal_ - (entry.lineEnd_ - line) : -1;
+	int lineOriginal = OriginalLine(entry, line);
 	if(auto* run = EditorRun::Current()){
 		const int status = !strcmp(kind, "script.compile") ? 4 : !strcmp(kind, "script.io") ? 3 : 5;
-		const bool absolute = lineOriginal > 0 && !entry.path_.empty() && !PathIsRelativeW(entry.path_.c_str());
-		run->Fail(status, message, absolute ? entry.path_ : L"", lineOriginal, line);
+		if(run->Detailed()) {
+			EditorRun::Diagnostic detail;
+			if(status == 4 && engine_->GetEngine() != NULL) detail.failure = engine_->GetEngine()->get_failure();
+			if(status == 5 && machine_ && line > 0) detail.failure = machine_->capture_failure();
+			const auto site = detail.failure ? detail.failure->site : ScriptSite{};
+			// An external termination is not a failure at the last executed call.
+			const int origin = status == 5 && !detail.failure ? -1 : site.line > 0 ? site.line : line;
+			const auto location = mapLine->GetEntry(origin);
+			const int mapped = OriginalLine(location, origin);
+			if(mapped > 0) MapIdentifier(detail, location, engine_->GetSource(), site);
+			if(detail.failure) {
+				for(int caller : detail.failure->callers) {
+					const auto frame = mapLine->GetEntry(caller);
+					const int row = OriginalLine(frame, caller);
+					detail.callers.push_back({row > 0 ? frame.path_ : L"", row});
+				}
+			}
+			run->Fail(status, message, mapped > 0 ? location.path_ : L"", mapped, line, -1, &detail);
+		} else {
+			const bool absolute = lineOriginal > 0 && !entry.path_.empty() && !PathIsRelativeW(entry.path_.c_str());
+			run->Fail(status, message, absolute ? entry.path_ : L"", lineOriginal, line);
+		}
 	}
 	StartupLog::Detail(kind, lineOriginal, types);
 
@@ -210,70 +369,44 @@ void ScriptClientBase::_RaiseErrorFromMachine()
 }
 std::wstring ScriptClientBase::_GetErrorLineSource(int line)
 {
-	if(line == 0)return L"";
-	int encoding = engine_->GetEncoding();
-	std::vector<char>& source = engine_->GetSource();
-	if(source.empty())return L"";
-	char* pbuf = source.data();
-	char* sbuf = pbuf;
-	char* ebuf = sbuf + source.size();
-
-	int tLine = 1;
-	int rLine = line;
-	while(pbuf < ebuf)
-	{
-		if(tLine==rLine)
-			break;
-
-		if(encoding == Encoding::UTF16LE)
-		{
-			wchar_t ch = (wchar_t&)*pbuf;
-			if(ch == L'\n')
-				tLine++;
-			pbuf+=2;
-
-		}
-		else
-		{
-			if(IsDBCSLeadByte(*pbuf))pbuf+=2;
-			else
-			{
-				if(*pbuf=='\n')
-					tLine++;
-				pbuf++;
-			}
-		}
-
-	}
-
-	const int countMax = 256;
-	int count = 0;
-	sbuf = pbuf;
-	while(pbuf < ebuf && count < countMax)
-	{
-		pbuf++;
-		count++;
-	}
-
-	int size = (std::max)(count - 1, 0);
-	std::wstring res;
-	if(encoding == Encoding::UTF16LE)
-	{
-		wchar_t* wbufS = (wchar_t*)sbuf;
-		wchar_t* wbufE = wbufS + size;
-		res = std::wstring(wbufS, wbufE);
-	}
-	else
-	{
-		std::string sStr = std::string(sbuf, sbuf + size);
-		res = StringUtility::ConvertMultiToWide(sStr);
-	}
-
-	return res;
+	if(line <= 0)return L"";
+	const auto& source = engine_->GetSource();
+	const auto range = ScriptVersion::Reader::LinePreview(source, line);
+	const size_t bytes = range.second - range.first;
+	if(!bytes)return L"";
+	const char* start = source.data() + range.first;
+	if(engine_->GetEncoding() != Encoding::UTF16LE)
+		return StringUtility::ConvertMultiToWide(std::string(start, bytes), Encoding::CP_SHIFT_JIS);
+	std::wstring result(bytes / sizeof(wchar_t), L'\0');
+	memcpy(&result[0], start, bytes);
+	return result;
 }
 namespace {
 	// The editor launches one process per run. Never toggle this during a session.
 	bool editorIncludes = false;
+
+	// Erasing a directive can join a CR from one file to an LF from
+	// another. Keep the two physical breaks distinct in the expanded buffer.
+	void ReplaceInclude(std::vector<char>& source, size_t begin, size_t end,
+		std::vector<char> child, int encoding)
+	{
+		const size_t width = encoding == Encoding::UTF16LE ? 2 : 1;
+		auto joins = [width](const std::vector<char>& left, size_t at,
+			const std::vector<char>& right, size_t from) {
+			return at >= width && from + width <= right.size() &&
+				left[at - width] == '\r' && right[from] == '\n' &&
+				(width == 1 || (!left[at - 1] && !right[from + 1]));
+		};
+		const bool before = child.empty() ? joins(source, begin, source, end)
+			: joins(source, begin, child, 0);
+		const bool after = !child.empty() && joins(child, child.size(), source, end);
+		ScriptSource::CheckedSize(source.size() - (end - begin), child.size() + width * (before + after));
+		const char lf[] = {'\n', 0};
+		if(before)child.insert(child.begin(), lf, lf + width);
+		if(after)child.insert(child.end(), lf, lf + width);
+		auto pos = source.erase(source.begin() + begin, source.begin() + end);
+		source.insert(pos, child.begin(), child.end());
+	}
 
 	std::wstring ResolveEditorInclude(std::wstring name, const std::wstring& origin)
 	{
@@ -300,15 +433,14 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 	//TODO とりあえず実装
 	std::wstring pathSource = engine_->GetPath();
 	std::vector<char> res = source;
-	FileManager* fileManager = FileManager::GetBase();
+	const bool editorIncludes = profile_->editorIncludes;
 	std::set<std::wstring> setReadPath;
 	
 	gstd::ref_count_ptr<ScriptFileLineMap> mapLine = new ScriptFileLineMap();
 	engine_->SetScriptFileLineMap(mapLine);
 
-	mapLine->AddEntry(pathSource,
-		1, 
-		StringUtility::CountCharacter(source, '\n')+1);
+	mapLine->AddEntry(pathSource, 1, request_->positions ? request_->positions->Count()
+		: ScriptVersion::Reader::LineAt(source, source.size()), request_->positions);
 
 	int encoding = Encoding::SHIFT_JIS;
 	int resume = 0;
@@ -323,7 +455,7 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 		bEnd = true;
 		while(scanner.HasNext())
 		{
-			Token& tok = scanner.Next();
+			Token& tok = scanner.NextScriptToken();
 			if( tok.GetType() == Token::TK_EOF )//Eofの識別子が来たらファイルの調査終了
 			{
 				break;
@@ -341,6 +473,7 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 
 				tok = scanner.Next();
 				if(tok.GetElement() != L"include" )continue;
+				const int line = ScriptVersion::Reader::LineAt(res, posInclude);
 
 				bEnd = false;
 				int posCurrent = scanner.GetCurrentPointer();
@@ -350,7 +483,6 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 					int posBeforeNewLine = scanner.GetCurrentPointer();
 					if(scanner.Next().GetType() != Token::TK_NEWLINE)
 					{
-						int line = scanner.GetCurrentLine();
 						source = res;
 						engine_->SetSource(source);
 
@@ -366,7 +498,6 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 
 				if(editorIncludes)
 				{
-					const int line = scanner.GetCurrentLine();
 					const auto entry = mapLine->GetEntry(line);
 					// GetEntry can return the last entry for a line outside the map.
 					const auto resolved = line > 0 && line >= entry.lineStart_ && line <= entry.lineEnd_
@@ -388,7 +519,6 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 
 					if(wPath.find(L".\\") != std::wstring::npos || wPath.find(L"./") != std::wstring::npos)
 					{	//".\"展開
-						int line = scanner.GetCurrentLine();
 						std::wstring linePath = mapLine->GetPath(line);
 						std::wstring tDir = PathProperty::GetFileDirectory(linePath);
 						//std::string tDir = PathProperty::GetFileDirectory(pathSource);
@@ -403,18 +533,13 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 				bool bReadPath = setReadPath.find(wPath) != setReadPath.end();
 				if(bReadPath)
 				{//すでに読み込まれていた
-					res.erase(res.begin() + posInclude, res.begin() + posAfterInclude);
+					ReplaceInclude(res, posInclude, posAfterInclude, {}, encoding);
 					break;
 				}
 
-				std::vector<char> placement;
-				ref_count_ptr<FileReader> reader;
-				// The ordinary manager can substitute an archive entry by basename.
-				if(editorIncludes)reader = new ManagedFileReader(new File(wPath), NULL);
-				else reader = fileManager->GetFileReader(wPath);
-				if(reader == NULL || !reader->Open())
+				const ScriptInput* input = request_->Include(wPath);
+				if (!input)
 				{
-					int line = scanner.GetCurrentLine();
 					source = res;
 					engine_->SetSource(source);
 
@@ -424,7 +549,16 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 					_RaiseError(line, error, editorIncludes ? "script.io" : "script.call");
 				}
 
-				ScriptSource::Read(*reader.GetPointer(), reader->GetFileSize(), wPath, placement);
+				// Decode the physical child before inserting it. A 4 root always
+				// uses a private UTF-16LE buffer. Legacy widening stays unchanged.
+				auto child = ScriptEncoding::Prepare(input->bytes, profile_->version,
+					ScriptEncoding::Choice(request_->encodings, wPath));
+				if (!child.version.Accepted()) _ReportVersion(wPath, child.version);
+				auto& placement = child.bytes;
+				// Count physical lines before dropping the BOM or widening legacy
+				// bytes. A byte equal to 0x0A inside a UTF-16 unit is not a line.
+				const int childLines = child.positions ? child.positions->Count()
+					: ScriptVersion::Reader::LineAt(placement, placement.size());
 				if(Encoding::IsUtf16Le(placement.data(), ScriptSource::CheckedSize(placement.size())))
 				{
 					placement.erase(placement.begin(), placement.begin() + 2);
@@ -456,13 +590,12 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 					}
 
 				}
-				ScriptSource::CheckedSize(res.size() - (posAfterInclude - posInclude), placement.size());
-				mapLine->AddEntry(wPath,
-					scanner.GetCurrentLine(), 
-					StringUtility::CountCharacter(placement, '\n') + 1);
-
-				auto insertAt = res.erase(res.begin() + posInclude, res.begin() + posAfterInclude);
-				res.insert(insertAt, placement.begin(), placement.end());
+				// Publish warnings only after a possible legacy widening restart.
+				_ReportVersion(wPath, child.version);
+				// The first inserted line may follow indentation or comments.
+				const int prefix = child.positions ? ScalarPrefix(res, posInclude) : 0;
+				ReplaceInclude(res, posInclude, posAfterInclude, std::move(placement), encoding);
+				mapLine->AddEntry(wPath, line, childLines, child.positions, prefix);
 				setReadPath.insert(wPath);
 
 				if(false)
@@ -551,70 +684,142 @@ std::vector<char> ScriptClientBase::_Include(std::vector<char>& source)
 bool ScriptClientBase::_CreateEngine()
 {
 	PlayProfile::Scope timing(PlayProfile::Parse);
-	if(machine_ != NULL)delete machine_;
-	machine_ = NULL;
-
-	std::vector<char>& source = engine_->GetSource();
-
-	if(func_.size() > INT_MAX)throw wexception(L"Too many script functions");
-	ref_count_ptr<script_engine> engine = new script_engine(&typeManagerDefault_, source, static_cast<int>(func_.size()), func_.data());
-	engine_->SetEngine(engine);
+	auto* run = EditorRun::Current();
+	engine_->SetEngine(new script_engine(&typeManagerDefault_, engine_->GetSource(), profile_, run && run->Detailed()));
 	return true;
 }
+
+void ScriptClientBase::_Warn(const ScriptDiagnostic& warning)
+{
+	diagnostics_.push_back(warning);
+	if (auto* run = EditorRun::Current())
+		run->Warning(warning.detail.message, warning.path, warning.detail.line, warning.detail.id);
+	else Logger::WriteTop(warning.path + L"(" + std::to_wstring(warning.detail.line) + L"): " + warning.detail.message);
+}
+
+void ScriptClientBase::_ReportVersion(const std::wstring& path, const ScriptVersion::Result& version)
+{
+	for (const auto& warning : version.warnings) _Warn({path, warning});
+	if (version.Accepted()) return;
+	bError_ = true;
+	const auto& error = version.error;
+	diagnostics_.push_back({path, error});
+	if (auto* run = EditorRun::Current()) run->Reject(path, error);
+	throw ScriptException(path + L"(" + std::to_wstring(error.line) + L"): " + error.message);
+}
+
+void ScriptClientBase::_BeginSource(const std::wstring& path)
+{
+	// A machine borrows its engine. Destroy it before replacing the request,
+	// including when a caller reuses the same client after a failed compile.
+	delete machine_;
+	machine_ = NULL;
+	engine_ = new ScriptEngineData();
+	engine_->SetPath(path);
+	valueRes_ = value();
+	request_.reset();
+	profile_.reset();
+	diagnostics_.clear();
+	bError_ = true;
+}
+
 bool ScriptClientBase::SetSourceFromFile(std::wstring path)
 {
 	path = PathProperty::GetUnique(path);
-	if(cache_ != NULL && cache_->IsExists(path))
-	{
-		engine_ = cache_->GetCache(path);
-		return true;
+	_BeginSource(path);
+	ScriptInput input;
+	if (!input.Read(path, false))
+		throw gstd::wexception(ErrorUtility::GetFileNotFoundErrorMessage(path).c_str());
+	const auto choice = ScriptEncoding::Choice(encodings_, path);
+	if (cache_ == NULL) _SetSource(ScriptEncoding::Prepare(std::move(input.bytes), 0, choice));
+	else {
+		_SetSource(ScriptEncoding::Prepare(input.bytes, 0, choice));
+		request_->root = std::move(input);
 	}
-
-	engine_->SetPath(path);
-	ref_count_ptr<FileReader> reader;
-	reader = FileManager::GetBase()->GetFileReader(path);
-	if(reader == NULL) throw gstd::wexception(ErrorUtility::GetFileNotFoundErrorMessage(path).c_str());
-	if(!reader->Open())throw gstd::wexception(ErrorUtility::GetFileNotFoundErrorMessage(path).c_str());
-
-	int size = reader->GetFileSize();
-	std::vector<char> source;
-	ScriptSource::Read(*reader.GetPointer(), size, path, source);
-	this->SetSource(source);
 	return true;
 }
+
 void ScriptClientBase::SetSource(std::string source)
 {
 	std::vector<char> vect(source.begin(), source.end());
 	this->SetSource(vect);
 }
+
 void ScriptClientBase::SetSource(std::vector<char>& source)
 {
-	ScriptSource::CheckedSize(source.size());
-	if((source.size() & 1) && source.size() >= 2 && Encoding::IsUtf16Le(source.data(), 2))
-		throw wexception(L"Incomplete UTF-16LE code unit");
-	engine_->SetSource(source);
-	gstd::ref_count_ptr<ScriptFileLineMap> mapLine = engine_->GetScriptFileLineMap();
-	mapLine->AddEntry(engine_->GetPath(), 1, StringUtility::CountCharacter(source, '\n') + 1);
+	// source can refer to the previous engine's buffer.
+	auto previous = engine_;
+	_BeginSource(previous->GetPath());
+	_SetSource(ScriptEncoding::Prepare(source, 0, ScriptEncoding::Choice(encodings_, engine_->GetPath())));
 }
+
+void ScriptClientBase::SetGeneratedSource(const std::string& source, CompileProfilePtr issuer)
+{
+	std::vector<char> bytes(source.begin(), source.end());
+	_BeginSource(engine_->GetPath());
+	if (!issuer) throw ScriptException(L"Missing generated script profile.");
+	_SetSource(ScriptEncoding::Prepare(std::move(bytes), issuer->version), issuer);
+}
+
+void ScriptClientBase::_SetSource(const ScriptEncoding::Source& source, CompileProfilePtr issuer)
+{
+	const auto& version = source.version;
+	_ReportVersion(engine_->GetPath(), version);
+	// A caller sharing an already decoded root with the static checker may
+	// also supply choices for the includes. Refuse a changed root selection.
+	if (!issuer && version.effective == 4 && !encodings_.empty()) {
+		const auto choice = ScriptEncoding::Choice(encodings_, engine_->GetPath());
+		if (choice != ScriptEncoding::Format::Auto && choice != source.format)
+			_ReportVersion(engine_->GetPath(), ScriptEncoding::Conflict().version);
+	}
+	engine_->SetSource(source.bytes);
+	if (func_.size() > INT_MAX) throw wexception(L"Too many script functions");
+	auto profile = std::make_shared<const CompileProfile>(version.effective, static_cast<int>(source.format),
+		issuer ? issuer->editorIncludes : editorIncludes, static_cast<int>(func_.size()), func_.data(), tableEnds_);
+	// Never install callbacks belonging to a different kind of script. Generated
+	// bytes can have their own encoding, but must use the issuing context.
+	if (issuer && !profile->SameContext(*issuer))
+		throw ScriptException(L"Generated script registration context mismatch.");
+	profile_ = issuer && issuer->encoding == profile->encoding ? std::move(issuer) : std::move(profile);
+	request_.reset(new ScriptCompilation());
+	request_->profile = profile_;
+	request_->positions = source.positions;
+	if (version.effective == 4) request_->encodings = encodings_;
+	bError_ = false;
+}
+
 void ScriptClientBase::_CompileEngine()
 {
-	if(engine_->GetEngine() == NULL)
-	{
-		std::vector<char> source = _Include(engine_->GetSource());
-		engine_->SetSource(source);
-
-		_CreateEngine();
-		if(engine_->GetEngine()->get_error())
-		{			
-			bError_ = true;
-			_RaiseErrorFromEngine();
-		}
-		if(cache_ != NULL && engine_->GetPath().size() != 0)
-		{
-			cache_->AddCache(engine_->GetPath(), engine_);
-		}
-
+	if (bError_ || !profile_) throw ScriptException(L"No valid script compilation request.");
+	if (engine_->GetEngine() != NULL) return;
+	const bool cacheable = cache_ != NULL && !request_->root.path.empty() &&
+		request_->root.path == engine_->GetPath();
+	unsigned long long epoch = 0;
+	auto previous = cacheable ? cache_->Find(*request_, epoch) : nullptr;
+	if (previous && request_->Validate(*previous)) {
+		// Restore only output from the verified snapshot, never a live client.
+		engine_->SetSource(previous->expanded);
+		engine_->SetScriptFileLineMap(new ScriptFileLineMap(previous->lines));
+		engine_->SetEngine(previous->program);
+		profile_ = previous->profile;
+		for (const auto& warning : previous->warnings) _Warn(warning);
+		request_.reset();
+		return;
 	}
+
+	const size_t rootWarnings = diagnostics_.size();
+	auto source = _Include(engine_->GetSource());
+	engine_->SetSource(source);
+	_CreateEngine();
+	if (engine_->GetEngine()->get_error()) _RaiseErrorFromEngine();
+	if (cacheable) {
+		request_->expanded = std::move(source);
+		request_->lines = *engine_->GetScriptFileLineMap().GetPointer();
+		request_->program = engine_->GetEngine();
+		request_->warnings.assign(diagnostics_.begin() + rootWarnings, diagnostics_.end());
+		cache_->Publish(std::move(request_), previous, epoch);
+	}
+	request_.reset();
 }
 
 void ScriptClientBase::Compile()
@@ -633,7 +838,7 @@ void ScriptClientBase::Compile()
 
 bool ScriptClientBase::Run()
 {
-	if(bError_)return false;
+	if(bError_ || !machine_)return false;
 	machine_->run();
 	if(machine_->get_error())
 	{	
@@ -645,7 +850,7 @@ bool ScriptClientBase::Run()
 
 bool ScriptClientBase::Run(std::string target)
 {
-	if(bError_)return false;
+	if(bError_ || !machine_)return false;
 	if(!machine_->has_event(target))
 	{
 		std::wstring error;
@@ -665,7 +870,7 @@ bool ScriptClientBase::Run(std::string target)
 }
 bool ScriptClientBase::IsEventExists(std::string name)
 {
-	if(bError_)return false;
+	if(bError_ || !machine_)return false;
 	return machine_->has_event(name);
 }
 int ScriptClientBase::GetThreadCount()
@@ -896,6 +1101,73 @@ value ScriptClientBase::Func_Rand(script_machine* machine, int argc, value const
 	double max=argv[1].as_real();
 	long double res = script->mt_->GetReal(min, max);
 	return value(machine->get_engine()->get_real_type(),res);
+}
+
+// No implicit conversion: an invalid argument must not reset inheritance,
+// close a numeric group, or alias a user-supplied string.
+static bool is_group_name(script_machine* machine, const value& arg)
+{
+	return arg.has_data() && arg.get_type() == machine->get_engine()->get_string_type();
+}
+
+value ScriptClientBase::Func_SetSpawnGroup(script_machine* machine, int, value const* argv)
+{
+	return value(machine->get_engine()->get_boolean_type(),
+		is_group_name(machine, *argv) && machine->set_spawn_group(argv->as_string()));
+}
+
+value ScriptClientBase::Func_StopGroup(script_machine* machine, int, value const* argv)
+{
+	return value(machine->get_engine()->get_boolean_type(),
+		is_group_name(machine, *argv) && machine->stop_group(argv->as_string()));
+}
+
+value ScriptClientBase::Func_GetGroupCount(script_machine* machine, int, value const* argv)
+{
+	const int count = is_group_name(machine, *argv) ? machine->group_count(argv->as_string()) : -1;
+	return value(machine->get_engine()->get_real_type(), static_cast<long double>(count));
+}
+
+value ScriptClientBase::Func_EnableGroup(script_machine* machine, int, value const* argv)
+{
+	return value(machine->get_engine()->get_boolean_type(),
+		is_group_name(machine, *argv) && machine->enable_group(argv->as_string()));
+}
+
+template<bool Integer>
+value ScriptClientBase::Func_Random(script_machine* machine, int, value const* argv)
+{
+	auto* script = static_cast<ScriptClientBase*>(machine->data);
+	script->CheckRunInMainThread();
+	if(machine->get_error()) return value();
+
+	auto* type = machine->get_engine()->get_real_type();
+	for(int i = 0; i < 2; ++i)
+	{
+		auto* actual = argv[i].has_data() ? argv[i].get_type() : nullptr;
+		if(actual != type)
+		{
+			machine->argument_type_mismatch(i + 1, type, actual);
+			return value();
+		}
+	}
+
+	const auto lo = argv[0].as_real(), hi = argv[1].as_real();
+	auto next = [script]() { return script->mt_->NextUInt32(); };
+	long double result;
+	const bool valid = Integer
+		? script_detail::random_range::integer(lo, hi, next, result)
+		: script_detail::random_range::real(lo, hi, next, result);
+	if(!valid)
+	{
+		machine->raise_error(Integer
+			? L"Random::Int requires integer bounds -2147483648 <= min < max <= 2147483648.\r\n"
+			  L"(Random::Int には範囲内の整数を小さい順に指定してください)"
+			: L"Random::Real requires finite binary64 bounds with min < max.\r\n"
+			  L"(Random::Real には有限の実数を小さい順に指定してください)");
+		return value();
+	}
+	return value(type, result);
 }
 
 //組み込み関数：文字列操作
@@ -1303,63 +1575,48 @@ ScriptFileLineMap::~ScriptFileLineMap()
 {
 
 }
-void ScriptFileLineMap::AddEntry(std::wstring path, int lineAdd, int lineCount)
+ScriptEncoding::Position ScriptFileLineMap::Entry::OriginalPosition(int line, int scalar) const
 {
-	Entry entryNew;
-	entryNew.path_ = path;
-	entryNew.lineStartOriginal_ = 1;
-	entryNew.lineEndOriginal_ = lineCount;
-	entryNew.lineStart_ = lineAdd;
-	entryNew.lineEnd_ = entryNew.lineStart_ + lineCount - 1;
-	if(listEntry_.size() == 0)
-	{
-		listEntry_.push_back(entryNew);
+	if (!positions_ || line < lineStart_ || line > lineEnd_ || scalar < 1) return {};
+	const int original = lineStartOriginal_ + (line - lineStart_);
+	return positions_->At(original, scalar - (original == 1 ? prefix_ : 0));
+}
+
+void ScriptFileLineMap::AddEntry(std::wstring path, int lineAdd, int lineCount,
+	std::shared_ptr<const ScriptEncoding::Positions> positions, int prefix)
+{
+	if (lineAdd <= 0 || lineCount <= 0 || lineCount - 1 > INT_MAX - lineAdd)
+		throw wexception(L"Invalid script line range");
+	Entry added{lineAdd, lineAdd + (lineCount - 1), 1, lineCount, std::move(path), std::move(positions), prefix};
+	if (listEntry_.empty()) {
+		listEntry_.push_back(std::move(added));
 		return;
 	}
 
-	Entry* pEntryDivide = NULL;
-	std::list<Entry>::iterator itrInsert;
-	for(itrInsert = listEntry_.begin(); itrInsert!=listEntry_.end();itrInsert++)
-	{
-		pEntryDivide = (Entry*)&*itrInsert;
-		if(lineAdd >=pEntryDivide->lineStart_ && lineAdd <= pEntryDivide->lineEnd_)break;
+	// Replace exactly the directive line. A parent can already be a slice
+	// after an earlier expansion: both halves retain its original offset.
+	auto it = listEntry_.begin();
+	while (it != listEntry_.end() && it->lineEnd_ < lineAdd) ++it;
+	if (it == listEntry_.end() || it->lineStart_ > lineAdd || listEntry_.back().lineEnd_ > INT_MAX - (lineCount - 1))
+		throw wexception(L"Invalid script include location");
+	Entry parent = *it;
+	it = listEntry_.erase(it);
+	const int original = parent.lineStartOriginal_ + (lineAdd - parent.lineStart_);
+	if (parent.lineStart_ < lineAdd) {
+		Entry left = parent;
+		left.lineEnd_ = lineAdd - 1;
+		left.lineEndOriginal_ = original - 1;
+		listEntry_.insert(it, std::move(left));
 	}
-	
-	Entry& entryDivide = *pEntryDivide;
-	if(entryDivide.lineStart_ == lineAdd)
-	{
-		entryDivide.lineStartOriginal_++;
-		listEntry_.insert(itrInsert, entryNew);
+	listEntry_.insert(it, std::move(added));
+	if (lineAdd < parent.lineEnd_) {
+		parent.lineStart_ = lineAdd + 1;
+		parent.lineStartOriginal_ = original + 1;
+		it = listEntry_.insert(it, std::move(parent));
 	}
-	else if(entryDivide.lineEnd_ == lineAdd)
-	{
-		entryDivide.lineEnd_--;
-		entryDivide.lineEndOriginal_--;
-
-		listEntry_.insert(itrInsert, entryNew);
-		itrInsert++;
-	}
-	else
-	{
-		Entry entryNew2 = entryDivide;
-		entryDivide.lineEnd_ = lineAdd - 1;
-		entryDivide.lineEndOriginal_ = lineAdd - entryDivide.lineStart_;
-
-		entryNew2.lineStartOriginal_ = entryDivide.lineEndOriginal_ + 2;
-		entryNew2.lineStart_ = entryNew.lineEnd_ + 1;
-		entryNew2.lineEnd_ += lineCount - 1;
-		
-		if(itrInsert!=listEntry_.end())
-			itrInsert++;
-		listEntry_.insert(itrInsert, entryNew);
-		listEntry_.insert(itrInsert, entryNew2);
-	}
-
-	for(; itrInsert!=listEntry_.end();itrInsert++)
-	{
-		Entry& entry = *itrInsert;
-		entry.lineStart_ += lineCount-1;
-		entry.lineEnd_ += lineCount-1;
+	for (; it != listEntry_.end(); ++it) {
+		it->lineStart_ += lineCount - 1;
+		it->lineEnd_ += lineCount - 1;
 	}
 }
 ScriptFileLineMap::Entry ScriptFileLineMap::GetEntry(int line)

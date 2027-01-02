@@ -499,6 +499,7 @@ namespace gstd
 			size_t nextDebug_ = 0;
 			bool wrappedDebug_ = false;
 
+			Token& _Next(bool script);
 			wchar_t _CurrentChar();
 			wchar_t _NextChar();//ポインタを進めて次の文字を調べる
 			
@@ -517,6 +518,7 @@ namespace gstd
 
 			Token& GetToken();//現在のトークンを取得
 			Token& Next();
+			Token& NextScriptToken(){return _Next(true);}
 			bool HasNext();
 			void CheckType(Token& tok, Token::Type type);
 			void CheckIdentifer(Token& tok, std::wstring id);

@@ -40,6 +40,7 @@ void FileManager::EndLoadThread()
 }
 bool FileManager::AddArchiveFile(std::wstring path)
 {
+	Lock guard(lock_);
 	if(mapArchiveFile_.find(path) != mapArchiveFile_.end())return true;
 
 	ref_count_ptr<ArchiveFile> file = new ArchiveFile(path);
@@ -75,6 +76,7 @@ bool FileManager::AddArchiveFile(std::wstring path)
 }
 bool FileManager::RemoveArchiveFile(std::wstring path)
 {
+	Lock guard(lock_);
 	mapArchiveFile_.erase(path);
 	return true;
 }
@@ -91,6 +93,7 @@ ref_count_ptr<FileReader> FileManager::GetFileReader(std::wstring path)
 	}
 	else
 	{
+		Lock guard(lock_);
 		std::vector<ref_count_ptr<ArchiveFileEntry> > listEntry;
 
 		std::map<ArchiveFileEntry*, std::wstring> mapArchivePath;
@@ -366,13 +369,19 @@ ManagedFileReader::~ManagedFileReader()
 {
 	Close();
 }
-bool ManagedFileReader::Open()
+bool ManagedFileReader::_Open(bool snapshot)
 {
 	bool res = false;
 	offset_ = 0;
+	snapshotSize_ = -1;
 	if(type_ == TYPE_NORMAL)
 	{
-		res = file_->Open() && file_->GetSize() >= 0;
+		if(!file_->Open())return false;
+		// File::Open permits FILE_SHARE_READ only. Keep the checked size
+		// for this handle while reading the snapshot, including ReadExact.
+		int size = file_->GetSize();
+		if(snapshot)snapshotSize_ = size;
+		res = size >= 0;
 	}
 	else if(type_ == TYPE_ARCHIVED)
 	{
@@ -391,6 +400,7 @@ bool ManagedFileReader::Open()
 }
 void ManagedFileReader::Close()
 {
+	snapshotSize_ = -1;
 	if(file_ != NULL)file_->Close();
 	if(buffer_ != NULL)
 	{
@@ -401,7 +411,7 @@ void ManagedFileReader::Close()
 int ManagedFileReader::GetFileSize()
 {
 	int res = 0;
-	if(type_ == TYPE_NORMAL)res = file_->GetSize();
+	if(type_ == TYPE_NORMAL)res = snapshotSize_ >= 0 ? snapshotSize_ : file_->GetSize();
 	else if(type_ == TYPE_ARCHIVED )res = entry_->GetDataSize();
 	else if(type_ == TYPE_ARCHIVED_COMPRESSED && buffer_ != NULL)res = buffer_->GetSize();
 	return res;

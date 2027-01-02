@@ -21,6 +21,9 @@ ScriptManager::~ScriptManager()
 {
 	FileManager::GetBase()->RemoveLoadThreadListener(this);
 	// Removal drains this listener without waiting for unrelated scripts.
+	// A stage switch can discard the manager without another Work pass.
+	for(auto& script : listScriptRun_)
+		if(script != NULL)script->ReleaseExecutionState();
 }
 
 void ScriptManager::Work()
@@ -43,6 +46,12 @@ void ScriptManager::Work(int targetType)
 
 		if(script->IsEndScript())
 		{
+			// The local reference outlives the guard, even after erase.
+			// A failed finalizer must release its state and propagate the error.
+			struct EndScope {
+				ManagedScript& script;
+				~EndScope(){script.ReleaseExecutionState();}
+			} end{*script};
 			if(script->IsEventExists("Finalize"))
 				script->Run("Finalize");
 			itr = listScriptRun_.erase(itr);
@@ -352,7 +361,7 @@ void ManagedScript::SetScriptManager(ScriptManager* manager)
 	mainThreadID_ = scriptManager_->GetMainThreadID();
 	idScript_ = scriptManager_->IssueScriptID();
 }
-gstd::value ManagedScript::RequestEvent(int type, const std::vector<gstd::value>& listValue)
+gstd::value ManagedScript::RequestEvent(_int64 type, const std::vector<gstd::value>& listValue)
 {
 	PlayProfile::Scope timing(PlayProfile::Notify);
 	if(!IsEventExists("Event"))return gstd::value();
@@ -361,7 +370,7 @@ gstd::value ManagedScript::RequestEvent(int type, const std::vector<gstd::value>
 	// Synchronous inner calls borrow their own caller's arguments.
 	struct RestoreEvent {
 		ManagedScript& script;
-		int type;
+		_int64 type;
 		const std::vector<gstd::value>* args;
 		gstd::value result;
 		~RestoreEvent(){
@@ -448,7 +457,7 @@ gstd::value ManagedScript::Func_GetOwnScriptID(gstd::script_machine* machine, in
 gstd::value ManagedScript::Func_GetEventType(script_machine* machine, int argc, value const * argv)
 {
 	ManagedScript* script = (ManagedScript*)machine->data;
-	int res = script->typeEvent_;
+	const _int64 res = script->typeEvent_;
 	return value(machine->get_engine()->get_real_type(), (long double)res);
 }
 gstd::value ManagedScript::Func_GetEventArgument(script_machine* machine, int argc, value const * argv)

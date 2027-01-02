@@ -1,4 +1,5 @@
 #include"StgControlScript.hpp"
+#include <array>
 #include "../../GcLib/gstd/PlayProfile.hpp"
 #include "../../GcLib/gstd/IntegerConversion.hpp"
 #include"StgSystem.hpp"
@@ -9,6 +10,13 @@
 StgControlScriptManager::StgControlScriptManager()
 {
 
+}
+void StgControlScriptManager::StartController(_int64 id)
+{
+	// The grant belongs to this VM only, not the script type, path, ID or cache.
+	auto script = GetScript(id);
+	if(auto* root = dynamic_cast<StgControlScript*>(script.GetPointer()))root->controlsPlay_ = true;
+	StartScript(id);
 }
 StgControlScriptManager::~StgControlScriptManager()
 {
@@ -157,6 +165,39 @@ const function stgControlFunction[] =
 	{"RESULT_RETRY", constant<StgControlScript::RESULT_RETRY>::func, 0},
 	{"RESULT_SAVE_REPLAY", constant<StgControlScript::RESULT_SAVE_REPLAY>::func, 0},
 };
+static constexpr std::array<gstd::function, 2> qualifiedControl = {{
+	{"System::GetPlayMode", StgControlScript::Func_GetPlayMode, 0},
+	{"System::SetPlayMode", StgControlScript::Func_SetPlayMode, 1},
+}};
+gstd::value StgControlScript::Func_GetPlayMode(script_machine* machine, int, value const*)
+{
+	auto* script = static_cast<StgControlScript*>(machine->data);
+	if(!script->systemController_ || script->mainThreadID_ != GetCurrentThreadId())
+		return script->CreateStringValue(L"unknown");
+	return script->CreateStringValue(script->systemController_->GetPlayMode());
+}
+bool StgControlScript::_ControlsCurrentSession()
+{
+	if(!controlsPlay_ || IsEndScript() || !systemController_)return false;
+	if(auto* package = systemController_->GetPackageController())
+		return scriptManager_ == package->GetScriptManager().GetPointer();
+	auto* stage = systemController_->GetStageController();
+	if(!stage || scriptManager_ != stage->GetScriptManagerP())return false;
+	auto main = stage->GetStageInformation()->GetMainScriptInformation();
+	// Only the actual Plural entry may receive the built-in driver's grant.
+	return main == NULL || main->GetType() != ScriptInformation::TYPE_PLURAL ||
+		GetPath() == PathProperty::GetUnique(main->GetScriptPath());
+}
+gstd::value StgControlScript::Func_SetPlayMode(script_machine* machine, int, value const* argv)
+{
+	auto* script = static_cast<StgControlScript*>(machine->data);
+	const bool accepted = script->mainThreadID_ == GetCurrentThreadId() &&
+		script->_ControlsCurrentSession() && machine->in_initialize() &&
+		argv[0].has_data() && argv[0].get_type() == machine->get_engine()->get_string_type() &&
+		script->systemController_->SetPlayMode(argv[0].as_string());
+	return script->CreateBooleanValue(accepted);
+}
+
 StgControlScript::StgControlScript(StgSystemController* systemController) : StgControlScript(systemController, ObjectManagerRef())
 {
 }
@@ -165,6 +206,7 @@ StgControlScript::StgControlScript(const ObjectManagerRef& manager) : DnhScript(
 	systemController_ = NULL;
 	scriptManager_ = NULL;
 	_AddFunction(stgControlFunction, sizeof(stgControlFunction) / sizeof(function));
+	_AddFunction(qualifiedControl.data(), static_cast<int>(qualifiedControl.size()), gstd::BuiltinTable::QualifiedControl);
 
 	bLoad_ = false;
 	bEndScript_ = false;

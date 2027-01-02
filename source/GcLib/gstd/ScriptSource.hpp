@@ -14,14 +14,17 @@ namespace ScriptSource {
 		return static_cast<int>(bytes + extra);
 	}
 
-	inline void Read(Reader& reader, int size, const std::wstring& path, std::vector<char>& result)
+	// Version-aware readers defer validation until they can report the
+	// physical location and distinguish a legacy I/O error from a 4 diagnostic.
+	inline void Read(Reader& reader, int size, const std::wstring& path, std::vector<char>& result,
+		bool validateWide = true)
 	{
 		try
 		{
 			reader.CheckLength(size, static_cast<int>(MaxBytes));
 			std::vector<char> bytes(size);
 			reader.ReadExact(bytes.data(), size);
-			if((size & 1) && Encoding::IsUtf16Le(bytes.data(), size))
+			if(validateWide && (size & 1) && Encoding::IsUtf16Le(bytes.data(), size))
 				throw wexception(L"Incomplete UTF-16LE code unit");
 			result.swap(bytes);
 		}

@@ -1,0 +1,571 @@
+table	name	parameters	action	result	note	example
+commonFunction	ClearAreaCommonData	area string 領域名	指定領域ですべての値を消去する。	返却なし	領域を自動作成しない。	ClearAreaCommonData("run")
+commonFunction	ClearCommonData		既定領域ですべての値を消去する。	返却なし	領域を自動作成しない。	ClearCommonData()
+commonFunction	CloseScript	id real 実行中のスクリプトID	実行一覧で該当するスクリプトを終了処理に渡す。	返却なし	該当しなければ何もしない。	CloseScript(id)
+commonFunction	CopyCommonDataArea	dest string コピー先の領域名;src string コピー元の領域名	元の内容を新しい領域に複製し、コピー先を置き換える。	返却なし	コピー先が第1引数。元がなければ何もしない。	CopyCommonDataArea("backup", "run")
+commonFunction	CreateCommonDataArea	area string 領域名	新しい共通データ領域を作る。	返却なし	同名の領域があれば内容を保持する。	CreateCommonDataArea("run")
+commonFunction	DeleteAreaCommonData	area string 領域名;key string キー	指定領域で指定キーの値を削除する。	返却なし	領域を自動作成しない。	DeleteAreaCommonData("run", "score")
+commonFunction	DeleteCommonData	key string キー	既定領域で指定キーの値を削除する。	返却なし	領域を自動作成しない。	DeleteCommonData("score")
+commonFunction	GetAreaCommonData	area string 領域名;key string キー;fallback 任意 既定値	指定領域でキーを検索する。	任意 保存値。領域またはキーがないときは既定値	領域を自動作成しない。	GetAreaCommonData("run", "score", 0)
+commonFunction	GetCommonData	key string キー;fallback 任意 既定値	既定領域でキーを検索する。	任意 保存値。領域またはキーがないときは既定値	領域を自動作成しない。	GetCommonData("score", 0)
+commonFunction	GetCommonDataAreaKeyList		管理中の共通データ領域を列挙する。	string配列 領域名一覧	個々のデータキーは GetCommonDataValueKeyList で取得する。	GetCommonDataAreaKeyList()
+commonFunction	GetCommonDataValueKeyList	area string 領域名	指定した領域にあるデータのキーを列挙する。	string配列 キーの一覧	領域がない場合、列挙されるキーはない。	GetCommonDataValueKeyList("run")
+commonFunction	GetCurrentDateTimeS		実行環境のローカル日時を秒単位で読み取る。	string 年月日時分秒の14桁	時差情報やミリ秒は含まない。	GetCurrentDateTimeS()
+commonFunction	GetCurrentScriptDirectory		実行中の行に対応する元ファイルのパスを調べる。	string 現在のスクリプトのディレクトリ	インクルード元と異なり得る。	GetCurrentScriptDirectory()
+commonFunction	GetDirectoryList	path string 検索先を含むパス	ディレクトリ部分を抽出して下位ディレクトリを列挙する。	string配列 ディレクトリパスの一覧	検索には GetFileDirectory の結果を使う。	GetDirectoryList(GetCurrentScriptDirectory())
+commonFunction	GetEventArgument	index real 0始まりの添字	処理中のイベント引数を優先し、なければ保存されたイベント引数を読む。	任意 指定した引数	非負の整数範囲内で小数部を切り捨てる。範囲外はエラー。	GetEventArgument(0)
+commonFunction	GetEventType		現在のイベント種別を読み取る。	real イベント種別番号	イベント処理中に参照する。	GetEventType()
+commonFunction	GetFileDirectory	path string ファイルパス	パスからディレクトリ部分を抽出する。	string ディレクトリ部分	ファイルの読み込みは行わない。	GetFileDirectory("a/b.txt")
+commonFunction	GetFilePathList	path string 検索先を含むパス	ディレクトリ部分を抽出してファイルを列挙する。	string配列 ファイルパスの一覧	検索には GetFileDirectory の結果を使う。	GetFilePathList(GetCurrentScriptDirectory())
+commonFunction	GetMainScriptDirectory		スクリプトエンジンが保持するパスからディレクトリを取り出す。	string メインスクリプトのディレクトリ	読み込み先の行位置には依存しない。	GetMainScriptDirectory()
+commonFunction	GetModuleDirectory		実行モジュールの配置場所を調べる。	string モジュールのディレクトリ	スクリプトの配置場所とは異なり得る。	GetModuleDirectory()
+commonFunction	GetOwnScriptID		現在実行中のスクリプトを識別する。	real 自分のスクリプトID	オブジェクトIDとは別に扱う。	GetOwnScriptID()
+commonFunction	GetScriptArgument	index real 0始まりの添字	現在のスクリプトの引数を参照する。	任意 指定位置に格納された値	0～2147483647 の範囲で小数部を切り捨てる。不正な添字や範囲外はエラー。	GetScriptArgument(0)
+commonFunction	GetScriptArgumentCount		現在のスクリプトの引数リストを数える。	real 引数の個数	添字の上限は個数より1小さい。	GetScriptArgumentCount()
+commonFunction	GetScriptResult	id real 結果を取得するスクリプトID	管理中の結果を優先し、終了済みなら保存された結果を探す。	任意 保存された値	対象も保存結果もなければ値なし。	GetScriptResult(id)
+commonFunction	IntToString	x real 符号付き64ビット整数に変換できる数	小数部をゼロ方向に切り捨てて十進表記にする。	string 整数文字列	変換不可なら "error format"。	IntToString(-2.8) → "-2"
+commonFunction	IsCloseScript	id real 確認するスクリプトID	管理対象の有無と終了フラグを調べる。	boolean 不在または終了済みならtrue	未登録のIDでもtrueになる。	IsCloseScript(id)
+commonFunction	IsCommonDataAreaExists	area string 領域名	指定した領域があるか調べる。	boolean 存在すればtrue	領域内のキーの有無は判定しない。	IsCommonDataAreaExists("run")
+commonFunction	LoadScript	path string 読み込むファイルのパス	呼び出し元と同種の子スクリプトを作り同期的に読み込む。	real 子スクリプトID	未対応の種別や管理機能の欠落はエラー。開始には StartScript を使う。	LoadScript("child.txt")
+commonFunction	LoadScriptInThread	path string 読み込むファイルのパス	呼び出し元と同種の子スクリプトを作り別スレッドで読み込む。	real 子スクリプトID	未対応の種別や管理機能の欠落はエラー。返却時の読込完了は保証しない。	LoadScriptInThread("child.txt")
+commonFunction	NotifyEvent	id real 宛先スクリプトID;type real イベント番号（符号付き32ビット範囲）;item 任意 イベント引数	メインスレッドから対象に引数1件のイベントを要求する。	任意 イベント処理結果	対象不在や番号変換失敗は値なし。	NotifyEvent(id, 1, 42)
+commonFunction	NotifyEventAll	type real イベント番号（符号付き32ビット範囲）;item 任意 イベント引数	メインスレッドから管理側に引数1件の一括通知を要求する。	返却なし	番号変換失敗なら通知しない。	NotifyEventAll(1, 42)
+commonFunction	RaiseError	message string エラー本文	実行中のスクリプトにエラーを通知する。	返却なし	通常のログ出力には WriteLog を使う。	RaiseError("入力が不正です")
+commonFunction	SetAreaCommonData	area string 領域名;key string キー;item 任意 保存値	指定領域でキーに値を保存する。	返却なし	領域を自動作成しない。	SetAreaCommonData("run", "score", 1)
+commonFunction	SetAutoDeleteObject	enabled boolean 自動削除を有効にするか	自スクリプトのオブジェクト自動削除設定を変更する。	返却なし	即時削除の命令ではない。	SetAutoDeleteObject(true)
+commonFunction	SetCommonData	key string キー;item 任意 保存値	既定領域でキーに値を保存する。	返却なし	領域を自動作成しない。	SetCommonData("score", 1)
+commonFunction	SetDefaultCommonDataArea	area string 領域名	共通データの既定領域名を変更する。	返却なし	領域の作成には CreateCommonDataArea を使う。	SetDefaultCommonDataArea("run")
+commonFunction	SetScriptArgument	id real 対象スクリプトID;index real 0始まりの添字;item 任意 渡す値	対象の引数リストを必要に応じ拡張し、指定位置に代入する。	返却なし	非負の添字は小数部を切り捨てる。0～65535以外や対象不在は無視する。	SetScriptArgument(id, 0, 42)
+commonFunction	SetScriptResult	result 任意 結果にする値	現在のスクリプトの結果を上書きする。	返却なし	呼び出し側で GetScriptResult を使って取得する。	SetScriptResult(1)
+commonFunction	SplitString	text string 分割元;delimiters string 区切り文字の集合	第2引数の各文字を区切りにして分割する。	string配列 空でない各部分	連続区切りと先頭・末尾の空要素は省く。	SplitString("a,,b", ",") → ["a", "b"]
+commonFunction	StartScript	id real 読み込んだスクリプトID	管理側に開始を要求する。	返却なし	読込管理表に存在しないIDは無視する。	StartScript(id)
+commonFunction	ToString	x 任意 文字列に変換する値	スクリプトの文字列変換を適用する。	string 変換結果	整数表記に限定するには IntToString を使う。	ToString("abc") → "abc"
+commonFunction	TrimString	text string 整形する文字列	左端の半角空白とタブ、右端の半角空白・タブ・改行・復帰・NULを除く。	string 整形結果	除去後に文字が残らない場合は元の文字列を返す。	TrimString("  a ") → "a"
+commonFunction	WriteLog	message string ログ本文	ログに書き込み、連携実行中は実行ログにも送る。	返却なし	ログ表示状態と書き込みは別。	WriteLog("開始")
+commonFunction	acos	x real 余弦値（−1～1）	逆余弦を度に変換する。	real 0～180度	範囲外の値を補正しない。	acos(0) → 約90
+commonFunction	asin	x real 正弦値（−1～1）	逆正弦を度に変換する。	real −90～90度	範囲外の値を補正しない。	asin(1) → 約90
+commonFunction	atan	x real 傾き	逆正接を度に変換する。	real 有限の入力で−90度より大きく90度未満	象限も必要なら atan2 を使う。	atan(1) → 約45
+commonFunction	atan2	y real 縦成分;x real 横成分	両成分の符号から象限を決めて偏角を求める。	real −180～180度	縦成分が先。原点の方向は定まらない。	atan2(1, 0) → 約90
+commonFunction	atoi	text string 十進整数の文字列	先頭から符号付き64ビット整数として読み取る。	real 読み取った整数	変換できないと0。数値の後ろの文字を無視する。	atoi("42px") → 42
+commonFunction	ator	text string 数値の文字列	先頭から倍精度の数として読み取る。	real 読み取った値	変換できないと0。末尾の非数値部分を無視する。	ator("1.5x") → 1.5
+commonFunction	cos	angle real 角度（度）	ラジアンに変換して余弦を求める。	real −1～1	浮動小数点の誤差を含む。	cos(180) → 約−1
+commonFunction	itoa	x real 符号付き64ビット整数に変換できる数	IntToString に委譲する。	string 整数文字列	変換不可なら "error format"。	itoa(12) → "12"
+commonFunction	log	x real 正の数	自然対数を求める。	real 底が e の対数	0以下を補正しない。	log(1) → 0
+commonFunction	log10	x real 正の数	常用対数を求める。	real 底が10の対数	0以下を補正しない。	log10(100) → 約2
+commonFunction	max	a real 比較する値;b real 比較する値	a が b 以上なら a を、それ以外では b を選ぶ。	real 大きい方の値	同値なら第1引数。	max(3, 2) → 3
+commonFunction	min	a real 比較する値;b real 比較する値	a が b 以下なら a を、それ以外では b を選ぶ。	real 小さい方の値	同値なら第1引数。	min(3, 2) → 2
+commonFunction	rand	min real 下限;max real 上限	メインスレッドで乱数を生成し、指定区間に変換する。	real 両端を含み得る乱数	上下逆なら交換。同値なら乱数を消費せずその値を返す。	rand(5, 5) → 5
+commonFunction	rtoa	x real 変換する数値	倍精度に変換して標準の十進文字列にする。	string 数値の表記	小数桁数の指定はできない。	-
+commonFunction	rtos	format string 0・#・小数点で指定する書式;x real 対象値	小数点前の0の個数をゼロ埋め最小幅に、ない場合は#の個数を空白埋め最小幅にする。小数点後の0の個数で精度を決める。	string 固定小数点表記	幅指定がなければ空文字列。小数点の重複やマルチバイトの先頭バイトで "error format"。	rtos("0.00", 1.5) → "1.50"
+commonFunction	sin	angle real 角度（度）	ラジアンに変換して正弦を求める。	real −1～1	浮動小数点の誤差を含む。	sin(90) → 約1
+commonFunction	tan	angle real 角度（度）	ラジアンに変換して正接を求める。	real 正接	90度の奇数倍では数学的に未定義。	tan(45) → 約1
+commonFunction	vtos	format string 任意の負号、必須の幅、任意の小数精度、末尾のd・f・s;item realまたはstring dは整数、fは実数、sは文字列	書式の先頭に%を補い1個の値を整形する。	string 整形結果	書式不正または符号付き64ビット整数への変換失敗は "error format"。	vtos("03d", 7) → "007"
+dxFunction	CreateRenderTarget	name string 描画先テクスチャ名	名前を指定して描画先テクスチャを作成し登録する。	boolean 作成成功または同名の登録があればtrue。	既存の登録があれば作り直さない。	CreateRenderTarget("buffer")
+dxFunction	Get2DCameraAngleZ		2DカメラのZ軸回転角を参照する。	real Z軸回転角（度）。	3Dカメラの設定とは独立している。	-
+dxFunction	Get2DCameraRatio		2Dカメラの両軸の拡大率を参照する。	real 縦横の大きい方の拡大率（1が等倍）。	各軸の倍率には Get2DCameraRatioX と Get2DCameraRatioY を使う。	-
+dxFunction	Get2DCameraRatioX		2Dカメラの横方向の拡大率を参照する。	real 横方向の拡大率（1が等倍）。	3Dカメラの設定とは独立している。	-
+dxFunction	Get2DCameraRatioY		2Dカメラの縦方向の拡大率を参照する。	real 縦方向の拡大率（1が等倍）。	3Dカメラの設定とは独立している。	-
+dxFunction	Get2DCameraX		2Dカメラの注視点のX座標を参照する。	real 注視点のX座標（px）。	3Dカメラの設定とは独立している。	-
+dxFunction	Get2DCameraY		2Dカメラの注視点のY座標を参照する。	real 注視点のY座標（px）。	3Dカメラの設定とは独立している。	-
+dxFunction	Get2dPosition	x real X座標;y real Y座標;z real Z座標	指定した3D座標をカメラで画面に投影する。	real配列 画面座標 [X, Y]（px）。	深度は含まない。	Get2dPosition(0, 0, 0)
+dxFunction	GetCameraAzimuthAngle		3Dカメラの方位角を読み取る。	real 方位角（度、XZ平面で+Xを0として+Z方向が正）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraElevationAngle		3Dカメラの仰角を読み取る。	real 仰角（度、+Y方向が正）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraFocusX		3Dカメラの注視点のX座標を読み取る。	real 注視点のX座標（空間座標単位）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraFocusY		3Dカメラの注視点のY座標を読み取る。	real 注視点のY座標（空間座標単位）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraFocusZ		3Dカメラの注視点のZ座標を読み取る。	real 注視点のZ座標（空間座標単位）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraPitch		3Dカメラのピッチ角を読み取る。	real ピッチ角（度）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraRadius		3Dカメラの注視点を中心とする半径を読み取る。	real 注視点を中心とする半径（空間座標単位）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraRoll		3Dカメラのロール角を読み取る。	real ロール角（度）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraX		3Dカメラの注視点、半径、方位角、仰角から位置を求める。	real 視点のX座標。	注視点の位置は GetCameraFocusX で取得する。	-
+dxFunction	GetCameraY		3Dカメラの注視点、半径、方位角、仰角から位置を求める。	real 視点のY座標。	注視点の位置は GetCameraFocusY で取得する。	-
+dxFunction	GetCameraYaw		3Dカメラのヨー角を読み取る。	real ヨー角（度）。	設定値は単精度の丸めを含む。	-
+dxFunction	GetCameraZ		3Dカメラの注視点、半径、方位角、仰角から位置を求める。	real 視点のZ座標。	注視点の位置は GetCameraFocusZ で取得する。	-
+dxFunction	GetKeyState	key real キーボードのキーコード	キーボードの入力状態を取得する。	real KEY_FREE（未押下）、KEY_PUSH（押下直後）、KEY_HOLD（押下中）、KEY_PULL（解放直後）。	範囲外または未登録なら KEY_FREE。	GetKeyState(KEY_ESCAPE)
+dxFunction	GetMouseMoveZ		マウスホイールの入力を読み取る。	real DirectInputのZ方向移動量。	累積位置ではなく移動量。	GetMouseMoveZ()
+dxFunction	GetMouseState	button real MOUSE_LEFT、MOUSE_RIGHT、MOUSE_MIDDLE など	マウスボタンの入力状態を取得する。	real KEY_FREE（未押下）、KEY_PUSH（押下直後）、KEY_HOLD（押下中）、KEY_PULL（解放直後）。	範囲外または未登録なら KEY_FREE。	GetMouseState(MOUSE_LEFT)
+dxFunction	GetMouseX		カーソルのクライアント座標を描画画面の寸法に換算する。	real マウスのX座標（px）。	ウィンドウの表示倍率を反映した座標。	GetMouseX()
+dxFunction	GetMouseY		カーソルのクライアント座標を描画画面の寸法に換算する。	real マウスのY座標（px）。	ウィンドウの表示倍率を反映した座標。	GetMouseY()
+dxFunction	GetObject2dPosition	id real 描画オブジェクトID	描画オブジェクトの位置をカメラで画面に投影する。	real配列 画面座標 [X, Y]（px）。	対象が無効ならエラー。	-
+dxFunction	GetObjectDistance	first real 描画オブジェクトID;second real もう一方の描画オブジェクトID	位置の差を軸ごとに整数化してから3次元の直線距離を求める。	real 距離。どちらかが無効、または差の整数変換失敗なら−1。	小数部を落とすため、異なる位置でも0になる場合がある。	GetObjectDistance(id1, id2)
+dxFunction	GetScreenHeight		描画画面の高さを調べる。	real 画面の高さ（px）。	ステージ枠の寸法とは異なる場合がある。	GetScreenHeight()
+dxFunction	GetScreenWidth		描画画面の幅を調べる。	real 画面の幅（px）。	ステージ枠の寸法とは異なる場合がある。	GetScreenWidth()
+dxFunction	GetTextureHeight	path string 読み込むファイルのパス	正規化したパスで登録された画像情報を検索する。	real 画像の高さ（px）。未登録なら0。	この照会で新規読込は行わない。	-
+dxFunction	GetTextureWidth	path string 読み込むファイルのパス	正規化したパスで登録された画像情報を検索する。	real 画像の幅（px）。未登録なら0。	この照会で新規読込は行わない。	-
+dxFunction	GetTransitionRenderTargetName		画面遷移に使う描画先の予約名を取得する。	string 描画先名。	この照会では画像を保存しない。	-
+dxFunction	GetVirtualKeyState	id real 仮想キーID（整数）	仮想キーの入力状態を取得する。	real KEY_FREE（未押下）、KEY_PUSH（押下直後）、KEY_HOLD（押下中）、KEY_PULL（解放直後）。	範囲外または未登録なら KEY_FREE。	GetVirtualKeyState(id)
+dxFunction	InstallFont	path string 読み込むファイルのパス	フォントファイルをテキスト描画部に追加する。	boolean 成功ならtrue。描画部なし、読込失敗時はfalse。	捕捉した読込例外やメモリ不足はログに記録される。	-
+dxFunction	IsPixelShaderSupported	major real メジャーバージョン（0～255）;minor real マイナーバージョン（0～255）	両値に0.5を足して整数化し、指定したピクセルシェーダーへの対応を調べる。	boolean 対応していればtrue。	変換失敗や整数化後の範囲外はfalse。	IsPixelShaderSupported(3, 0)
+dxFunction	LoadSound	path string 読み込むファイルのパス	音声のパスを正規化して再生用のデータを登録する。	boolean 登録済みまたは読込成功ならtrue、取得失敗ならfalse。	パスを指定する再生関数より先に呼ぶ。	LoadSound("effect.wav")
+dxFunction	LoadTexture	path string 読み込むファイルのパス	正規化したパスで画像を検索し、未登録なら読み込んで保持する。	boolean 描画用テクスチャを取得できればtrue。	既存のテクスチャは再利用する。	LoadTexture("image.png")
+dxFunction	LoadTextureInLoadThread	path string 読み込むファイルのパス	未登録の画像を読込スレッドに依頼して保持する。	boolean 登録済みまたは依頼成功ならtrue。	trueでも読み込みの完了は保証されない。	-
+dxFunction	ObjFileB_GetPointer	id real バイナリファイルID	読み取り位置を取得する。	real 先頭からのバイト数。対象無効なら−1。	先頭は0。	-
+dxFunction	ObjFileB_ReadBoolean	id real バイナリファイルID	現在位置から1バイトを読み、位置を1バイト進める。	boolean 0はfalse、1はtrue。対象無効ならrealの−1。	残量不足はエラー。0と1以外のバイトもエラー。	ObjFileB_ReadBoolean(id)
+dxFunction	ObjFileB_ReadByte	id real バイナリファイルID	現在位置から1バイトを読み、位置を1バイト進める。	real 符号付き8ビット整数（標準のWindowsビルド）。対象無効ならrealの−1。	残量不足はエラー。バイト順の影響は受けない。符号はコンパイラの char 設定に依存する。	ObjFileB_ReadByte(id)
+dxFunction	ObjFileB_ReadDouble	id real バイナリファイルID	現在位置から8バイトを読み、位置を8バイト進める。	real 倍精度浮動小数点数。対象無効ならrealの−1。	残量不足はエラー。設定したバイト順に従う。	ObjFileB_ReadDouble(id)
+dxFunction	ObjFileB_ReadFloat	id real バイナリファイルID	現在位置から4バイトを読み、位置を4バイト進める。	real 単精度浮動小数点数。対象無効ならrealの−1。	残量不足はエラー。設定したバイト順に従う。	ObjFileB_ReadFloat(id)
+dxFunction	ObjFileB_ReadInteger	id real バイナリファイルID	現在位置から4バイトを読み、位置を4バイト進める。	real 符号付き32ビット整数。対象無効ならrealの−1。	残量不足はエラー。設定したバイト順に従う。	ObjFileB_ReadInteger(id)
+dxFunction	ObjFileB_ReadLong	id real バイナリファイルID	現在位置から8バイトを読み、位置を8バイト進める。	real 符号付き64ビット整数。対象無効ならrealの−1。	残量不足はエラー。設定したバイト順に従う。大きな値はrealへの変換で精度を失う場合がある。	ObjFileB_ReadLong(id)
+dxFunction	ObjFileB_ReadShort	id real バイナリファイルID	現在位置から2バイトを読み、位置を2バイト進める。	real 符号付き16ビット整数。対象無効ならrealの0。	残量不足はエラー。設定したバイト順に従う。	ObjFileB_ReadShort(id)
+dxFunction	ObjFileB_ReadString	id real バイナリファイルID;size real 読み取るバイト数（非負整数）	指定バイト数だけ位置を進め、選択した文字コードで文字列を得る。	string 復元結果。無効な対象、0バイト、未対応の文字コードなら空文字列。	不正な長さや残量不足はエラー。UTF-16で奇数バイトなら最後の1バイトも消費するが文字にはしない。システムのコードページを経由するため変換で文字を失う場合がある。	ObjFileB_ReadString(id, 16)
+dxFunction	ObjFileB_Seek	id real バイナリファイルID;offset real 先頭からのバイト数（0～サイズ）	バッファの読み取り位置を絶対位置で指定する。	返却なし	対象が無効なら何もしない。範囲外はエラー。末尾位置への移動は可能。	ObjFileB_Seek(id, 0)
+dxFunction	ObjFileB_SetByteOrder	id real バイナリファイルID;order real ENDIAN_LITTLE または ENDIAN_BIG	複数バイトの数値の読み取り順を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。初期値はリトルエンディアン。文字列には文字コード設定を使う。	ObjFileB_SetByteOrder(id, ENDIAN_BIG)
+dxFunction	ObjFileB_SetCharacterCode	id real バイナリファイルID;code real CODE_ACP、CODE_UTF8、CODE_UTF16LE、CODE_UTF16BE	バイナリから文字列を復元する文字コードを設定する。	返却なし	対象が無効なら何もしない。初期値は CODE_ACP。負数は無視する。	ObjFileB_SetCharacterCode(id, CODE_UTF8)
+dxFunction	ObjFileT_AddLine	id real テキストファイルID;text string 追加する行	マルチバイト文字列に変換し行リストの末尾に追加する。	返却なし	対象が無効なら何もしない。ファイルへの反映には ObjFile_Store を使う。	-
+dxFunction	ObjFileT_ClearLine	id real テキストファイルID	メモリ上の行リストを空にする。	返却なし	対象が無効なら何もしない。ファイルの内容は直接変更しない。	-
+dxFunction	ObjFileT_GetLineCount	id real テキストファイルID	保持している行数を取得する。	real 行数。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjFileT_GetLineText	id real テキストファイルID;line real 1始まりの行番号	指定した行を取得する。	string 行の内容。無効な対象や範囲外は空文字列。	先頭行は1。	ObjFileT_GetLineText(id, 1)
+dxFunction	ObjFileT_SplitLineText	id real テキストファイルID;line real 1始まりの行番号;delimiters string 区切り文字の集合	指定行を区切り文字ごとに分割し、空の部分を除く。	string配列 分割結果。範囲外の行は空配列。	対象無効の場合は空文字列。	ObjFileT_SplitLineText(id, 1, ",")
+dxFunction	ObjFile_Create	kind real OBJ_FILE_TEXT または OBJ_FILE_BINARY	指定方式のファイル操作用オブジェクトを初期化して登録する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	未対応の種別なら−1。まだファイルは開いていない。	ObjFile_Create(OBJ_FILE_TEXT)
+dxFunction	ObjFile_GetSize	id real ファイルオブジェクトID	開いているファイルのサイズを調べる。	real バイト数。無効または未オープンなら0。	テキストの行数には ObjFileT_GetLineCount を使う。	-
+dxFunction	ObjFile_Open	id real ファイルオブジェクトID;path string 読み込むファイルのパス	パスを正規化し読み取り用に開く。テキストは行に分割し、バイナリはバッファに読み込む。	boolean 成功ならtrue。対象無効や失敗ならfalse。	読み込む形式は作成時の種別で決まる。	ObjFile_Open(id, "data.txt")
+dxFunction	ObjFile_OpenNW	id real ファイルオブジェクトID;path string 新規書き込み先のパス	テキスト書き込み用ファイルを作成し、必要なディレクトリも作る。	boolean 成功ならtrue。対象無効、バイナリ、作成失敗ならfalse。	同名の既存ファイルは開いた時点で内容が消える。	-
+dxFunction	ObjFile_Store	id real ファイルオブジェクトID	テキストの各行をCRLFでつないで現在の書き込み位置から出力する。	real 成功なら1、失敗やバイナリなら0。無効な対象ではbooleanのfalse。	末尾に改行は自動追加しない。再度呼んでも先頭に巻き戻さない。	-
+dxFunction	ObjMesh_Create		メッシュオブジェクトを作成して管理側に登録する。	real オブジェクトID。登録失敗時は−1。	不要になったら Obj_Delete で削除する。	ObjMesh_Create()
+dxFunction	ObjMesh_GetPath	id real メッシュID	読み込んだメッシュのパスを参照する。	string ファイルパス。無効または未読込なら空文字列。	ObjMesh_Load 成功後に使う。	-
+dxFunction	ObjMesh_Load	id real メッシュID;path string 読み込むファイルのパス	パスを正規化し .mqo または .elem のメッシュを読み込む。	boolean 成功ならtrue、未対応の拡張子や失敗ならfalse。対象無効なら値なし。	成功した場合だけメッシュを差し替える。	-
+dxFunction	ObjMesh_SetAlpha	id real メッシュID;alpha real 不透明度（0が透明、255が不透明）	不透明度を整数化して設定する。	返却なし	対象が無効なら何もしない。	ObjMesh_SetAlpha(id, 128)
+dxFunction	ObjMesh_SetAnimation	id real メッシュID;animation string アニメーション名;time real アニメーションデータ上の時刻（整数）	描画するアニメーションと再生位置を指定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。この呼び出しで時間を自動加算しない。	-
+dxFunction	ObjMesh_SetColor	id real メッシュID;red real 赤（0～255）;green real 緑（0～255）;blue real 青（0～255）	各成分を整数化してRGB色を設定する。	返却なし	対象が無効なら何もしない。	ObjMesh_SetColor(id, 255, 128, 0)
+dxFunction	ObjMesh_SetCoordinate2D	id real メッシュID;enabled boolean 有効ならtrue	メッシュの2D座標指定を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjPrim_Create	kind real プリミティブ種別の整数定数	メインスレッドでプリミティブを初期化して登録する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	OBJ_PRIMITIVE_2D、OBJ_SPRITE_2D、OBJ_SPRITE_LIST_2D、OBJ_PRIMITIVE_3D、OBJ_SPRITE_3D、OBJ_TRAJECTORY_3D 以外は−1。	ObjPrim_Create(OBJ_SPRITE_2D)
+dxFunction	ObjPrim_GetVertexCount	id real プリミティブID	頂点数を取得する。	real 頂点の個数。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjPrim_GetVertexPosition	id real プリミティブID;index real 0始まりの頂点番号	指定頂点の座標を取得する。	real配列 [X, Y, Z]。2DではZは0。	無効な対象または頂点番号では [0, 0, 0]。	ObjPrim_GetVertexPosition(id, 0)
+dxFunction	ObjPrim_SetPrimitiveType	id real プリミティブID;kind real 頂点の結合方式（整数）	点・線・三角形などの描画方式を設定する。	返却なし	対象が無効なら何もしない。PRIMITIVE_POINT_LIST～PRIMITIVE_TRIANGLEFAN の範囲外は無視する。	ObjPrim_SetPrimitiveType(id, PRIMITIVE_TRIANGLELIST)
+dxFunction	ObjPrim_SetTexture	id real プリミティブID;path string 読み込むファイルのパス	正規化したパスのテクスチャを探し、なければファイルから読み込んで割り当てる。	返却なし	対象が無効なら何もしない。読込失敗時は割り当てない。	-
+dxFunction	ObjPrim_SetVertexAlpha	id real プリミティブID;index real 0始まりの頂点番号;alpha real 不透明度（0が透明、255が不透明）	指定した頂点の不透明度を変更する。	返却なし	対象や頂点番号が無効なら何もしない。	-
+dxFunction	ObjPrim_SetVertexColor	id real プリミティブID;index real 0始まりの頂点番号;red real 赤（0～255）;green real 緑（0～255）;blue real 青（0～255）	指定した頂点のRGB色を変更する。	返却なし	対象や頂点番号が無効なら何もしない。	ObjPrim_SetVertexColor(id, 0, 255, 128, 0)
+dxFunction	ObjPrim_SetVertexCount	id real プリミティブID;count real 頂点数（0～1048576）	頂点数を変更する。	返却なし	対象が無効なら何もしない。範囲外の整数は無視する。	ObjPrim_SetVertexCount(id, 3)
+dxFunction	ObjPrim_SetVertexPosition	id real プリミティブID;index real 0始まりの頂点番号;x real X座標;y real Y座標;z real Z座標	指定した頂点の座標を変更する。	返却なし	対象や頂点番号が無効なら何もしない。	ObjPrim_SetVertexPosition(id, 0, 16, 32, 0)
+dxFunction	ObjPrim_SetVertexUV	id real プリミティブID;index real 0始まりの頂点番号;u real 横のテクスチャ座標（比率）;v real 縦のテクスチャ座標（比率）	指定した頂点のUV座標を変更する。	返却なし	対象や頂点番号が無効なら何もしない。	ObjPrim_SetVertexUV(id, 0, 0.5, 0.25)
+dxFunction	ObjPrim_SetVertexUVT	id real プリミティブID;index real 0始まりの頂点番号;x real テクスチャ内のX座標（px）;y real テクスチャ内のY座標（px）	画像の幅と高さで割ってから指定した頂点のUV座標を変更する。	返却なし	対象や頂点番号が無効なら何もしない。画像サイズが必要。	ObjPrim_SetVertexUVT(id, 0, 32, 16)
+dxFunction	ObjRender_GetAngleX	id real 描画オブジェクトID	X軸の回転角（度）を読み出す。	real X軸の回転角（度）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetAngleY	id real 描画オブジェクトID	Y軸の回転角（度）を読み出す。	real Y軸の回転角（度）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetAngleZ	id real 描画オブジェクトID	Z軸の回転角（度）を読み出す。	real Z軸の回転角（度）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetBlendType	id real 描画オブジェクトID	描画時の色合成方式を取得する。	real ブレンド方式の番号。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetScaleX	id real 描画オブジェクトID	X軸の拡大率（1が等倍）を読み出す。	real X軸の拡大率（1が等倍）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetScaleY	id real 描画オブジェクトID	Y軸の拡大率（1が等倍）を読み出す。	real Y軸の拡大率（1が等倍）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetScaleZ	id real 描画オブジェクトID	Z軸の拡大率（1が等倍）を読み出す。	real Z軸の拡大率（1が等倍）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetX	id real 描画オブジェクトID	X軸の座標（2Dはpx、3Dは空間座標）を読み出す。	real X軸の座標（2Dはpx、3Dは空間座標）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetY	id real 描画オブジェクトID	Y軸の座標（2Dはpx、3Dは空間座標）を読み出す。	real Y軸の座標（2Dはpx、3Dは空間座標）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_GetZ	id real 描画オブジェクトID	Z軸の座標（2Dはpx、3Dは空間座標）を読み出す。	real Z軸の座標（2Dはpx、3Dは空間座標）。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	ObjRender_SetAlpha	id real 描画オブジェクトID;alpha real 不透明度（0が透明、255が不透明）	不透明度を整数化して設定する。	返却なし	対象が無効なら何もしない。	ObjRender_SetAlpha(id, 128)
+dxFunction	ObjRender_SetAngleX	id real 描画オブジェクトID;x real X軸の回転角（度）	X軸の回転角（度）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetAngleXYZ	id real 描画オブジェクトID;x real X軸の回転角（度）;y real Y軸の回転角（度）;z real Z軸の回転角（度）	X・Y・Z軸の回転角をまとめて変更する。	返却なし	対象が無効なら何もしない。	ObjRender_SetAngleXYZ(id, 0, 0, 45)
+dxFunction	ObjRender_SetAngleY	id real 描画オブジェクトID;y real Y軸の回転角（度）	Y軸の回転角（度）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetAngleZ	id real 描画オブジェクトID;z real Z軸の回転角（度）	Z軸の回転角（度）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetBlendType	id real 描画オブジェクトID;blend real ブレンド方式の整数定数	描画時の色合成方式を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+dxFunction	ObjRender_SetColor	id real 描画オブジェクトID;red real 赤（0～255）;green real 緑（0～255）;blue real 青（0～255）	各成分を整数化してRGB色を設定する。	返却なし	対象が無効なら何もしない。	ObjRender_SetColor(id, 255, 128, 0)
+dxFunction	ObjRender_SetColorHSV	id real 描画オブジェクトID;hue real 色相（度、0～359）;saturation real 彩度（0～255）;value real 明度（0～255）	各成分を整数化しHSVからRGBに変換して色を変更する。	返却なし	対象が無効なら何もしない。	ObjRender_SetColorHSV(id, 120, 255, 255)
+dxFunction	ObjRender_SetCullingMode	id real 描画オブジェクトID;mode boolean falseなら0、trueなら1	真偽値を整数に変換して面のカリング設定に格納する。	返却なし	対象が無効なら何もしない。複数の整数モードを直接指定する処理はない。	-
+dxFunction	ObjRender_SetFogEnable	id real 描画オブジェクトID;enabled boolean 有効ならtrue	フォグを切り替える。	返却なし	対象が無効なら何もしない。	-
+dxFunction	ObjRender_SetPermitCamera	id real 描画オブジェクトID;enabled boolean 有効ならtrue	カメラ変換の適用を切り替える。	返却なし	2Dプリミティブとテキストだけに適用する。	-
+dxFunction	ObjRender_SetPosition	id real 描画オブジェクトID;x real X軸の座標（2Dはpx、3Dは空間座標）;y real Y軸の座標（2Dはpx、3Dは空間座標）;z real Z軸の座標（2Dはpx、3Dは空間座標）	X・Y・Z軸の座標をまとめて変更する。	返却なし	対象が無効なら何もしない。	ObjRender_SetPosition(id, 192, 224, 0)
+dxFunction	ObjRender_SetRalativeObject	id real 描画オブジェクトID;parent real 基準オブジェクトID;bone string ボーン名	相対描画の基準IDとボーン名を記録する。	返却なし	登録名の綴りは Ralative。基準オブジェクトの存在確認より先に設定する。	-
+dxFunction	ObjRender_SetScaleX	id real 描画オブジェクトID;x real X軸の拡大率（1が等倍）	X軸の拡大率（1が等倍）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetScaleXYZ	id real 描画オブジェクトID;x real X軸の拡大率（1が等倍）;y real Y軸の拡大率（1が等倍）;z real Z軸の拡大率（1が等倍）	X・Y・Z軸の拡大率をまとめて変更する。	返却なし	対象が無効なら何もしない。	ObjRender_SetScaleXYZ(id, 2, 2, 1)
+dxFunction	ObjRender_SetScaleY	id real 描画オブジェクトID;y real Y軸の拡大率（1が等倍）	Y軸の拡大率（1が等倍）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetScaleZ	id real 描画オブジェクトID;z real Z軸の拡大率（1が等倍）	Z軸の拡大率（1が等倍）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetX	id real 描画オブジェクトID;x real X軸の座標（2Dはpx、3Dは空間座標）	X軸の座標（2Dはpx、3Dは空間座標）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetY	id real 描画オブジェクトID;y real Y軸の座標（2Dはpx、3Dは空間座標）	Y軸の座標（2Dはpx、3Dは空間座標）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetZ	id real 描画オブジェクトID;z real Z軸の座標（2Dはpx、3Dは空間座標）	Z軸の座標（2Dはpx、3Dは空間座標）を変更する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjRender_SetZTest	id real 描画オブジェクトID;enabled boolean 有効ならtrue	深度テストを切り替える。	返却なし	対象が無効なら何もしない。	-
+dxFunction	ObjRender_SetZWrite	id real 描画オブジェクトID;enabled boolean 有効ならtrue	深度バッファへの書き込みを切り替える。	返却なし	対象が無効なら何もしない。	-
+dxFunction	ObjShader_Create		メインスレッドでシェーダー用オブジェクトを初期化して登録する。	real オブジェクトID。失敗時は−1。	ファイルの読込には ObjShader_SetShaderF を使う。	ObjShader_Create()
+dxFunction	ObjShader_ResetShader	id real 描画オブジェクトID	対象からシェーダーの割り当てを外す。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjShader_SetFloat	id real シェーダーを持つ描画オブジェクトID;name string パラメーター名;number real 実数値	指定したシェーダーパラメーターに単精度の数値を設定する。	返却なし	対象が無効またはシェーダー未設定なら何もしない。	-
+dxFunction	ObjShader_SetFloatArray	id real シェーダーを持つ描画オブジェクトID;name string パラメーター名;numbers real配列 実数の並び	指定したシェーダーパラメーターに単精度の数値配列を設定する。	返却なし	対象が無効またはシェーダー未設定なら何もしない。要素数上限は536870911。	ObjShader_SetFloatArray(id, "weights", [0.25, 0.5, 0.25])
+dxFunction	ObjShader_SetMatrix	id real シェーダーを持つ描画オブジェクトID;name string パラメーター名;matrix real配列 行順で並べた16要素	指定したシェーダーパラメーターに4×4行列を設定する。	返却なし	対象が無効またはシェーダー未設定なら何もしない。16要素以外は無視する。	ObjShader_SetMatrix(id, "world", [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1])
+dxFunction	ObjShader_SetMatrixArray	id real シェーダーを持つ描画オブジェクトID;name string パラメーター名;matrices real二次元配列 各行に行列1個分の16要素を行順で格納	指定したシェーダーパラメーターに4×4行列の配列を設定する。	返却なし	対象が無効またはシェーダー未設定なら何もしない。行列数は33554431以下。1個でも16要素でなければ更新しない。	-
+dxFunction	ObjShader_SetShaderF	id real 描画オブジェクトID;path string 読み込むファイルのパス	パスを正規化しファイルからシェーダーを作成して対象に設定する。	boolean 成功ならtrue。対象無効ならfalse。	作成失敗は設定処理後にエラーを通知する。	ObjShader_SetShaderF(id, "effect.fx")
+dxFunction	ObjShader_SetShaderO	dest real 設定先の描画オブジェクトID;src real 参照元の描画オブジェクトID	参照元と同じシェーダーを設定先に割り当てる。	boolean 成功ならtrue。	どちらかのIDが無効または参照元にシェーダーがない場合はfalse。	-
+dxFunction	ObjShader_SetTechnique	id real シェーダーを持つ描画オブジェクトID;technique string テクニック名	シェーダーで使用するテクニックを指定する。	返却なし	対象が無効またはシェーダー未設定なら何もしない。	-
+dxFunction	ObjShader_SetTexture	id real シェーダーを持つ描画オブジェクトID;name string パラメーター名;path string 読み込むファイルのパス	指定したシェーダーパラメーターにテクスチャを設定する。	返却なし	対象が無効またはシェーダー未設定なら何もしない。キャッシュになければファイルから読み込む。失敗時は更新しない。	ObjShader_SetTexture(id, "image", "image.png")
+dxFunction	ObjShader_SetVector	id real シェーダーを持つ描画オブジェクトID;name string パラメーター名;x real 第1成分;y real 第2成分;z real 第3成分;w real 第4成分	指定したシェーダーパラメーターに4成分のベクトルを設定する。	返却なし	対象が無効またはシェーダー未設定なら何もしない。成分は単精度に変換する。	ObjShader_SetVector(id, "tint", 1, 0.5, 0, 1)
+dxFunction	ObjSound_Create		サウンドオブジェクトを作成して管理側に登録する。	real オブジェクトID。登録失敗時は−1。	不要になったら Obj_Delete で削除する。	ObjSound_Create()
+dxFunction	ObjSound_GetVolumeRate	id real サウンドオブジェクトID	音声プレイヤーの設定音量を取得する。	real 音量（0～100）。未読込なら0。	対象が無効なら値なし。音声区分の音量を掛ける前の値。	-
+dxFunction	ObjSound_IsPlaying	id real サウンドオブジェクトID	音声プレイヤーの再生状態を確認する。	boolean 再生中ならtrue、未読込ならfalse。	対象が無効なら値なし。予約直後はまだ再生前の場合がある。	-
+dxFunction	ObjSound_Load	id real サウンドオブジェクトID;path string 読み込むファイルのパス	パスを正規化し音声をオブジェクトに読み込む。	boolean 読込処理の成否。対象無効なら値なし。	再生と再生条件の設定は読み込んだ後に行う。	ObjSound_Load(id, "effect.wav")
+dxFunction	ObjSound_Play	id real サウンドオブジェクトID	現在の再生設定を使って音声の再生を予約する。	返却なし	対象が無効または音声未読込なら何もしない。同じパスの未処理の予約は後の指定で上書きされる。	ObjSound_Play(id)
+dxFunction	ObjSound_SetFade	id real サウンドオブジェクトID;delta real 1秒あたりの音量変化量	音量の変化速度を設定する。	返却なし	対象が無効または音声未読込なら何もしない。非有限値は無視する。負で減少、正で増加、0で変化を止める。	ObjSound_SetFade(id, -25)
+dxFunction	ObjSound_SetLoopEnable	id real サウンドオブジェクトID;enabled boolean 有効ならtrue	ループ再生を有効または無効にする。	返却なし	対象が無効または音声未読込なら何もしない。次の再生予約に使う設定。	ObjSound_SetLoopEnable(id, true)
+dxFunction	ObjSound_SetLoopSampleCount	id real サウンドオブジェクトID;start real ループ開始サンプル位置;end real ループ終了サンプル位置	サンプル位置をサンプリング周波数で割って秒に換算し、ループ区間を設定する。	返却なし	対象が無効または音声未読込なら何もしない。非有限値は無視する。ループの有効化は ObjSound_SetLoopEnable で行う。例は44.1kHzの音声の1秒から2秒まで。	ObjSound_SetLoopSampleCount(id, 44100, 88200)
+dxFunction	ObjSound_SetLoopTime	id real サウンドオブジェクトID;start real ループ開始位置（秒）;end real ループ終了位置（秒）	秒単位でループ区間を設定する。	返却なし	対象が無効または音声未読込なら何もしない。非有限値は無視する。ループの有効化は ObjSound_SetLoopEnable で行う。	ObjSound_SetLoopTime(id, 1, 2)
+dxFunction	ObjSound_SetPanRate	id real サウンドオブジェクトID;pan real 定位（−100が左、0が中央、100が右）	左右の定位を設定する。	返却なし	対象が無効または音声未読込なら何もしない。非有限値は無視する。範囲外は制限する。	-
+dxFunction	ObjSound_SetRestartEnable	id real サウンドオブジェクトID;enabled boolean 有効ならtrue	再生中に再度再生を要求した場合の再スタートを有効または無効にする。	返却なし	対象が無効または音声未読込なら何もしない。次の再生予約に使う設定。	-
+dxFunction	ObjSound_SetSoundDivision	id real サウンドオブジェクトID;division real SOUND_BGM、SOUND_SE、SOUND_VOICE などの区分番号	音声を指定した音量管理区分に割り当てる。	返却なし	対象が無効または音声未読込なら何もしない。存在しない区分には変更しない。	ObjSound_SetSoundDivision(id, SOUND_SE)
+dxFunction	ObjSound_SetVolumeRate	id real サウンドオブジェクトID;volume real 音量（0～100）	音量を設定する。	返却なし	対象が無効または音声未読込なら何もしない。非有限値は無視する。範囲外は制限する。	ObjSound_SetVolumeRate(id, 50)
+dxFunction	ObjSound_Stop	id real サウンドオブジェクトID	音声を停止し、未実行の再生予約も取り消す。	返却なし	対象が無効または音声未読込なら何もしない。	-
+dxFunction	ObjSprite2D_SetDestCenter	id real 2DスプライトID	切り出し範囲の大きさを使い描画先矩形の中心を原点に合わせる。	返却なし	テクスチャと切り出し範囲を先に指定する。	-
+dxFunction	ObjSprite2D_SetDestRect	id real 2DスプライトID;left real 左端（px）;top real 上端（px）;right real 右端（px）;bottom real 下端（px）	描画先の矩形を設定する。	返却なし	対象が無効なら何もしない。右端と下端は座標で指定する。	ObjSprite2D_SetDestRect(id, -16, -16, 16, 16)
+dxFunction	ObjSprite2D_SetSourceRect	id real 2DスプライトID;left real 左端（px）;top real 上端（px）;right real 右端（px）;bottom real 下端（px）	テクスチャの切り出し範囲を設定する。	返却なし	対象が無効なら何もしない。右端と下端は座標で指定する。	ObjSprite2D_SetSourceRect(id, 0, 0, 32, 32)
+dxFunction	ObjSprite3D_SetBillboard	id real 3DスプライトID;enabled boolean 有効ならtrue	スプライトをカメラに向けるビルボード描画を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjSprite3D_SetDestRect	id real 3DスプライトID;left real 左端（ローカル座標）;top real 上端（ローカル座標）;right real 右端（ローカル座標）;bottom real 下端（ローカル座標）	描画先の矩形を設定する。	返却なし	対象が無効なら何もしない。右端と下端は座標で指定する。	-
+dxFunction	ObjSprite3D_SetSourceDestRect	id real 3DスプライトID;left real 左端（px）;top real 上端（px）;right real 右端（px）;bottom real 下端（px）	切り出し範囲を設定し、その幅・高さを整数化して原点中心の描画先矩形を作る。	返却なし	対象が無効なら何もしない。	ObjSprite3D_SetSourceDestRect(id, 0, 0, 64, 64)
+dxFunction	ObjSprite3D_SetSourceRect	id real 3DスプライトID;left real 左端（px）;top real 上端（px）;right real 右端（px）;bottom real 下端（px）	テクスチャの切り出し範囲を設定する。	返却なし	対象が無効なら何もしない。右端と下端は座標で指定する。	-
+dxFunction	ObjSpriteList2D_AddVertex	id real 2DスプライトリストID	現在の位置、回転、拡大率を使ってスプライトの頂点を追加する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjSpriteList2D_ClearVertexCount	id real 2DスプライトリストID	使用中の頂点数をクリアする。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjSpriteList2D_CloseVertex	id real 2DスプライトリストID	頂点追加を締め切り、位置と回転を0、拡大率を1に戻す。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjSpriteList2D_SetDestCenter	id real 2DスプライトリストID	切り出し範囲の大きさを使い描画先矩形の中心を原点に合わせる。	返却なし	テクスチャと切り出し範囲を先に指定する。	-
+dxFunction	ObjSpriteList2D_SetDestRect	id real 2DスプライトリストID;left real 左端（px）;top real 上端（px）;right real 右端（px）;bottom real 下端（px）	描画先の矩形を設定する。	返却なし	対象が無効なら何もしない。右端と下端は座標で指定する。	-
+dxFunction	ObjSpriteList2D_SetSourceRect	id real 2DスプライトリストID;left real 左端（px）;top real 上端（px）;right real 右端（px）;bottom real 下端（px）	テクスチャの切り出し範囲を設定する。	返却なし	対象が無効なら何もしない。右端と下端は座標で指定する。	-
+dxFunction	ObjText_Create		テキストオブジェクトを作成して管理側に登録する。	real オブジェクトID。登録失敗時は−1。	不要になったら Obj_Delete で削除する。	ObjText_Create()
+dxFunction	ObjText_GetTextLength	id real テキストオブジェクトID	元の文字列の長さを取得する。	real 半角換算の長さ。対象が無効なら値なし。	Windowsの半角判定で1、それ以外は2として数える。	ObjText_GetTextLength(id)
+dxFunction	ObjText_GetTextLengthCU	id real テキストオブジェクトID	レイアウト後の各行の文字コード数の合計を取得する。	real 全行の合計。対象が無効なら値なし。	半角幅への換算は行わない。	ObjText_GetTextLengthCU(id)
+dxFunction	ObjText_GetTextLengthCUL	id real テキストオブジェクトID	レイアウト後の各行の文字コード数を取得する。	real配列 行ごとの個数。対象が無効なら値なし。	行順に並ぶ。	ObjText_GetTextLengthCUL(id)
+dxFunction	ObjText_GetTotalHeight	id real テキストオブジェクトID	レイアウト全体の高さを取得する。	real 高さ（px）。対象が無効なら値なし。	文字数とは異なる。	ObjText_GetTotalHeight(id)
+dxFunction	ObjText_GetTotalWidth	id real テキストオブジェクトID	レイアウト全体の幅を取得する。	real 幅（px）。対象が無効なら値なし。	文字数とは異なる。	ObjText_GetTotalWidth(id)
+dxFunction	ObjText_SetAutoTransCenter	id real テキストオブジェクトID;enabled boolean 有効ならtrue	変形中心の自動設定を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjText_SetFontBold	id real テキストオブジェクトID;enabled boolean 有効ならtrue	太字を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjText_SetFontBorderColor	id real テキストオブジェクトID;red real 赤（0～255）;green real 緑（0～255）;blue real 青（0～255）	縁取りの色を設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjText_SetFontBorderType	id real テキストオブジェクトID;amount real 文字の縁取り方式（整数、BORDER_NONE、BORDER_FULL、BORDER_SHADOW）	文字の縁取り方式を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	ObjText_SetFontBorderType(id, BORDER_FULL)
+dxFunction	ObjText_SetFontBorderWidth	id real テキストオブジェクトID;amount real 縁取り幅（整数、0～8192px）	縁取り幅を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。指定範囲外の値も無視する。	-
+dxFunction	ObjText_SetFontColorBottom	id real テキストオブジェクトID;red real 赤（0～255）;green real 緑（0～255）;blue real 青（0～255）	文字下端の色を設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjText_SetFontColorTop	id real テキストオブジェクトID;red real 赤（0～255）;green real 緑（0～255）;blue real 青（0～255）	文字上端の色を設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjText_SetFontSize	id real テキストオブジェクトID;amount real 文字サイズ（整数、−16384～16384）	文字サイズを設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。指定範囲外の値も無視する。	ObjText_SetFontSize(id, 24)
+dxFunction	ObjText_SetFontType	id real テキストオブジェクトID;name string フォント名	描画用フォントを変更する。	返却なし	対象が無効なら何もしない。	-
+dxFunction	ObjText_SetHorizontalAlignment	id real テキストオブジェクトID;amount real 水平方向の配置（整数、ALIGNMENT_LEFT、ALIGNMENT_RIGHT、ALIGNMENT_CENTER）	水平方向の配置を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	ObjText_SetHorizontalAlignment(id, ALIGNMENT_CENTER)
+dxFunction	ObjText_SetLinePitch	id real テキストオブジェクトID;amount real 行間隔（整数、px）	行間隔を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+dxFunction	ObjText_SetMaxHeight	id real テキストオブジェクトID;amount real 描画領域の最大高さ（整数、px）	描画領域の最大高さを設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+dxFunction	ObjText_SetMaxWidth	id real テキストオブジェクトID;amount real 描画領域の最大幅（整数、px）	描画領域の最大幅を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+dxFunction	ObjText_SetSidePitch	id real テキストオブジェクトID;amount real 文字間隔（整数、px）	文字間隔を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+dxFunction	ObjText_SetSyntacticAnalysis	id real テキストオブジェクトID;enabled boolean 有効ならtrue	テキストの構文解析を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+dxFunction	ObjText_SetText	id real テキストオブジェクトID;text string 表示文字列	表示する文字列を変更する。	返却なし	対象が無効なら何もしない。	ObjText_SetText(id, "Score")
+dxFunction	ObjText_SetTransCenter	id real テキストオブジェクトID;x real 中心X（px）;y real 中心Y（px）	変形の中心座標を指定する。	返却なし	対象が無効なら何もしない。自動設定は ObjText_SetAutoTransCenter で切り替える。	-
+dxFunction	ObjText_SetVertexColor	id real テキストオブジェクトID;alpha real 不透明度（0が透明、255が不透明）;red real 赤（0～255）;green real 緑（0～255）;blue real 青（0～255）	描画頂点の色と不透明度を設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	ObjText_SetVertexColor(id, 200, 255, 128, 0)
+dxFunction	ObjTrajectory3D_SetAlphaVariation	id real 3D軌跡ID;diff real 更新ごとのアルファ減少量（非負整数）	軌跡の透明化の速さを設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。負の整数は無視する。	-
+dxFunction	ObjTrajectory3D_SetComplementCount	id real 3D軌跡ID;count real 補間数（1～65536）	軌跡の補間数を設定する。	返却なし	対象が無効なら何もしない。範囲外の整数は無視する。	-
+dxFunction	ObjTrajectory3D_SetInitialPoint	id real 3D軌跡ID;x1 real 第1端点のX座標;y1 real 第1端点のY座標;z1 real 第1端点のZ座標;x2 real 第2端点のX座標;y2 real 第2端点のY座標;z2 real 第2端点のZ座標	軌跡の初期線分を2点で指定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	ObjTrajectory3D_SetInitialPoint(id, -1, 0, 0, 1, 0, 0)
+dxFunction	Obj_Delete	id real オブジェクトID	メインスレッドで削除フラグを立て、管理表から対象を外す。	返却なし	無効IDなら何もしない。最後の参照がなくなるとIDは再利用され得る。	Obj_Delete(id)
+dxFunction	Obj_DeleteValue	id real オブジェクトID;key string オブジェクト内のキー	指定したキーとその値を削除する。	返却なし	対象やキーが存在しなければ何もしない。	-
+dxFunction	Obj_GetRenderPriority	id real オブジェクトID	正規化した描画優先度を取得する。	real 0～1の優先度。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	Obj_GetRenderPriorityI	id real オブジェクトID	優先度に描画区分数から1を引いた値を掛け、最も近い番号に丸める。	real 0始まりの描画区分番号。区分がなければ−1。	対象無効なら0。0は正常値にもなり得る。	-
+dxFunction	Obj_GetType	id real オブジェクトID	登録されているオブジェクトの種類を調べる。	real オブジェクト種別。無効なら−1。	オブジェクト固有のIDとは異なる。	Obj_GetType(id)
+dxFunction	Obj_GetValue	id real オブジェクトID;key string オブジェクト内のキー	キーに対応する値を取得する。存在しないキーは空の値で登録する。	任意 保存値。対象や値がなければ値なし。	キーを追加したくないときは Obj_GetValueD を使う。	Obj_GetValue(id, "hp")
+dxFunction	Obj_GetValueD	id real オブジェクトID;key string オブジェクト内のキー;fallback 任意 既定値	キーを追加せずに値を参照する。	任意 保存値。キーまたは対象がなければ既定値。	空の値が登録済みならその値を返す。	Obj_GetValueD(id, "hp", 0)
+dxFunction	Obj_IsDeleted	id real オブジェクトID	IDからオブジェクトを参照できるか調べる。	boolean 参照できなければtrue。	無効なIDでもtrueになる。	Obj_IsDeleted(id)
+dxFunction	Obj_IsValueExists	id real オブジェクトID;key string オブジェクト内のキー	キーの登録有無を調べる。	boolean 登録済みならtrue。対象無効なら値なし。	登録された値の真偽は問わない。	-
+dxFunction	Obj_IsVisible	id real オブジェクトID	表示フラグを確認する。	boolean 表示が有効ならtrue、無効な対象ならfalse。	実際に画面内にあるかは判定しない。	-
+dxFunction	Obj_SetRenderPriority	id real オブジェクトID;priority real 描画優先度（0～1）	描画優先度を正規化された値で設定する。	返却なし	対象が無効なら何もしない。範囲外は0～1に制限し、NaNは0にする。	Obj_SetRenderPriority(id, 0.5)
+dxFunction	Obj_SetRenderPriorityI	id real オブジェクトID;index real 描画区分の番号（0始まり）	0.5を加えて整数化し、区分数から1を引いた値で割って描画優先度を設定する。	返却なし	対象が無効なら何もしない。区分数が1以下なら変更せず、計算結果は0～1に制限する。	-
+dxFunction	Obj_SetValue	id real オブジェクトID;key string オブジェクト内のキー;item 任意 保存する値	キーに値を登録し、既存なら上書きする。	返却なし	対象が無効なら何もしない。	Obj_SetValue(id, "hp", 10)
+dxFunction	Obj_SetVisible	id real オブジェクトID;visible boolean 表示するならtrue	表示フラグを変更する。	返却なし	対象が無効なら何もしない。非表示にしても削除しない。	Obj_SetVisible(id, false)
+dxFunction	PlayBGM	path string 登録した音声ファイルのパス;start real ループ開始位置（秒）;end real ループ終了位置（秒）	BGM区分でループを有効にし、指定区間で再生を予約する。	返却なし	LoadSound で未登録のパス、または非有限の開始・終了位置なら予約しない。同じパスの未処理の予約は後の指定で上書きされる。	-
+dxFunction	PlaySE	path string 登録した音声ファイルのパス	ループなしの効果音として再生を予約する。	返却なし	LoadSound で登録されていないパスなら何もしない。同じパスの未処理の予約は後の指定で上書きされる。	PlaySE("effect.wav")
+dxFunction	RemoveSound	path string 登録した音声ファイルのパス	音声プレイヤーに削除を要求し、登録を解除する。	返却なし	LoadSound で登録されていないパスなら何もしない。	RemoveSound("effect.wav")
+dxFunction	RemoveTexture	path string 登録された画像のパス	正規化したパスのテクスチャをスクリプトの管理表から外す。	返却なし	登録がなければ何もしない。ファイル自体は削除しない。	-
+dxFunction	Reset2DCamera		2Dカメラを初期位置、両軸等倍、回転0度、画面全体のクリップ範囲に戻す。	返却なし	リセット位置が未指定なら画面中央を使う。	-
+dxFunction	ResetShader	low real 開始優先度（0～1）;high real 終了優先度（0～1）	指定優先度範囲のシェーダーを解除する。	返却なし	描画区分の番号に四捨五入し両端を含める。	-
+dxFunction	ResetShaderI	low real 開始描画優先度（整数）;high real 終了描画優先度（整数）	指定優先度範囲のシェーダーを解除する。	返却なし	両端に0.5を加えて整数化し、正規化した後に描画区分の番号に再変換する。区分数が1以下なら無視する。	ResetShaderI(20, 40)
+dxFunction	SaveRenderedTextureA1	name string 描画先テクスチャ名;path string 書き出し先のパス	描画先テクスチャから画面サイズの領域をBMP形式で保存する。	返却なし	対象未取得なら保存しない。成功の戻り値はない。	-
+dxFunction	SaveRenderedTextureA2	name string 描画先テクスチャ名;path string 書き出し先のパス;left real 左端（px、整数）;top real 上端（px、整数）;right real 右端（px、整数）;bottom real 下端（px、整数）	描画先テクスチャから指定した矩形領域をBMP形式で保存する。	返却なし	対象未取得なら保存しない。成功の戻り値はない。整数変換できなければ何もしない。	-
+dxFunction	Set2DCameraAngleZ	amount real Z軸回転角（度）	2DカメラのZ軸回転角を設定する。	返却なし	入力は単精度に変換される。	Set2DCameraAngleZ(30)
+dxFunction	Set2DCameraFocusX	amount real 注視点のX座標（px）	2Dカメラの注視点のX座標を設定する。	返却なし	入力は単精度に変換される。	-
+dxFunction	Set2DCameraFocusY	amount real 注視点のY座標（px）	2Dカメラの注視点のY座標を設定する。	返却なし	入力は単精度に変換される。	-
+dxFunction	Set2DCameraRatio	amount real 両軸の拡大率（1が等倍）	2Dカメラの両軸の拡大率を設定する。	返却なし	入力は単精度に変換される。	Set2DCameraRatio(1.5)
+dxFunction	Set2DCameraRatioX	amount real 横方向の拡大率（1が等倍）	2Dカメラの横方向の拡大率を設定する。	返却なし	入力は単精度に変換される。	-
+dxFunction	Set2DCameraRatioY	amount real 縦方向の拡大率（1が等倍）	2Dカメラの縦方向の拡大率を設定する。	返却なし	入力は単精度に変換される。	-
+dxFunction	SetCameraAzimuthAngle	amount real 方位角（度、XZ平面で+Xを0として+Z方向が正）	3Dカメラの方位角を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetCameraElevationAngle	amount real 仰角（度、+Y方向が正）	3Dカメラの仰角を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetCameraFocusX	amount real 注視点のX座標（空間座標単位）	3Dカメラの注視点のX座標を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetCameraFocusXYZ	x real X座標;y real Y座標;z real Z座標	3Dカメラの注視点を3軸まとめて設定する。	返却なし	各値を単精度に変換する。	SetCameraFocusXYZ(0, 0, 0)
+dxFunction	SetCameraFocusY	amount real 注視点のY座標（空間座標単位）	3Dカメラの注視点のY座標を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetCameraFocusZ	amount real 注視点のZ座標（空間座標単位）	3Dカメラの注視点のZ座標を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetCameraPerspectiveClip	near real 手前のクリップ距離;far real 奥のクリップ距離	描画画面の幅・高さと指定した距離で3Dカメラの投影行列を再設定する。	返却なし	正の距離で手前より奥を大きく指定する。	SetCameraPerspectiveClip(1, 2000)
+dxFunction	SetCameraPitch	amount real ピッチ角（度）	3Dカメラのピッチ角を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetCameraRadius	amount real 注視点を中心とする半径（空間座標単位）	3Dカメラの注視点を中心とする半径を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetCameraRoll	amount real ロール角（度）	3Dカメラのロール角を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetCameraYaw	amount real ヨー角（度）	3Dカメラのヨー角を設定する。	返却なし	単精度に変換して保持する。	-
+dxFunction	SetFogEnable	enabled boolean 有効ならtrue	フォグの有効状態を切り替え、色・開始距離・終了距離を0に設定する。	返却なし	以前の設定は保持しない。色や距離も指定するには SetFogParam を使う。	-
+dxFunction	SetFogParam	start real 開始距離;end real 終了距離;red real 赤（0～255）;green real 緑（0～255）;blue real 青（0～255）	フォグを有効にし、開始距離・終了距離とRGB色を設定する。	返却なし	アルファは255固定。オブジェクト側には ObjRender_SetFogEnable がある。	SetFogParam(100, 500, 128, 128, 128)
+dxFunction	SetRenderTarget	name string 描画先テクスチャ名	指定した描画先に一時的に切り替えてクリアし、元の描画先へ戻す。	返却なし	未取得・切替失敗時は何もしない。切り替えた状態は維持しない。	-
+dxFunction	SetShader	id real 描画オブジェクトID;low real 開始優先度（0～1）;high real 終了優先度（0～1）	対象のシェーダーを指定優先度範囲に適用する。	返却なし	描画区分の番号に四捨五入し両端を含める。対象無効なら変更せず、対象にシェーダーがなければ解除する。	-
+dxFunction	SetShaderI	id real 描画オブジェクトID;low real 開始描画優先度（整数）;high real 終了描画優先度（整数）	対象のシェーダーを指定優先度範囲に適用する。	返却なし	両端に0.5を加えて整数化し、正規化した後に描画区分の番号に再変換する。区分数が1以下なら無視する。対象無効なら変更せず、対象にシェーダーがなければ解除する。	SetShaderI(id, 20, 40)
+dxFunction	SetVirtualKeyState	id real 仮想キーID（整数）;state real KEY_FREE、KEY_PUSH、KEY_HOLD、KEY_PULL などの状態番号	登録済みの仮想キーの状態を上書きする。	返却なし	整数変換できなければ何もしない。未登録のキーには作用しない。	-
+dxFunction	StopSound	path string 登録した音声ファイルのパス	再生を止め、予約も取り消す。	返却なし	LoadSound で登録されていないパスなら何もしない。	StopSound("effect.wav")
+eventFunction	EndScript		イベントスクリプトの終了フラグを立てる。	返却なし	即時の制御移動は行わない。	EndScript()
+eventFunction	GetEventValue	name string 既存の変数名	イベント変数を読み、スクリプトの値に変換する。	real・boolean・string 格納値	変数がなければエラー、対応外の型なら値なし。	GetEventValue("score")
+eventFunction	GetTarget		イベントスクリプトの対象を調べる。	real 対象ID	イベントスクリプト用。	GetTarget()
+eventFunction	IsSkip		イベントのスキップ入力と次送り入力を調べる。	boolean いずれかが有効ならtrue	次送りでもtrueになる。	IsSkip()
+eventFunction	SetEventValue	name string 既存の変数名;item real・boolean・string 設定する値	値の型に応じてイベント変数を更新する。	返却なし	変数がなければエラー。対応外の型では更新しない。	SetEventValue("score", 1)
+operations	absolute	x real 対象値	絶対値を求める。	real 符号を除いた大きさ	有限の入力では0以上。	absolute(-2) → 2
+operations	add	a realまたは配列 左辺;b realまたは配列 右辺	数値を加算し、配列なら要素ごとに再帰的に加算する。	realまたは配列 和	配列同士の型や長さが違うとエラー。	2 + 3 → 5
+operations	append	items 配列 対象;item 要素と同型 追加する値	末尾に1要素を加える。	配列 追加後の並び	空でない配列で要素の型が異なるとエラー。	append([1], 2) → [1, 2]
+operations	assert	condition boolean 検査する条件;message string 失敗時のメッセージ	条件が偽なら指定したメッセージでエラーを起こす。	返却なし	真なら何もしない。	assert(1 == 1, "不一致")
+operations	ceil	x real 丸める値	正の無限大方向に丸める。	real x 以上の最小の整数	負数でも大きい側。	ceil(-1.2) → −1
+operations	compare	a 比較可能な値 左辺;b 同じ型の値 右辺	数・文字・真偽値を比較する。配列は先頭から再帰的に比較し、共通部分が一致すれば長さを比べる。	real 左辺が小さければ−1、等しければ0、大きければ1	型不一致はエラー。	compare(1, 2) → −1
+operations	concatenate	a 配列 先頭側;b 配列 末尾側	第1配列の後ろに第2配列の要素を順に連結する。	配列 連結結果	両方が空でなく型が異なるとエラー。	concatenate("a", "b") → "ab"
+operations	divide	a real 被除数;b real 除数（0以外）	a を b で割る。	real 商	ゼロ除算の事前検査はない。	3 / 2 → 1.5
+operations	erase	items 配列 対象;index real 0始まりの整数添字	指定位置の1要素を除いて順に並べる。	配列 除去後の並び	非配列、小数、負数、長さ以上の添字はエラー。	erase("abc", 1) → "ac"
+operations	floor	x real 丸める値	負の無限大方向に丸める。	real x 以下の最大の整数	負数でも小さい側。	floor(-1.2) → −2
+operations	index!	items 配列 対象;index real 0始まりの整数添字	書き込み用の添字演算で指定位置を参照する。	要素と同型 指定位置の値	非配列、小数、負数、長さ以上の添字はエラー。	-
+operations	index_	items 配列 対象;index real 0始まりの整数添字	指定した位置の要素を読み出す。	要素と同型 指定位置の値	非配列、小数、負数、長さ以上の添字はエラー。	items[0]
+operations	length	items 配列 要素数を調べる配列	配列の長さを取得する。	real 要素数	多次元配列では外側の長さ。	length("abc") → 3
+operations	modc	x real 被除数;y real 除数（0以外）	商をゼロ方向に丸めて剰余を求める。	real 剰余	ゼロ以外の結果は被除数と同符号。	modc(-5, 3) → −2
+operations	multiply	a real 左辺;b real 右辺	2数を掛ける。	real 積	配列の要素別処理は行わない。	2 * 3 → 6
+operations	negative	x real 対象値	数の符号を反転する。	real 加法逆元	単項の負号に対応する。	-(3) → −3
+operations	not	x boolean 真偽値	論理値を反転する。	boolean 入力の否定	true と false が入れ替わる。	-
+operations	power	base real 底;exponent real 指数	底を指定の指数で累乗する。	real 累乗値	負の底と非整数指数の組合せを避ける。	2 ^ 3 → 8
+operations	predecessor	x real・char・boolean 元の値	数値なら1を引き、文字なら符号単位を1減らし、真偽値ならfalseにする。	入力と同型 直前の値	配列などはエラー。	-
+operations	remainder	x real 被除数;y real 除数（0以外）	絶対値の剰余に x の符号を付け、符号区分が違えば y を加える。	real 補正後の剰余	0は非負として扱う。負数と正数の割り切れる組でも補正する。	remainder(-6, 3) → 3
+operations	round	x real 丸める値	0.5 を加えて床関数を適用する。	real 最寄りの整数	中間値は正の方向に丸める。	round(-1.5) → −1
+operations	slice	items 配列 対象;start real 開始位置（0始まりの整数）;end real 終了位置（含まない整数）	開始位置から終了位置の直前までを順に取り出す。	配列 抜き出した部分	0 ≤ start ≤ end ≤ 長さ。違反はエラー。	slice("abc", 0, 2) → "ab"
+operations	subtract	a realまたは配列 左辺;b realまたは配列 右辺	左辺から右辺を引く。配列なら要素ごとに再帰的に引く。	realまたは配列 差	配列同士の型や長さが違うとエラー。	2 - 3 → −1
+operations	successor	x real・char・boolean 元の値	数値なら1を足し、文字なら符号単位を1増やし、真偽値ならtrueにする。	入力と同型 直後の値	配列などはエラー。	-
+operations	trunc	x real 丸める値	小数部をゼロ方向に切り捨てる。	real 整数部	truncate と同じ処理。	trunc(-1.9) → −1
+operations	truncate	x real 丸める値	小数部をゼロ方向に切り捨てる。	real 整数部	負数では floor と異なる場合がある。	truncate(-1.9) → −1
+stgControlFunction	AddArchiveFile	path string 読み込むファイルのパス	アーカイブを開きファイル管理に追加する。	boolean 登録成功または同じパスが登録済みならtrue、開けなければfalse。	別の登録済みアーカイブと収録キーが重複するとエラー。	-
+stgControlFunction	AddGraze	amount real 増減量（整数）	現在のステージのグレイズ数に加算する。負値なら減算する。	返却なし	ステージ情報がなければ何もしない。増減量と加算結果は符号付き64ビット整数の範囲に制限される。	AddGraze(1)
+stgControlFunction	AddPoint	amount real 増減量（整数）	現在のステージのポイントに加算する。負値なら減算する。	返却なし	ステージ情報がなければ何もしない。増減量と加算結果は符号付き64ビット整数の範囲に制限される。	AddPoint(1)
+stgControlFunction	AddReplayTargetVirtualKey	id real 仮想キーID（整数）	仮想キーをリプレイ記録対象に追加する。実行中のキー記録管理にも反映する。	返却なし	IDの整数変換失敗はエラー。キー割当そのものは AddVirtualKey で行う。	-
+stgControlFunction	AddScore	amount real 増減量（整数）	現在のステージのスコアに加算する。負値なら減算する。	返却なし	ステージ情報がなければ何もしない。増減量と加算結果は符号付き64ビット整数の範囲に制限される。	AddScore(1)
+stgControlFunction	AddVirtualKey	id real 仮想キーID（整数）;key real キーボードのキーコード（整数）;button real パッドのボタン番号（整数）	現在選択中のパッドとキーボードを仮想キーに割り当てる。	返却なし	IDの整数変換失敗はエラー。ほかの2値の変換失敗なら登録しない。	-
+stgControlFunction	ClearInvalidRenderPriority		描画の除外範囲を解除する。	返却なし	開始と終了の両方を−1に戻す。	-
+stgControlFunction	GetCurrentFps		FPS制御部から現在の更新頻度を読む。	real 更新回数（フレーム/秒）。	リプレイ記録値は GetReplayFps で取得する。	GetCurrentFps()
+stgControlFunction	GetFreePlayerScriptCount		自由選択用の自機スクリプト一覧を数える。	real 現在の登録件数。	一覧を更新するには GetLoadFreePlayerScriptList を使う。	-
+stgControlFunction	GetFreePlayerScriptInfo	index real 一覧内の0始まりの添字;info real 取得項目の整数定数	自由選択用の一覧から自機スクリプト情報を取得する。	string INFO_SCRIPT_PATH はパス、INFO_SCRIPT_ID は識別子、INFO_SCRIPT_TITLE は題名、INFO_SCRIPT_TEXT は説明、INFO_SCRIPT_IMAGE は画像パス、INFO_SCRIPT_REPLAY_NAME はリプレイ名。	添字範囲外や項目の整数変換失敗はエラー。未知の項目は値なし。	GetFreePlayerScriptInfo(0, INFO_SCRIPT_TITLE)
+stgControlFunction	GetGraze		現在のステージのグレイズ数を読み出す。	real グレイズ数。ステージ情報がなければ0。	累積値はスクリプト数値の精度で返る。	GetGraze()
+stgControlFunction	GetLoadFreePlayerScriptList		自機スクリプトのルートを検索し自由選択用の一覧を更新する。	real 読み込んだ件数。	一覧そのものは返さない。各項目は GetFreePlayerScriptInfo で読む。	-
+stgControlFunction	GetMainPackageScriptPath		パッケージのメインスクリプト情報を参照する。	string メインファイルのパス。パッケージ制御部がなければ空文字列。	ステージ側のパスには GetMainStgScriptPath を使う。	-
+stgControlFunction	GetPackageTime		パッケージの経過時間（ミリ秒）を取得する。	real 経過時間（ミリ秒）。	パッケージ情報がなければ0。	GetPackageTime()
+stgControlFunction	GetPlayerID		現在のステージの自機スクリプト情報を参照する。	string 自機の識別子。情報がなければ空文字列。	自機オブジェクトの数値IDとは別。	GetPlayerID()
+stgControlFunction	GetPlayerReplayName		現在のステージの自機スクリプト情報を参照する。	string 自機のリプレイ用の名前。情報がなければ空文字列。	自機オブジェクトの数値IDとは別。	GetPlayerReplayName()
+stgControlFunction	GetPoint		現在のステージのポイントを読み出す。	real ポイント。ステージ情報がなければ0。	累積値はスクリプト数値の精度で返る。	GetPoint()
+stgControlFunction	GetReplayInfo	index real リプレイ番号（0は REPLAY_INDEX_ACTIVE）;info real 取得項目の整数定数	指定リプレイの情報を参照する。	REPLAY_FILE_PATH、REPLAY_DATE_TIME、REPLAY_USER_NAME、REPLAY_PLAYER_NAME、REPLAY_COMMENT は順にパス、日時（年/月/日 時:分）、ユーザー名、自機名、コメントのstring。REPLAY_TOTAL_SCORE と REPLAY_FPS_AVERAGE は総得点と平均FPSのreal。REPLAY_STAGE_INDEX_LIST、REPLAY_STAGE_START_SCORE_LIST、REPLAY_STAGE_LAST_SCORE_LIST は各面の番号、開始得点、終了得点のreal配列。	対象不在や項目の整数変換失敗はエラー。未知の項目は値なし。	GetReplayInfo(1, REPLAY_TOTAL_SCORE)
+stgControlFunction	GetReplayUserData	index real リプレイ番号（0は REPLAY_INDEX_ACTIVE）;key string ユーザーデータのキー	指定リプレイのキーを検索する。	任意 保存された値。キーがなければ値なし。	リプレイ自体がなければエラー。	GetReplayUserData(1, "route")
+stgControlFunction	GetReservedRenderTargetName	index real 予約先の番号（整数）	予約描画先に使う名前を番号から組み立てる。	string `__RESERVED_RENDER_TARGET__` に十進の番号を付けた名前。	整数変換失敗はエラー。生成した名前の描画先が存在するかは検査しない。	GetReservedRenderTargetName(0)
+stgControlFunction	GetScore		現在のステージのスコアを読み出す。	real スコア。ステージ情報がなければ0。	累積値はスクリプト数値の精度で返る。	GetScore()
+stgControlFunction	GetScriptInfoA1	path string 読み込むファイルのパス;info real 取得項目の整数定数	パスに対応する情報を取得し、既に読み取ったパスならキャッシュを使う。	string INFO_SCRIPT_PATH はパス、INFO_SCRIPT_ID は識別子、INFO_SCRIPT_TITLE は題名、INFO_SCRIPT_TEXT は説明、INFO_SCRIPT_IMAGE は画像パス、INFO_SCRIPT_REPLAY_NAME はリプレイ名。INFO_SCRIPT_TYPE はrealの種別番号。	読取不能や項目の整数変換失敗はエラー。未知の項目は値なし。	GetScriptInfoA1(path, INFO_SCRIPT_TITLE)
+stgControlFunction	GetScriptPathList	path string 検索先を含むパス;kind real スクリプト種別または TYPE_SCRIPT_ALL	ディレクトリ部分のファイルを調べ、認識した対象スクリプトの情報をキャッシュする。	string配列 正規化したパス一覧。種別の整数変換失敗時は空配列。	除外拡張子やスクリプト情報を読めないファイルは飛ばす。	-
+stgControlFunction	GetStageTime		ステージの経過時間（ミリ秒）を取得する。	real 経過時間（ミリ秒）。	ステージ情報がなければ0。	GetStageTime()
+stgControlFunction	GetStageTimeF		ステージの現在のフレーム番号を取得する。	real 現在のフレーム番号。	ステージ情報がなければ0。	GetStageTimeF()
+stgControlFunction	GetStgFrameHeight		ステージ描画矩形の高さ（下端−上端）を調べる。	real 高さ（下端−上端）（px）。	ステージ情報がなければ0。	GetStgFrameHeight()
+stgControlFunction	GetStgFrameLeft		ステージ描画矩形の左端を調べる。	real 左端（px）。	ステージ情報がなければ0。	GetStgFrameLeft()
+stgControlFunction	GetStgFrameTop		ステージ描画矩形の上端を調べる。	real 上端（px）。	ステージ情報がなければ0。	GetStgFrameTop()
+stgControlFunction	GetStgFrameWidth		ステージ描画矩形の幅（右端−左端）を調べる。	real 幅（右端−左端）（px）。	ステージ情報がなければ0。	GetStgFrameWidth()
+stgControlFunction	GetValidReplayIndices		リプレイ一覧から利用できる番号を列挙する。	real配列 登録済みの番号。	番号が連続するとは限らない。	GetValidReplayIndices()
+stgControlFunction	IsReplay		現在のステージがリプレイ再生中か調べる。	boolean 再生中ならtrue。	ステージ情報がなければfalse。	IsReplay()
+stgControlFunction	IsReplayUserDataExists	index real リプレイ番号（0は REPLAY_INDEX_ACTIVE）;key string ユーザーデータのキー	指定リプレイにキーがあるか調べる。	boolean キーがあればtrue。	リプレイ自体がなければエラー。	IsReplayUserDataExists(1, "route")
+stgControlFunction	IsValidReplayIndex	index real 一覧のリプレイ番号	指定番号の情報がリプレイ一覧に登録済みか確認する。	boolean 登録済みならtrue。	現在の保存対象を特別扱いしない。	IsValidReplayIndex(1)
+stgControlFunction	LoadCommonDataAreaA1	area string 共通データの領域名	メインスクリプトと領域名に対応する標準パスから共通データを読み込んで指定領域を置き換える。	boolean 読込成功ならtrue。読込や復元の失敗ならfalse。	復元完了までは既存領域を置き換えない。	LoadCommonDataAreaA1("settings")
+stgControlFunction	LoadCommonDataAreaA2	area string 共通データの領域名;path string 読み込むファイルのパス	指定したファイルから共通データを読み込んで指定領域を置き換える。	boolean 読込成功ならtrue。読込や復元の失敗ならfalse。	復元完了までは既存領域を置き換えない。	-
+stgControlFunction	LoadReplayList		メインスクリプトのパスを基にリプレイ一覧を読み込む。	返却なし	有効な番号は GetValidReplayIndices で取得する。	-
+stgControlFunction	RenderToTextureA1	name string 描画先テクスチャ名;low real 開始描画優先度（整数）;high real 終了描画優先度（整数）;clear boolean 先に消去するならtrue	指定優先度範囲のスクリプトオブジェクトをテクスチャへ描画する。	返却なし	描画先を取得できなければ描画しない。区分数をNとして開始は0～N+1、終了は−1～Nに制限する。	RenderToTextureA1("buffer", 20, 40, true)
+stgControlFunction	RenderToTextureB1	name string 描画先テクスチャ名;id real 描画オブジェクトID;clear boolean 先に消去するならtrue	指定した描画オブジェクトをテクスチャへ描画する。	返却なし	描画先を取得できなければ描画しない。対象が無効な場合も描画しない。	RenderToTextureB1("buffer", id, false)
+stgControlFunction	SaveCommonDataAreaA1	area string 共通データの領域名	共通データの指定領域をメインスクリプトと領域名に対応する標準パスに保存する。	boolean 保存に成功すればtrue。領域がないか保存失敗ならfalse。	保存結果を確認してから処理を続ける。	SaveCommonDataAreaA1("settings")
+stgControlFunction	SaveCommonDataAreaA2	area string 共通データの領域名;path string 保存先ファイルのパス	共通データの指定領域を指定したファイルに保存する。	boolean 保存に成功すればtrue。領域がないか保存失敗ならfalse。	保存結果を確認してから処理を続ける。	-
+stgControlFunction	SaveReplay	index real 保存先の正の整数番号;name string 記録するユーザー名	現在のリプレイをメインスクリプトの保存先に番号付きのファイルとして書き出す。	boolean 保存処理の成否。	保存対象がない場合や番号が整数化後に0以下の場合はエラー。既存の番号への保存に注意。	-
+stgControlFunction	SaveSnapShotA1	path string 書き出し先のパス	優先度0～100のオブジェクトを描画し、画面全体をBMP形式で保存する。	返却なし	拡張子で画像形式は変わらない。成功の戻り値はない。	SaveSnapShotA1("screen.bmp")
+stgControlFunction	SaveSnapShotA2	path string 書き出し先のパス;left real 左端（px、整数）;top real 上端（px、整数）;right real 右端（px、整数）;bottom real 下端（px、整数）	優先度0～100のオブジェクトを描画し、指定矩形をBMP形式で保存する。	返却なし	拡張子で画像形式は変わらない。成功の戻り値はない。	SaveSnapShotA2("frame.bmp", 0, 0, 192, 224)
+stgControlFunction	SetEndSceneScriptPath	path string 読み込むファイルのパス	終了画面で使うスクリプトのパスをシステム情報に設定する。	返却なし	設定時にスクリプトの読込や実行は行わない。	-
+stgControlFunction	SetInvalidRenderPriorityA1	low real 開始描画優先度（整数）;high real 終了描画優先度（整数）	通常描画から除外する優先度の範囲を設定する。	返却なし	整数変換できなければ何もしない。描画区分数をNとして開始は−1～N+1、終了は−1～Nに制限する。	-
+stgControlFunction	SetPauseScriptPath	path string 読み込むファイルのパス	ポーズ画面で使うスクリプトのパスをシステム情報に設定する。	返却なし	設定時にスクリプトの読込や実行は行わない。	-
+stgControlFunction	SetReplayInfo	info real REPLAY_COMMENT;text string コメント	保存対象リプレイのコメントを更新する。	返却なし	保存対象がなければエラー。ほかの項目は変更しない。	SetReplayInfo(REPLAY_COMMENT, "練習")
+stgControlFunction	SetReplaySaveSceneScriptPath	path string 読み込むファイルのパス	リプレイ保存画面で使うスクリプトのパスをシステム情報に設定する。	返却なし	設定時にスクリプトの読込や実行は行わない。	-
+stgControlFunction	SetReplayUserData	key string ユーザーデータのキー;item 任意 保存する値	保存対象のリプレイにキーと値を登録する。	返却なし	保存対象がなければエラー。ファイルへの保存は SaveReplay で行う。	SetReplayUserData("route", 2)
+stgControlFunction	SetSkipModeKey	key real 高速実行に使うキーコード（整数）	FPS制御部の高速実行キーを変更する。	返却なし	整数変換失敗はエラー。初期値は左Ctrl。	-
+stgFunction	CancelCollectItems		アイテム管理の更新で自機への移動を解除するよう要求する。	返却なし	回収要求より優先し、更新終了時に解除要求も消える。	-
+stgFunction	CloseStgScene		現在のステージ情報に終了フラグを立てる。	返却なし	呼び出し位置で処理を即座に中断する命令ではない。	CloseStgScene()
+stgFunction	CollectAllItems		すべてのアイテムを自機へ引き寄せるよう要求する。	返却なし	自機が通常状態で自動移動を許可したアイテムが対象。要求はアイテム管理の更新終了時に消える。	-
+stgFunction	CollectItemsByType	kind real アイテム種別（整数）	指定種別のアイテムを自機へ引き寄せるよう要求する。	返却なし	自機が通常状態で自動移動を許可したアイテムが対象。要求はアイテム管理の更新終了時に消える。	-
+stgFunction	CollectItemsInCircle	x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 半径（px、整数）	円内と円周上のアイテムを自機へ引き寄せるよう要求する。	返却なし	自機が通常状態で自動移動を許可したアイテムが対象。要求はアイテム管理の更新終了時に消える。	CollectItemsInCircle(192, 224, 48)
+stgFunction	CreateCurveLaserA1	x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;length real 長さ（px、整数）;width real 描画幅（px、整数）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	軌跡が曲がるのレーザーを生成して弾管理に登録する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。	CreateCurveLaserA1(192, 64, 4, 90, 128, 12, graphic, 0)
+stgFunction	CreateItemA1	kind real アイテム種別（整数）;x real 中心X（px、整数）;y real 中心Y（px、整数）;score real 得点（符号付き64ビット整数に制限）	指定種別のアイテムを生成して得点を設定し、生成位置の128px上を移動目標にする。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	未対応の種別なら−1。Y座標が−2147483520未満なら−1。	CreateItemA1(ITEM_POINT, 192, 120, 100)
+stgFunction	CreateItemA2	kind real アイテム種別（整数）;x real 中心X（px、整数）;y real 中心Y（px、整数）;toX real 目標X座標（px、整数）;toY real 目標Y座標（px、整数）;score real 得点（符号付き64ビット整数に制限）	指定種別のアイテムを生成して得点を設定し、指定座標を移動目標にする。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	未対応の種別なら−1。目標は絶対座標。	CreateItemA2(ITEM_POWER, 192, 120, 192, 40, 100)
+stgFunction	CreateItemScore	score real 得点（符号付き64ビット整数に制限）;x real 中心X（px、整数）;y real 中心Y（px、整数）	指定した位置に得点表示用のアイテムを生成する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	表示は徐々に薄くなり自動削除される。	CreateItemScore(1000, 192, 120)
+stgFunction	CreateItemU1	image real ユーザーアイテムの画像ID（整数）;x real 中心X（px、整数）;y real 中心Y（px、整数）;score real 得点（符号付き64ビット整数に制限）	ユーザーアイテムを生成して得点を設定し、生成位置の128px上を移動目標にする。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	種別は ITEM_USER。Y座標が−2147483520未満なら−1。	CreateItemU1(image, 192, 120, 100)
+stgFunction	CreateItemU2	image real ユーザーアイテムの画像ID（整数）;x real 中心X（px、整数）;y real 中心Y（px、整数）;toX real 目標X座標（px、整数）;toY real 目標Y座標（px、整数）;score real 得点（符号付き64ビット整数に制限）	ユーザーアイテムを生成して得点を設定し、指定座標を移動目標にする。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	種別は ITEM_USER。目標は絶対座標。	CreateItemU2(image, 192, 120, 220, 48, 100)
+stgFunction	CreateLooseLaserA1	x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;length real 長さ（px、整数）;width real 描画幅（px、整数）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	移動する直線状のレーザーを生成して弾管理に登録する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。	CreateLooseLaserA1(192, 64, 4, 90, 128, 12, graphic, 0)
+stgFunction	CreateShotA1	x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	指定位置から速度と角度を指定して通常弾を生成する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。	CreateShotA1(192, 64, 3, 90, graphic, 0)
+stgFunction	CreateShotA2	x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;accel real 加速度（px/フレーム²）;limit real 正加速時の上限、負加速時の下限（px/フレーム）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	指定位置から速度と角度を指定して通常弾を生成する。加速度と速度制限も設定する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。	CreateShotA2(192, 64, 3, 90, 0.1, 6, graphic, 0)
+stgFunction	CreateShotB1	x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;vx real X方向の速度（px/フレーム）;vy real Y方向の速度（px/フレーム）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	指定位置からX・Y方向の速度を指定して通常弾を生成する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。	CreateShotB1(192, 64, 0, 3, graphic, 0)
+stgFunction	CreateShotB2	x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;vx real X方向の速度（px/フレーム）;vy real Y方向の速度（px/フレーム）;ax real X方向の加速度（px/フレーム²）;ay real Y方向の加速度（px/フレーム²）;limitX real X速度の制限値（px/フレーム）;limitY real Y速度の制限値（px/フレーム）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	指定位置からX・Y方向の速度を指定して通常弾を生成する。加速度と速度制限も設定する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。	CreateShotB2(192, 64, 0, 3, 0, 0.1, 0, 6, graphic, 0)
+stgFunction	CreateShotOA1	origin real 発射元の描画オブジェクトID;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	発射元の現在位置から速度と角度を指定して通常弾を生成する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。発射元が無効なら−1。生成後は追従しない。	CreateShotOA1(origin, 3, 90, graphic, 0)
+stgFunction	CreateShotOB1	origin real 発射元の描画オブジェクトID;vx real X方向の速度（px/フレーム）;vy real Y方向の速度（px/フレーム）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	発射元の現在位置からX・Y方向の速度を指定して通常弾を生成する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。発射元が無効なら−1。生成後は追従しない。	CreateShotOB1(origin, 0, 3, graphic, 0)
+stgFunction	CreateStraightLaserA1	x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;angle real レーザーの向き（度）;length real 長さ（px、整数）;width real 描画幅（px、整数）;duration real 削除までのフレーム数（整数）;graphic real 弾画像ID（32ビット整数）;delay real 遅延フレーム数（32ビット整数）	射出元から伸びる直線状のレーザーを生成して弾管理に登録する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	自機スクリプトでは自機弾、それ以外では敵弾になる。	CreateStraightLaserA1(192, 64, 90, 256, 12, 60, graphic, 0)
+stgFunction	DeleteShotAll	kind real TYPE_ALL、TYPE_SHOT、TYPE_CHILD;mode real TYPE_IMMEDIATE（即時）、TYPE_FADE（フェード）、TYPE_ITEM（アイテム化）	原点から半径65536px以内の敵弾に指定の削除処理を行う。	返却なし	TYPE_SHOT はスペル耐性弾を除外する。TYPE_CHILD は実装上 TYPE_ALL と同じ。	DeleteShotAll(TYPE_SHOT, TYPE_FADE)
+stgFunction	DeleteShotInCircle	kind real TYPE_ALL、TYPE_SHOT、TYPE_CHILD;mode real TYPE_IMMEDIATE（即時）、TYPE_FADE（フェード）、TYPE_ITEM（アイテム化）;x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 半径（px）	弾の位置が円内または円周上にある敵弾に削除処理を行う。	返却なし	TYPE_SHOT はスペル耐性弾を除外する。TYPE_CHILD は実装上 TYPE_ALL と同じ。	DeleteShotInCircle(TYPE_ALL, TYPE_ITEM, 192, 224, 64)
+stgFunction	GetAllEnemyID		敵管理リストから削除済みの敵を除いて列挙する。	real配列 敵ID一覧。該当なしなら空配列。	当たり判定の有無は問わない。	GetAllEnemyID()
+stgFunction	GetAllEnemyIntersectionPosition		敵の登録済み判定点を登録リスト順に列挙する。	real二次元配列 各点は [X, Y]（px）。該当なしなら空配列。	敵の原点とは異なる場合がある。	GetAllEnemyIntersectionPosition()
+stgFunction	GetAngleToPlayer	id real 描画オブジェクトID	対象の描画位置から自機位置への方向を求める。	real −180～180度。自機または対象がない場合は−1。	右が0度、下が90度。−1度は実際の方向とも重なる。	GetAngleToPlayer(id)
+stgFunction	GetCameraFocusPermitPriorityI		カメラのフォーカス制御を切り替える描画優先度を調べる。	real 優先度の番号。	現在のステージ情報を参照する。	-
+stgFunction	GetEnemyBossObjectID		ボスシーンの進行中データから削除済みを除いて敵を列挙する。	real配列 ボスの敵ID一覧。シーンや進行中データがなければ空配列。	ボスが1体でも配列になる。	GetEnemyBossObjectID()
+stgFunction	GetEnemyBossSceneObjectID		敵管理側のボスシーンを参照する。	real ボスシーンID。未登録または削除済みなら−1。	個々のボスIDは GetEnemyBossObjectID で得る。	GetEnemyBossSceneObjectID()
+stgFunction	GetEnemyIntersectionPosition	x real 中心X（px、整数）;y real 中心Y（px、整数）;count real 最大取得件数（整数）	指定点に近い順に登録済みの敵判定点を最大件数まで抽出する。	real二次元配列 各点は [X, Y]（px）。該当なしなら空配列。	引数は32ビット整数に制限する。件数が0以下なら空配列。等距離では登録順を優先する。	GetEnemyIntersectionPosition(192, 224, 3)
+stgFunction	GetEnemyIntersectionPositionByIdA1	id real 敵オブジェクトID	指定した敵の判定点を敵の位置に近い順に取得する。	real二次元配列 各点は [X, Y]（px）。該当なしなら空配列。	敵が無効なら空配列。比較の基準座標は整数化し、等距離では最後に登録された点だけを残す。	GetEnemyIntersectionPositionByIdA1(id)
+stgFunction	GetEnemyIntersectionPositionByIdA2	id real 敵オブジェクトID;x real 中心X（px、整数）;y real 中心Y（px、整数）	指定した敵の判定点を指定座標に近い順に取得する。	real二次元配列 各点は [X, Y]（px）。該当なしなら空配列。	敵が無効なら空配列。比較の基準座標は整数化し、等距離では最後に登録された点だけを残す。	GetEnemyIntersectionPositionByIdA2(id, 192, 224)
+stgFunction	GetIntersectionRegistedEnemyID		敵の登録済み判定点ごとに所有する敵のIDを列挙する。	real配列 敵ID一覧。点がなければ空配列。	同じ敵のIDが複数回現れ得る。	-
+stgFunction	GetItemRenderPriorityI		アイテムの描画優先度を取得する。	real 優先度の番号。	ステージ情報の設定値を返す。	-
+stgFunction	GetMainStgScriptDirectory		ステージ情報のメインスクリプトパスを正規化して格納ディレクトリを取得する。	string ステージのメインスクリプトの格納ディレクトリ。	実行中の子スクリプトの位置には依存しない。	-
+stgFunction	GetMainStgScriptPath		ステージ情報のメインスクリプトパスを正規化してファイルパスを取得する。	string ステージのメインスクリプトのファイルパス。	実行中の子スクリプトの位置には依存しない。	-
+stgFunction	GetPlayerClip		自機の移動範囲を調べる。	real配列 左、上、右、下の順（px）。	自機を直接参照するため生成後に呼び出す。	GetPlayerClip()
+stgFunction	GetPlayerDownStateFrame		自機の撃墜状態の設定フレーム数を読み取る。	real 撃墜状態の設定フレーム数。自機がなければ0。	0は正常時にも返り得る。	GetPlayerDownStateFrame()
+stgFunction	GetPlayerInvincibilityFrame		自機の無敵時間の残りフレーム数を読み取る。	real 無敵時間の残りフレーム数。自機がなければ0。	0は正常時にも返り得る。	GetPlayerInvincibilityFrame()
+stgFunction	GetPlayerLife		自機の残機数を読み取る。	real 残機数。自機がなければ0。	0は正常時にも返り得る。	GetPlayerLife()
+stgFunction	GetPlayerObjectID		オブジェクト管理側の自機IDを読む。	real 自機オブジェクトID。初期値は−1。	スクリプトIDとは用途が異なる。	GetPlayerObjectID()
+stgFunction	GetPlayerPower		自機のパワーを読み取る。	real パワー。自機がなければ0。	0は正常時にも返り得る。	GetPlayerPower()
+stgFunction	GetPlayerRebirthFrame		自機の喰らいボムの受付フレーム数を読み取る。	real 喰らいボムの受付フレーム数。自機がなければ0。	0は正常時にも返り得る。	GetPlayerRebirthFrame()
+stgFunction	GetPlayerRenderPriorityI		自機の描画優先度に描画区分数から1を引いた値を掛ける。	real 描画優先度。自機を取得できなければ30。	整数への丸め処理はない。	-
+stgFunction	GetPlayerScriptID		自機用スクリプト管理側からIDを取得する。	real 自機スクリプトID。初期値は−1。	オブジェクトを操作する場合は GetPlayerObjectID を使う。	GetPlayerScriptID()
+stgFunction	GetPlayerSpeed		自機の移動速度を調べる。	real配列 高速、低速の順（px/フレーム）。	自機を直接参照するため生成後に呼び出す。	GetPlayerSpeed()
+stgFunction	GetPlayerSpell		自機のスペル残数を読み取る。	real 残りスペル数。自機がなければ0。	0は正常時にも返り得る。	GetPlayerSpell()
+stgFunction	GetPlayerState		自機の動作状態を取得する。	real 自機の状態番号。自機不在の場合は終了状態（STATE_END）。	残機数は GetPlayerLife で確認する。	-
+stgFunction	GetPlayerX		自機のX座標（px）を読み取る。	real X座標（px）。自機がなければ0。	0は正常時にも返り得る。	GetPlayerX()
+stgFunction	GetPlayerY		自機のY座標（px）を読み取る。	real Y座標（px）。自機がなければ0。	0は正常時にも返り得る。	GetPlayerY()
+stgFunction	GetReplayFps		リプレイ再生位置に対応する60フレーム単位の記録を読む。	real 記録されたFPSの整数部。通常プレイ、記録範囲外、変換不能時は0。	再生中の実測値ではない。	GetReplayFps()
+stgFunction	GetShotCount	target real TARGET_ALL、TARGET_PLAYER、TARGET_ENEMY のいずれか	弾管理リスト内で指定した所有者の未削除弾を数える。	real 弾数。整数変換失敗時は0。	一覧から除かれる前の非アクティブ弾を含む。未定義の整数は全所有者扱い。	GetShotCount(TARGET_ENEMY)
+stgFunction	GetShotDataInfoA1	graphic real 弾画像ID（32ビット整数）;target real TARGET_PLAYER なら自機弾、それ以外は敵弾;info real 取得項目を示す INFO 定数	登録済みの弾定義を参照する。	INFO_RECT は先頭矩形の左・上・右・下、INFO_DELAY_COLOR は遅延色のRGBのreal配列。INFO_BLEND は合成方式、INFO_COLLISION は先頭判定半径（なければ0）のreal値。INFO_COLLISION_LIST は半径・X・Yのreal配列の一覧。	整数変換失敗や存在しない弾定義はエラー。未知の項目は値なし。	GetShotDataInfoA1(graphic, TARGET_ENEMY, INFO_RECT)
+stgFunction	GetShotIdInCircleA1	x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 半径（px、整数）	弾の位置が円内または円周上にある未削除弾を探す。	real配列 弾のID一覧。整数変換失敗時は空配列。	自機スクリプトなら敵弾、それ以外では自機弾を検索する。	GetShotIdInCircleA1(192, 224, 64)
+stgFunction	GetShotIdInCircleA2	x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 半径（px、整数）;target real TARGET_ALL、TARGET_PLAYER、TARGET_ENEMY のいずれか	弾の位置が円内または円周上にある未削除弾を探す。	real配列 弾のID一覧。整数変換失敗時は空配列。	対象に未定義の整数を渡すと全所有者を検索する。	GetShotIdInCircleA2(192, 224, 64, TARGET_ENEMY)
+stgFunction	GetShotRenderPriorityI		弾の描画優先度を取得する。	real 優先度の番号。	ステージ情報の設定値を返す。	-
+stgFunction	GetStgFrameRenderPriorityMaxI		ステージ枠を適用する描画優先度の上限を調べる。	real 優先度の番号。	現在のステージ情報を参照する。	-
+stgFunction	GetStgFrameRenderPriorityMinI		ステージ枠を適用する描画優先度の下限を調べる。	real 優先度の番号。	現在のステージ情報を参照する。	-
+stgFunction	IsIntersected_Line_Circle	x1 real 始点X（px）;y1 real 始点Y（px）;x2 real 終点X（px）;y2 real 終点Y（px）;width real 判定幅（px）;x real 中心X（px）;y real 中心Y（px）;radius real 半径（px）	両端のいずれかが円内か円周上なら交差とする。ほかは中心の射影が線分内にあり距離が幅と半径の和より小さいか調べる。	boolean 交差ならtrue。	端点検査には線幅を加算しない。長さ0なら端点検査のみ。	IsIntersected_Line_Circle(0, 0, 10, 0, 1, 5, 0, 2)
+stgFunction	IsIntersected_Obj_Obj	first real 弾オブジェクトID;second real 比較する弾オブジェクトID	両方の弾の判定形状を組み合わせ、交差する組を探す。	boolean 1組でも交差すればtrue。	対象が弾でない、存在しない、または判定形状が空の場合はfalse。	-
+stgFunction	IsPermitPlayerShot		自機のショット発射が許可されているか調べる。	boolean 許可ならtrue。自機不在ならfalse。	禁止フラグが立っていればfalse。	-
+stgFunction	IsPermitPlayerSpell		自機のスペル発動が許可されているか調べる。	boolean 許可ならtrue。自機不在ならfalse。	禁止フラグに加え敵のラストスペル中もfalse。	-
+stgFunction	IsPlayerLastSpellWait		スペル発動可能かつ被弾状態か調べる。	boolean 両条件を満たせばtrue。自機不在ならfalse。	敵のラストスペル中は発動できない。	-
+stgFunction	IsPlayerSpellActive		自機に削除されていないスペル管理オブジェクトがあるか調べる。	boolean 存在すればtrue。自機不在ならfalse。	スペルの残数は参照しない。	-
+stgFunction	LoadCommonDataAreaFromReplayFile	area string 共通データの領域名	ステージのリプレイ情報から指定領域を読み、同名の共通データを置き換える。	boolean 復元時true、記録がなければfalse。	リプレイ再生時以外はエラー。	LoadCommonDataAreaFromReplayFile("run")
+stgFunction	LoadEnemyShotData	path string 読み込むファイルのパス	パスを正規化して敵弾の定義を読み込む。	boolean 読み込み処理の成否。	同じファイルを強制的に読み直すには ReloadEnemyShotData を使う。	-
+stgFunction	LoadItemData	path string 読み込むファイルのパス	パスを正規化してアイテムの定義を読み込む。	boolean 読み込み処理の成否。	同じファイルを強制的に読み直すには ReloadItemData を使う。	-
+stgFunction	ObjCol_GetIntersectedCount	id real 衝突判定を持つオブジェクトID	衝突相手の記録リストの要素数を調べる。	real 件数。対象無効なら0。	敵以外の相手も含む。	-
+stgFunction	ObjCol_GetListOfIntersectedEnemyID	id real 衝突判定を持つオブジェクトID	記録された衝突相手を現在も参照可能な敵に絞り込む。	real配列 敵ID一覧。有効な対象で該当なしなら空配列。	対象自体が無効なら値なし。	-
+stgFunction	ObjCol_IsIntersected	id real 衝突判定を持つオブジェクトID	対象の衝突フラグを調べる。	boolean 衝突していればtrue。対象が無効なら値なし。	新たに衝突判定を計算する処理はない。	-
+stgFunction	ObjCrLaser_SetTipDecrement	id real 曲線レーザーID;ratio real 端の減衰率（0～1）	端の透明度に使う減衰率を設定する。	返却なし	対象が無効なら何もしない。範囲外は0～1に制限する。	-
+stgFunction	ObjEnemyBossScene_Add	id real ボスシーンID;step real 段階番号（0～65535）;path string 読み込むファイルのパス	パスを正規化し、ボスシーンの指定段階にスクリプト情報を追加する。	返却なし	対象が無効なら何もしない。非負の番号は小数部を切り捨てる。範囲外なら追加しない。	ObjEnemyBossScene_Add(id, 0, "boss.txt")
+stgFunction	ObjEnemyBossScene_Create		メインスレッドで非アクティブなボスシーンを作成する。	real ボスシーンID。失敗なら−1。	登録には ObjEnemyBossScene_Regist を使う。	ObjEnemyBossScene_Create()
+stgFunction	ObjEnemyBossScene_GetInfo	id real ボスシーンID;info real 取得項目の整数定数	ボスシーンと進行中の段階を参照する。INFO_TIMER は残り秒数（整数、負のタイマーは99）、INFO_TIMERF と INFO_ORGTIMERF は残りと初期フレーム数。INFO_SPELL_SCORE は現得点。INFO_REMAIN_STEP_COUNT は現在より後の段階数。INFO_ACTIVE_STEP_LIFE_COUNT、INFO_ACTIVE_STEP_TOTAL_MAX_LIFE、INFO_ACTIVE_STEP_TOTAL_LIFE は現在段階の体力区分数、最大体力合計、残り体力合計。INFO_CURRENT_LIFE と INFO_CURRENT_LIFE_MAX は現在区分の残りと最大体力。INFO_PLAYER_SHOOTDOWN_COUNT と INFO_PLAYER_SPELL_COUNT は被撃墜数とスペル使用数。	上記はreal。INFO_IS_SPELL、INFO_IS_LAST_SPELL、INFO_IS_DURABLE_SPELL は各スペル種別、INFO_IS_LAST_STEP は後続段階なしで現在段階の総体力が0かを返すboolean。INFO_ACTIVE_STEP_LIFE_RATE_LIST は最大体力の累積比率のreal配列。	シーン無効なら型ごとに0、false、空配列。未知の項目は値なし。項目の整数変換失敗はエラー。	ObjEnemyBossScene_GetInfo(id, INFO_TIMERF)
+stgFunction	ObjEnemyBossScene_LoadInThread	id real ボスシーンID	シーンに登録した全スクリプトを別スレッドで読み込むよう要求する。	返却なし	対象が無効なら何もしない。この呼び出しは読込完了を保証しない。	-
+stgFunction	ObjEnemyBossScene_Regist	id real ボスシーンID	敵管理側にボスシーンを登録し、有効化する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjEnemyBossScene_SetSpellTimer	id real ボスシーンID;frames real 残りフレーム数（60で1秒）	進行中のスペルタイマーを更新する。	返却なし	進行中のデータがなければ何もしない。負数またはNaNは−1で計時停止。非負値は最大2147483647に制限し小数部を落とす。	ObjEnemyBossScene_SetSpellTimer(id, 1800)
+stgFunction	ObjEnemyBossScene_StartSpell	id real ボスシーンID	進行中のデータをスペル扱いにし、EV_START_BOSS_SPELL を一括通知する。	返却なし	進行中のデータがなければ何もしない。	ObjEnemyBossScene_StartSpell(id)
+stgFunction	ObjEnemy_AddIntersectionCircleA	id real 敵オブジェクトID;x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 判定半径（px）	敵に追従する相対位置の円を追加する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。中心座標は敵からの相対値。	ObjEnemy_AddIntersectionCircleA(id, 0, 0, 12)
+stgFunction	ObjEnemy_AddLife	id real 敵オブジェクトID;delta real 体力の増減量	体力に増減量を加算し、負の結果を0に戻す。	返却なし	対象が無効なら何もしない。減らすには負の値を渡す。	ObjEnemy_AddLife(id, -10)
+stgFunction	ObjEnemy_Create	kind real OBJ_ENEMY または OBJ_ENEMY_BOSS	通常敵は非アクティブな状態で作成する。ボスは進行中のシーンから次の敵IDを取得する。	real 敵ID。未対応の種類や通常敵の登録失敗なら−1。	ボスシーン未作成やボスの割当数超過はエラー。	ObjEnemy_Create(OBJ_ENEMY)
+stgFunction	ObjEnemy_GetInfo	id real 敵オブジェクトID;info real 取得項目の整数定数	敵の状態を調べる。	real INFO_LIFE は体力、INFO_DAMAGE_RATE_SHOT と INFO_DAMAGE_RATE_SPELL は被ダメージ率（%）、INFO_SHOT_HIT_COUNT は自機弾の命中数。	対象不在なら既知項目は0。未知の項目は値なし。項目の整数変換失敗はエラー。	ObjEnemy_GetInfo(id, INFO_LIFE)
+stgFunction	ObjEnemy_Regist	id real 敵オブジェクトID	敵を管理リストに追加して有効化する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjEnemy_SetDamageRate	id real 敵オブジェクトID;shot real 通常弾の被ダメージ率（%）;spell real スペルの被ダメージ率（%）	ダメージに掛ける割合を種類別に設定する。	返却なし	対象が無効なら何もしない。100が等倍。スペル扱いの弾には第3引数を使う。	ObjEnemy_SetDamageRate(id, 100, 50)
+stgFunction	ObjEnemy_SetIntersectionCircleToPlayer	id real 敵オブジェクトID;x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 判定半径（px）	自機との接触判定に使う円を登録する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。中心座標はステージ内の位置。	-
+stgFunction	ObjEnemy_SetIntersectionCircleToShot	id real 敵オブジェクトID;x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 判定半径（px）	弾との衝突判定に使う円を登録する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。中心座標はステージ内の位置。	-
+stgFunction	ObjEnemy_SetLife	id real 敵オブジェクトID;life real 体力	体力を指定値で上書きする。	返却なし	対象が無効なら何もしない。加算とは異なり0への下限制限は行わない。	-
+stgFunction	ObjItem_Create	kind real アイテム種別（整数）	メインスレッドでユーザーアイテムを非アクティブな状態で生成する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	ITEM_USER 以外は−1。設定後に ObjItem_Regist を使う。	ObjItem_Create(ITEM_USER)
+stgFunction	ObjItem_GetInfo	id real アイテムID;info real INFO_ITEM_SCORE	アイテムに設定された得点を取得する。	real 得点。存在しない対象の得点は0。	取得項目が整数変換できなければエラー。未定義の整数なら値なし。	ObjItem_GetInfo(id, INFO_ITEM_SCORE)
+stgFunction	ObjItem_Regist	id real アイテムID	アイテム管理に登録し有効化する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjItem_SetAutoCollectEnable	id real アイテムID;enabled boolean 有効ならtrue	自機への自動移動を許可するか設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjItem_SetDefinedMovePatternA1	id real アイテムID;kind real 定義済みのアイテム移動方式（整数）	現在の移動を指定したアイテム用移動パターンで置き換える。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+stgFunction	ObjItem_SetItemID	id real アイテムID;image real ユーザーアイテムの画像ID（整数）	ユーザーアイテムの画像IDを変更する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。ユーザーアイテム以外には作用しない。	-
+stgFunction	ObjItem_SetRenderScoreEnable	id real アイテムID;enabled boolean 有効ならtrue	取得時の得点表示を許可するか設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjLaser_GetIntersectionWidth	id real レーザーID	当たり判定幅の内部値を取得する。	real 当たり判定幅（px）。対象無効なら0。	SetIntersectionWidth で12を指定した場合は内部値6を返す。	ObjLaser_GetIntersectionWidth(id)
+stgFunction	ObjLaser_GetLength	id real レーザーID	レーザーの長さの内部値を取得する。	real レーザーの長さ（px）。対象無効なら0。	0は有効な値の場合もある。	-
+stgFunction	ObjLaser_GetRenderWidth	id real レーザーID	描画幅の内部値を取得する。	real 描画幅（px）。対象無効なら0。	0は有効な値の場合もある。	-
+stgFunction	ObjLaser_SetGrazeInvalidFrame	id real レーザーID;frames real 再グレイズまでのフレーム数（整数）	グレイズ後の判定を無効にする期間を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+stgFunction	ObjLaser_SetIntersectionWidth	id real レーザーID;width real 判定幅（px、整数）	当たり判定幅を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。2で割り小数部を切り捨てて保持する。	ObjLaser_SetIntersectionWidth(id, 12)
+stgFunction	ObjLaser_SetInvalidLength	id real レーザーID;start real 始端の無効長（px、整数）;end real 終端の無効長（px、整数）	両端で当たり判定を除外する長さを設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+stgFunction	ObjLaser_SetItemDistance	id real レーザーID;distance real アイテム配置間隔（px）	アイテム変換時の配置間隔を設定する。	返却なし	対象が無効なら何もしない。長さに対して間隔が小さすぎる場合は変換処理が抑制される。	-
+stgFunction	ObjLaser_SetLength	id real レーザーID;length real 長さ（px、整数）	レーザーの長さを設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。未設定の両端の無効長は長さの10分の1に初期化する。	-
+stgFunction	ObjLaser_SetRenderWidth	id real レーザーID;width real 描画幅（px、整数）	描画幅を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。判定幅が未設定なら描画幅の4分の1を内部値にする。	-
+stgFunction	ObjMove_AddPatternA1	id real 移動オブジェクトID;frames real 現在からの待ちフレーム数（0以上の整数）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）	角度方式の移動を予約する。0なら即時に切り替え、同じ時点の予約は後の指定で置き換える。	返却なし	対象無効・整数変換失敗時は予約しない。速度と方向に−16777216を指定すると切替時の値を引き継ぐ。	ObjMove_AddPatternA1(id, frames, speed, angle)
+stgFunction	ObjMove_AddPatternA2	id real 移動オブジェクトID;frames real 現在からの待ちフレーム数（0以上の整数）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;accel real 加速度（px/フレーム²）;omega real 角速度（度/フレーム）;limit real 正加速時の上限、負加速時の下限（px/フレーム）	角度方式の移動を予約する。0なら即時に切り替え、同じ時点の予約は後の指定で置き換える。	返却なし	対象無効・整数変換失敗時は予約しない。速度と方向に−16777216を指定すると切替時の値を引き継ぐ。	ObjMove_AddPatternA2(id, frames, speed, angle, accel, omega, limit)
+stgFunction	ObjMove_AddPatternA3	id real 移動オブジェクトID;frames real 現在からの待ちフレーム数（0以上の整数）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;accel real 加速度（px/フレーム²）;omega real 角速度（度/フレーム）;limit real 正加速時の上限、負加速時の下限（px/フレーム）;graphic real 弾画像ID（32ビット整数）	角度方式の移動を予約する。0なら即時に切り替え、同じ時点の予約は後の指定で置き換える。	返却なし	対象無効・整数変換失敗時は予約しない。速度と方向に−16777216を指定すると切替時の値を引き継ぐ。	ObjMove_AddPatternA3(id, frames, speed, angle, accel, omega, limit, graphic)
+stgFunction	ObjMove_AddPatternA4	id real 移動オブジェクトID;frames real 現在からの待ちフレーム数（0以上の整数）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;accel real 加速度（px/フレーム²）;omega real 角速度（度/フレーム）;limit real 正加速時の上限、負加速時の下限（px/フレーム）;relative real 基準となる移動オブジェクトID;graphic real 弾画像ID（32ビット整数）	角度方式の移動を予約する。0なら即時に切り替え、同じ時点の予約は後の指定で置き換える。最初の移動時に基準対象があれば、その方向を指定角に加算する。	返却なし	対象無効・整数変換失敗時は予約しない。速度と方向に−16777216を指定すると切替時の値を引き継ぐ。	ObjMove_AddPatternA4(id, frames, speed, angle, accel, omega, limit, relative, graphic)
+stgFunction	ObjMove_AddPatternB1	id real 移動オブジェクトID;frames real 現在からの待ちフレーム数（0以上の整数）;vx real X方向の速度（px/フレーム）;vy real Y方向の速度（px/フレーム）	XY方式の移動を予約する。0なら即時に切り替え、同じ時点の予約は後の指定で置き換える。	返却なし	対象無効・整数変換失敗時は予約しない。各軸の速度に−16777216を指定すると切替時の値を引き継ぐ。	ObjMove_AddPatternB1(id, frames, vx, vy)
+stgFunction	ObjMove_AddPatternB2	id real 移動オブジェクトID;frames real 現在からの待ちフレーム数（0以上の整数）;vx real X方向の速度（px/フレーム）;vy real Y方向の速度（px/フレーム）;ax real X方向の加速度（px/フレーム²）;ay real Y方向の加速度（px/フレーム²）;limitX real X速度の制限値（px/フレーム）;limitY real Y速度の制限値（px/フレーム）	XY方式の移動を予約する。0なら即時に切り替え、同じ時点の予約は後の指定で置き換える。	返却なし	対象無効・整数変換失敗時は予約しない。各軸の速度に−16777216を指定すると切替時の値を引き継ぐ。	ObjMove_AddPatternB2(id, frames, vx, vy, ax, ay, limitX, limitY)
+stgFunction	ObjMove_AddPatternB3	id real 移動オブジェクトID;frames real 現在からの待ちフレーム数（0以上の整数）;vx real X方向の速度（px/フレーム）;vy real Y方向の速度（px/フレーム）;ax real X方向の加速度（px/フレーム²）;ay real Y方向の加速度（px/フレーム²）;limitX real X速度の制限値（px/フレーム）;limitY real Y速度の制限値（px/フレーム）;graphic real 弾画像ID（32ビット整数）	XY方式の移動を予約する。0なら即時に切り替え、同じ時点の予約は後の指定で置き換える。	返却なし	対象無効・整数変換失敗時は予約しない。各軸の速度に−16777216を指定すると切替時の値を引き継ぐ。	ObjMove_AddPatternB3(id, frames, vx, vy, ax, ay, limitX, limitY, graphic)
+stgFunction	ObjMove_GetAngle	id real 移動オブジェクトID	現在の進行方向（度）を取得する。	real 進行方向（度）。対象が無効なら0。	移動パターンがない場合は0。XY方式では atan2 から度に換算する。	ObjMove_GetAngle(id)
+stgFunction	ObjMove_GetSpeed	id real 移動オブジェクトID	現在の速度（px/フレーム）を取得する。	real 速度（px/フレーム）。対象が無効なら0。	移動パターンがない場合は0。XY方式では速度ベクトルの長さを返す。	ObjMove_GetSpeed(id)
+stgFunction	ObjMove_GetX	id real 移動オブジェクトID	現在のX座標（px）を取得する。	real X座標（px）。対象が無効なら0。	0は正当な値でもある。	ObjMove_GetX(id)
+stgFunction	ObjMove_GetY	id real 移動オブジェクトID	現在のY座標（px）を取得する。	real Y座標（px）。対象が無効なら0。	0は正当な値でもある。	ObjMove_GetY(id)
+stgFunction	ObjMove_SetAcceleration	id real 移動オブジェクトID;accel real 加速度（px/フレーム²）	移動前に速度に加える加速度を設定する。	返却なし	移動対象が無効なら何もしない。角度方式以外の移動パターンは新しい角度方式に置き換わる。	-
+stgFunction	ObjMove_SetAngle	id real 移動オブジェクトID;angle real 進行方向（度。右が0、下が90）	進行方向を設定する。	返却なし	移動対象が無効なら何もしない。角度方式以外の移動パターンは新しい角度方式に置き換わる。	-
+stgFunction	ObjMove_SetAngularVelocity	id real 移動オブジェクトID;omega real 角速度（度/フレーム）	移動前に進行方向に加える角速度を設定する。	返却なし	移動対象が無効なら何もしない。角度方式以外の移動パターンは新しい角度方式に置き換わる。	-
+stgFunction	ObjMove_SetDestAtFrame	id real 移動オブジェクトID;x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;frames real 到達までのフレーム数（整数）	目標までの距離を指定フレーム数で割り、等速直線移動に切り替える。	返却なし	移動対象が無効なら何もしない。0以下は速度0。整数に変換できない場合は変更しない。	ObjMove_SetDestAtFrame(id, 192, 80, 60)
+stgFunction	ObjMove_SetDestAtSpeed	id real 移動オブジェクトID;x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;speed real 速度（px/フレーム）	目標への直線移動に切り替え、距離を速度で割った整数フレーム数で止める。	返却なし	移動対象が無効なら何もしない。移動後に停止を判定し、目標位置には補正しない。速度0なら動かない。	ObjMove_SetDestAtSpeed(id, 192, 80, 3)
+stgFunction	ObjMove_SetDestAtWeight	id real 移動オブジェクトID;x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;weight real 残距離を割る重み;limit real 速度上限（px/フレーム）	開始時の方向に、残距離を重みで割って上限を適用した速度で移動する。	返却なし	移動対象が無効なら何もしない。重み0なら上限速度。残距離が1px未満なら停止する。	ObjMove_SetDestAtWeight(id, 192, 80, 10, 5)
+stgFunction	ObjMove_SetMaxSpeed	id real 移動オブジェクトID;limit real 正加速時の上限、負加速時の下限（px/フレーム）	加速中の速度制限を設定する。	返却なし	移動対象が無効なら何もしない。角度方式以外の移動パターンは新しい角度方式に置き換わる。	-
+stgFunction	ObjMove_SetPosition	id real 移動オブジェクトID;x real ステージ内のX座標（px）;y real ステージ内のY座標（px）	位置を設定する。描画オブジェクトなら描画座標も同期する。	返却なし	移動対象が無効なら何もしない。	ObjMove_SetPosition(id, x, y)
+stgFunction	ObjMove_SetSpeed	id real 移動オブジェクトID;speed real 速度（px/フレーム）	移動速度を設定する。	返却なし	移動対象が無効なら何もしない。角度方式以外の移動パターンは新しい角度方式に置き換わる。	-
+stgFunction	ObjMove_SetX	id real 移動オブジェクトID;x real ステージ内のX座標（px）	X座標を設定する。描画オブジェクトなら描画座標も同期する。	返却なし	移動対象が無効なら何もしない。	ObjMove_SetX(id, x)
+stgFunction	ObjMove_SetY	id real 移動オブジェクトID;y real ステージ内のY座標（px）	Y座標を設定する。描画オブジェクトなら描画座標も同期する。	返却なし	移動対象が無効なら何もしない。	ObjMove_SetY(id, y)
+stgFunction	ObjPlayer_AddIntersectionCircleA1	id real 自機オブジェクトID;x real 自機基準のX位置（px、整数）;y real 自機基準のY位置（px、整数）;hit real 被弾半径（px）;graze real グレイズの追加幅（px）	被弾円と、被弾半径に追加幅を足したグレイズ円を登録する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	ObjPlayer_AddIntersectionCircleA1(id, 0, 0, 2, 12)
+stgFunction	ObjPlayer_AddIntersectionCircleA2	id real 自機オブジェクトID;x real 自機基準のX位置（px、整数）;y real 自機基準のY位置（px、整数）;graze real グレイズ半径（px）	相対位置にグレイズ円だけを登録する。被弾円は追加しない。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	ObjPlayer_AddIntersectionCircleA2(id, 0, 0, 14)
+stgFunction	ObjPlayer_ClearIntersection	id real 自機オブジェクトID	自機の相対当たり判定をすべて取り除く。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjShot_AddShotA1	parent real 親弾ID;child real 子弾ID;frame real 親の予約リスト内の発射フレーム番号（整数）	子弾を一時的に無効化し、指定フレームに親位置と子の座標を加算して発射する。	返却なし	フレーム番号は予約リストの先頭が基準。固定レーザーではレーザー角を基準にし、子の進行方向にも発射角を加える。	ObjShot_AddShotA1(parent, child, 30)
+stgFunction	ObjShot_AddShotA2	parent real 親弾ID;child real 子弾ID;frame real 親の予約リスト内の発射フレーム番号（整数）;radius real 配置半径（px、整数）;angle real 基準方向からの角度（度、整数）	子弾を一時的に無効化し、指定フレームに親位置と子の座標を加算して発射する。親の移動方向に指定角を加えた方向へ半径分ずらす。	返却なし	フレーム番号は予約リストの先頭が基準。固定レーザーではレーザー角を基準にし、子の進行方向にも発射角を加える。	ObjShot_AddShotA2(parent, child, 30, 16, 90)
+stgFunction	ObjShot_Create	kind real 弾の種類（整数）	メインスレッドで弾を作成し、非アクティブな状態で保持する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	OBJ_SHOT、OBJ_LOOSE_LASER、OBJ_STRAIGHT_LASER、OBJ_CURVE_LASER 以外は−1。設定後に ObjShot_Regist を呼ぶ。	ObjShot_Create(OBJ_SHOT)
+stgFunction	ObjShot_FadeDelete	id real 弾またはレーザーのID	フェードアウトによる削除を開始する。	返却なし	対象が無効なら何もしない。即時削除とは異なる。	-
+stgFunction	ObjShot_GetDamage	id real 弾またはレーザーのID	攻撃力を取得する。	real 攻撃力。	対象が無効なら値なし。符号付き32ビット整数に制限し小数部を落とす。	-
+stgFunction	ObjShot_GetDelay	id real 弾またはレーザーのID	遅延の残りフレーム数を取得する。	real 遅延の残りフレーム数。	対象が無効なら値なし。	-
+stgFunction	ObjShot_GetImageID	id real 弾またはレーザーのID	弾画像IDを取得する。	real 弾画像ID。	対象が無効なら値なし。	-
+stgFunction	ObjShot_GetPenetration	id real 弾またはレーザーのID	貫通力（耐久値）を取得する。	real 貫通力（耐久値）。	対象が無効なら値なし。符号付き32ビット整数に制限し小数部を落とす。	-
+stgFunction	ObjShot_IsSpellResist	id real 弾またはレーザーのID	耐久値がスペル耐性用の値と等しいか調べる。	boolean 16777216ならtrue、異なればfalse。	対象が無効なら値なし。	-
+stgFunction	ObjShot_Regist	id real 弾またはレーザーのID	弾管理に登録して有効化する。	返却なし	対象が無効なら何もしない。自機スクリプトで自機が発射禁止なら登録しない。	ObjShot_Regist(id)
+stgFunction	ObjShot_SetAutoDelete	id real 弾またはレーザーのID;enabled boolean 有効ならtrue	範囲外での自動削除を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjShot_SetDamage	id real 弾またはレーザーのID;damage real 攻撃力	衝突時に与えるダメージを設定する。	返却なし	対象が無効なら何もしない。	-
+stgFunction	ObjShot_SetDelay	id real 弾またはレーザーのID;delay real 遅延フレーム数（32ビット整数）	弾の遅延フレーム数を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+stgFunction	ObjShot_SetDeleteFrame	id real 弾またはレーザーのID;frames real 削除までのフレーム数（整数）	自動削除の残り時間を設定する。通常弾では遅延中は減らず、0以下の状態で削除判定を受けると消える。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+stgFunction	ObjShot_SetEraseShot	id real 弾またはレーザーのID;enabled boolean 有効ならtrue	他の弾を消す機能を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjShot_SetGraphic	id real 弾またはレーザーのID;graphic real 弾画像ID（32ビット整数）	弾の表示に使う画像IDを変更する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+stgFunction	ObjShot_SetIntersectionCircleA1	id real 弾またはレーザーのID;radius real 半径（px、整数）	独自の当たり判定に切り替え、弾の現在位置を中心とする円の判定を登録する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。遅延が残っている間は登録しない。	-
+stgFunction	ObjShot_SetIntersectionCircleA2	id real 弾またはレーザーのID;x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 半径（px、整数）	独自の当たり判定に切り替え、指定した中心の円の判定を登録する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。遅延が残っている間は登録しない。	ObjShot_SetIntersectionCircleA2(id, 192, 224, 8)
+stgFunction	ObjShot_SetIntersectionEnable	id real 弾またはレーザーのID;enabled boolean 有効ならtrue	当たり判定を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjShot_SetIntersectionLine	id real 弾またはレーザーのID;x1 real 始点X（px、整数）;y1 real 始点Y（px、整数）;x2 real 終点X（px、整数）;y2 real 終点Y（px、整数）;width real 判定幅（px、整数）	独自の当たり判定に切り替え、指定した線分の判定を登録する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。遅延が残っている間は登録しない。	ObjShot_SetIntersectionLine(id, 80, 100, 180, 100, 6)
+stgFunction	ObjShot_SetItemChange	id real 弾またはレーザーのID;enabled boolean 有効ならtrue	アイテムへの変換を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjShot_SetPenetration	id real 弾またはレーザーのID;life real 貫通力	弾の耐久値を設定する。スペル耐性の設定と同じ値を書き換える。	返却なし	対象が無効なら何もしない。	-
+stgFunction	ObjShot_SetSourceBlendType	id real 弾またはレーザーのID;blend real 光源の合成方式を示す整数	弾の光源描画用ブレンド方式を設定する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	-
+stgFunction	ObjShot_SetSpellFactor	id real 弾またはレーザーのID;enabled boolean 有効ならtrue	敵へのダメージ計算でスペルとして扱う設定を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ObjShot_SetSpellResist	id real 弾またはレーザーのID;enabled boolean 耐性を付けるならtrue	有効時は耐久値を16777216にする。無効時は5以上の耐久値を5にする。	返却なし	対象が無効なら何もしない。以前の貫通力は復元しない。	-
+stgFunction	ObjShot_ToItem	id real 弾またはレーザーのID	アイテム変換が有効なら変換と削除イベントの送信処理を行い、弾を削除する。	返却なし	対象が無効なら何もしない。変換が無効でも弾は削除される。	-
+stgFunction	ObjStLaser_GetAngle	id real 固定レーザーID	固定レーザーの照射角を取得する。	real 照射角（度）。対象無効なら0。	移動方向は ObjMove_GetAngle で取得する。	-
+stgFunction	ObjStLaser_SetAngle	id real 固定レーザーID;angle real 照射角（度）	固定レーザーの照射角を設定する。	返却なし	対象が無効なら何もしない。移動方向とは独立している。	-
+stgFunction	ObjStLaser_SetSource	id real 固定レーザーID;enabled boolean 表示時はtrue	固定レーザーの発射元の光源表示を切り替える。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgFunction	ReloadEnemyShotData	path string 読み込むファイルのパス	パスを正規化して敵弾の定義を再読み込みする。	boolean 読み込み処理の成否。	同じファイルを強制的に読み直すには ReloadEnemyShotData を使う。	-
+stgFunction	ReloadItemData	path string 読み込むファイルのパス	パスを正規化してアイテムの定義を再読み込みする。	boolean 読み込み処理の成否。	同じファイルを強制的に読み直すには ReloadItemData を使う。	-
+stgFunction	SaveCommonDataAreaToReplayFile	area string 共通データの領域名	指定領域のデータをステージのリプレイ情報に登録する。	boolean 登録時true、領域不在ならfalse。	再生中はエラー。即時にディスクへ書き込む処理は行わない。	SaveCommonDataAreaToReplayFile("run")
+stgFunction	SetDefaultBonusItemEnable	enabled boolean 有効ならtrue	標準ボーナスアイテムの使用を切り替える。	返却なし	アイテム管理全体の設定。	-
+stgFunction	SetForbidPlayerShot	forbid boolean 禁止するならtrue	自機のショット発射禁止フラグを設定する。	返却なし	自機がないときは何もしない。falseでこの禁止を解除する。	SetForbidPlayerShot(true)
+stgFunction	SetForbidPlayerSpell	forbid boolean 禁止するならtrue	自機のスペル発動禁止フラグを設定する。	返却なし	自機がないときは何もしない。falseでこの禁止を解除する。	SetForbidPlayerSpell(false)
+stgFunction	SetItemRenderPriorityI	priority real 描画優先度（0始まりの整数）	アイテムの描画優先度を指定する。	返却なし	負数または描画区分数以上は無視する。	-
+stgFunction	SetPlayerAutoItemCollectLine	y real 一括回収ラインのY座標（px、整数）	自機のY座標が指定値以下のときに上部回収を有効にする。	返却なし	自機がない場合や整数変換に失敗した場合は変更しない。負数でラインによる回収を無効にする。	SetPlayerAutoItemCollectLine(100)
+stgFunction	SetPlayerClip	left real 左端（px、整数）;top real 上端（px、整数）;right real 右端（px、整数）;bottom real 下端（px、整数）	自機の移動可能範囲を設定する。	返却なし	自機がない場合や整数変換に失敗した場合は変更しない。右端と下端には座標を渡す。	SetPlayerClip(8, 8, 376, 440)
+stgFunction	SetPlayerDownStateFrame	frames real 撃墜状態の設定フレーム数（整数）	自機の撃墜状態の設定フレーム数を上書きする。	返却なし	自機がない場合や整数変換に失敗した場合は変更しない。	-
+stgFunction	SetPlayerInvincibilityFrame	frames real 無敵時間の残りフレーム数（整数）	自機の無敵時間の残りフレーム数を上書きする。	返却なし	自機がない場合や整数変換に失敗した場合は変更しない。	SetPlayerInvincibilityFrame(120)
+stgFunction	SetPlayerLife	amount real 残機数	自機の残機数を上書きする。	返却なし	自機がないときは何もしない。	-
+stgFunction	SetPlayerPower	amount real パワー	自機のパワーを上書きする。	返却なし	自機がないときは何もしない。	-
+stgFunction	SetPlayerRebirthFrame	frames real 喰らいボムの受付フレーム数（整数）	自機の喰らいボムの受付フレーム数を上書きする。初期値も同時に変更する。	返却なし	自機がない場合や整数変換に失敗した場合は変更しない。	SetPlayerRebirthFrame(12)
+stgFunction	SetPlayerRebirthLossFrame	frames real 減少フレーム数（整数）	被弾中のスペル成功時に喰らいボム受付時間から引く量を設定する。	返却なし	自機がない場合や整数変換に失敗した場合は変更しない。減算結果は0以上になる。	-
+stgFunction	SetPlayerSpeed	fast real 高速時の速度（px/フレーム）;slow real 低速時の速度（px/フレーム）	自機の高速・低速移動の速度を設定する。	返却なし	自機がないときは何もしない。	SetPlayerSpeed(5, 2)
+stgFunction	SetPlayerSpell	amount real 残りスペル数	自機の残りスペル数を上書きする。	返却なし	自機がないときは何もしない。	-
+stgFunction	SetShotAutoDeleteClip	left real 左の余白（px、整数）;top real 上の余白（px、整数）;right real 右の余白（px、整数）;bottom real 下の余白（px、整数）	ステージ枠を基準に弾の自動削除範囲を設定する。左と上は符号を反転し、右と下は幅と高さに加算する。	返却なし	整数変換できなければ何もしない。左と上には−2147483648を指定できない。	SetShotAutoDeleteClip(32, 32, 32, 32)
+stgFunction	SetShotIntersectionCircle	x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 半径（px、整数）	個別の弾に結び付けず、円の当たり判定を登録する。	返却なし	整数変換できなければ何もしない。自機スクリプトでは自機弾、それ以外では敵弾になる。	-
+stgFunction	SetShotIntersectionLine	x1 real 始点X（px、整数）;y1 real 始点Y（px、整数）;x2 real 終点X（px、整数）;y2 real 終点Y（px、整数）;width real 判定幅（px、整数）	個別の弾に結び付けず、線分の当たり判定を登録する。	返却なし	整数変換できなければ何もしない。自機スクリプトでは自機弾、それ以外では敵弾になる。	-
+stgFunction	SetShotRenderPriorityI	priority real 描画優先度（0始まりの整数）	弾の描画優先度を指定する。	返却なし	負数または描画区分数以上は無視する。	-
+stgFunction	SetStgFrame	left real 左端（px、整数）;top real 上端（px、整数）;right real 右端（px、整数）;bottom real 下端（px、整数）;minPriority real 描画優先度の下限（整数）;maxPriority real 描画優先度の上限（整数）	ステージ描画矩形とその適用優先度の範囲を更新する。	返却なし	整数変換できなければ何もしない。幅や高さの差が符号付き32ビットに収まらない場合も無視する。	SetStgFrame(32, 16, 416, 464, 20, 80)
+stgFunction	StartItemScript	path string 読み込むファイルのパス	アイテムスクリプトを読み込んで開始し、IDを管理側に記録する。	返却なし	既に開始済みならエラー。	-
+stgFunction	StartShotScript	path string 読み込むファイルのパス	弾スクリプトを読み込んで開始し、IDを管理側に記録する。	返却なし	既に開始済みならエラー。	-
+stgFunction	StartSlow	target 任意 対象指定（現実装では無視）;fps real 目標FPS（整数、1～60に制限）	全体に擬似スローを設定する。自機スクリプトとそれ以外で設定を別々に保持する。	返却なし	整数変換できなければ何もしない。同じ側から再指定すると上書きする。	-
+stgFunction	StopSlow	target 任意 対象指定（現実装では無視）	呼び出し元の側に登録した全体の擬似スローを解除する。	返却なし	もう一方の側の設定は解除しない。	-
+stgPackageFunction	ClosePackage		パッケージ情報に終了フラグを立てる。	返却なし	ステージだけを中断する場合は TerminateStageScene を使う。	-
+stgPackageFunction	FinalizeStageScene		終了した通常プレイのステージ履歴から保存対象リプレイを作成する。	返却なし	未終了のステージならエラー。再生時や履歴が空の場合は作成しない。	FinalizeStageScene()
+stgPackageFunction	GetStageSceneResult		パッケージの履歴から直近のステージ結果を読む。	real 中断、撃墜、クリアなどの結果番号。履歴が空なら内部の未確定値。	次のステージ用データがなければエラー。	GetStageSceneResult()
+stgPackageFunction	GetStageSceneState		現在の制御先がパッケージか調べる。	real パッケージ制御中は STAGE_STATE_FINISHED、それ以外は−1。	クリアかどうかは GetStageSceneResult で調べる。	GetStageSceneState()
+stgPackageFunction	InitializeStageScene		保存対象のリプレイとパッケージ内のステージ履歴をクリアし、次のステージ用データを準備する。	返却なし	通しプレイの途中で初期化すると履歴を失う。	InitializeStageScene()
+stgPackageFunction	PauseStageScene	pause boolean trueで停止、falseで再開	ステージの一時停止状態を変更する。切替前に EV_PAUSE_ENTER または EV_PAUSE_LEAVE を一括通知する。	返却なし	ステージがなければ何もしない。同じ状態への指定では通知しない。	PauseStageScene(true)
+stgPackageFunction	SetStageIndex	index real ステージ番号（整数）	次のステージ番号を設定する。	返却なし	次のステージ用データがなければエラー。使用済みの番号や整数変換失敗はエラー。	SetStageIndex(1)
+stgPackageFunction	SetStageMainScript	path string 読み込むファイルのパス	ファイルを読み取り次のステージのメインスクリプトに指定する。	返却なし	次のステージ用データがなければエラー。ファイルを開けない場合や情報を作成できない場合はエラー。	SetStageMainScript("stage.txt")
+stgPackageFunction	SetStagePlayerScript	path string 読み込むファイルのパス	次のステージに自機スクリプト情報を設定する。	boolean 設定処理を終えるとtrue。	次のステージ用データがなければエラー。ファイルを開けない場合はエラー。開始時にも自機の照合がある。	SetStagePlayerScript("player.txt")
+stgPackageFunction	SetStageReplayFile	path string 読み込むファイルのパス	指定ファイルをリプレイ情報として読み込み、パッケージに設定する。	返却なし	次のステージ用データがなければエラー。読込失敗はエラー。	SetStageReplayFile("replay.dat")
+stgPackageFunction	StartStageScene		次のステージを開始する。再生時はステージ番号から記録を選び、自機は識別子とファイル名の両方で照合する。	返却なし	次のステージ用データがなければエラー。対応する記録や自機が見つからない場合もエラー。	StartStageScene()
+stgPackageFunction	TerminateStageScene		ステージの結果を中断に設定し、終了フラグを立てる。	返却なし	ステージがなければ何もしない。	-
+stgPlayerFunction	CallSpell		自機が発動条件を満たすとスペル管理オブジェクトを作成し EV_REQUEST_SPELL を要求する。	返却なし	自機がないときは何もしない。イベントはbooleanを返す必要があり、falseなら発動を取り消す。	CallSpell()
+stgPlayerFunction	CreatePlayerShotA1	x real ステージ内のX座標（px）;y real ステージ内のY座標（px）;speed real 速度（px/フレーム）;angle real 進行方向（度。右が0、下が90）;damage real 攻撃力;life real 弾の耐久値;graphic real 弾画像ID（32ビット整数）	自機の通常弾を生成し、攻撃力と耐久値を設定する。	real 生成したオブジェクトID。整数変換または登録に失敗すると−1。	画像IDの変換後、自機が存在し発射不可なら値を返さない。	CreatePlayerShotA1(192, 400, 8, 270, 5, 1, graphic)
+stgPlayerFunction	GetSpellManageObject		自機のスペル管理オブジェクトを探す。	real 管理オブジェクトID。自機または管理対象がなければ−1。	個々の攻撃判定のIDとは区別する。	-
+stgPlayerFunction	LoadPlayerShotData	path string 読み込むファイルのパス	パスを正規化して自機弾の定義を読み込む。	boolean 読み込み処理の成否。	同じファイルを強制的に読み直すには ReloadPlayerShotData を使う。	-
+stgPlayerFunction	ObjSpell_Create		メインスレッドで自機スペルの攻撃オブジェクトを非アクティブな状態で作成する。	real 作成したID。失敗時は−1。	有効化には ObjSpell_Regist を使う。	ObjSpell_Create()
+stgPlayerFunction	ObjSpell_Regist	id real 自機スペル攻撃オブジェクトID	自機スペル攻撃オブジェクトを有効化する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgPlayerFunction	ObjSpell_SetDamage	id real 自機スペル攻撃オブジェクトID;damage real 攻撃力	自機スペルの攻撃力を設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgPlayerFunction	ObjSpell_SetEraseShot	id real 自機スペル攻撃オブジェクトID;enabled boolean 弾を消すならtrue	自機スペルの弾消しの有効状態を設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgPlayerFunction	ObjSpell_SetIntersectionCircle	id real 自機スペル攻撃オブジェクトID;x real 中心X（px、整数）;y real 中心Y（px、整数）;radius real 半径（px、整数）	自機スペルの当たり判定として円を登録する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	ObjSpell_SetIntersectionCircle(id, 192, 224, 64)
+stgPlayerFunction	ObjSpell_SetIntersectionLine	id real 自機スペル攻撃オブジェクトID;x1 real 始点X（px、整数）;y1 real 始点Y（px、整数）;x2 real 終点X（px、整数）;y2 real 終点Y（px、整数）;width real 判定幅（px、整数）	自機スペルの当たり判定として線分を登録する。	返却なし	対象が無効な場合や整数変換に失敗した場合は何もしない。	ObjSpell_SetIntersectionLine(id, 80, 100, 180, 100, 6)
+stgPlayerFunction	ObjSpell_SetPenetration	id real 自機スペル攻撃オブジェクトID;life real 耐久値	自機スペルの貫通力を設定する。	返却なし	対象がない場合や種類が違う場合は何もしない。	-
+stgPlayerFunction	ReloadPlayerShotData	path string 読み込むファイルのパス	パスを正規化して自機弾の定義を再読み込みする。	boolean 読み込み処理の成否。	同じファイルを強制的に読み直すには ReloadPlayerShotData を使う。	-
+stgShotFunction	SetShotDeleteEventEnable	event real EV_DELETE_SHOT_IMMEDIATE、EV_DELETE_SHOT_TO_ITEM、EV_DELETE_SHOT_FADE;enabled boolean 通知するならtrue	弾削除時のイベント通知を種類別に切り替える。	返却なし	整数変換できなければ何もしない。弾スクリプトで使用する。	SetShotDeleteEventEnable(EV_DELETE_SHOT_FADE, true)

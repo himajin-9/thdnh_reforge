@@ -26,6 +26,10 @@ void StgEnemyManager::Work()
 		itr = listObj_.erase(itr);
 	}
 }
+bool StgEnemyManager::UpdateEffect(StgAttack::EffectUpdate update)
+{
+	return objBossScene_ != NULL && !objBossScene_->IsDeleted() && objBossScene_->_UpdateEffect(update);
+}
 void StgEnemyManager::RegistIntersectionTarget()
 {
 	for(auto& obj : listObj_)
@@ -154,6 +158,29 @@ StgEnemyBossSceneObject::StgEnemyBossSceneObject(StgStageController* stageContro
 	dataStep_ = 0;
 	dataIndex_ = -1;
 }
+bool StgEnemyBossSceneObject::_UpdateEffect(StgAttack::EffectUpdate update)
+{
+	if(!attack_ || !attack_->effectFramesLeft)return false;
+	// Borrow the manager's live owner only for this update. Neither
+	// a stale weak pointer nor a reused script ID can authorize a VM.
+	auto owner = stageController_->GetScriptManagerP()->GetScript(activeData_->GetScriptID());
+	auto* script = static_cast<StgStageScript*>(owner.GetPointer());
+	if(script && script == activeData_->owner_.GetPointer() && script->attack_ == attack_)
+		script->_UpdateEffect(update);
+	else attack_->effectFramesLeft = 0;
+	return true;
+}
+void StgEnemyBossSceneObject::AbortAttack(const wchar_t* where)
+{
+	if(!attack_)return;
+	// No later _NextStep is guaranteed. A confirmed end retires here.
+	// Before ReadyNext there is no notification or group lock: only the
+	// owner keeps the abort result for its remaining cleanup.
+	_UpdateEffect(StgAttack::EffectUpdate::Cancel);
+	auto state = std::move(attack_);
+	if(state->reason)state->Retire();
+	else state->Abort(where);
+}
 bool StgEnemyBossSceneObject::_NextStep()
 {
 	if(dataStep_ >= listData_.size())return false;
@@ -163,7 +190,11 @@ bool StgEnemyBossSceneObject::_NextStep()
 	//現ステップ終了通知
 	if(activeData_ != NULL)
 	{
+		StgAttack::Dispatch dispatch(attack_);
+		if(attack_)attack_->Retire();
 		scriptManager->RequestEventAll(StgStageScript::EV_END_BOSS_STEP);
+		attack_.reset();
+		if(IsDeleted())return false;
 	}
 
 	++dataIndex_;
@@ -195,6 +226,20 @@ bool StgEnemyBossSceneObject::_NextStep()
 
 	//スクリプト開始
 	_int64 idScript = activeData_->GetScriptID();
+	stageController_->GetSystemController()->LockPlayMode();
+	const auto ordinal = nextOrdinal_++;
+	if(activeData_->owner_.GetPointer())
+	{
+		auto owner = scriptManager->GetScript(idScript);
+		if(owner != NULL && owner.GetPointer() == activeData_->owner_.GetPointer() && !owner->IsEndScript())
+		{
+			// Every launch has a fresh identity, even at the same step and index.
+			auto* script = static_cast<StgStageScript*>(owner.GetPointer());
+			attack_ = std::make_shared<StgAttack>(ordinal, !_HasFollowing());
+			script->attack_ = attack_;
+			objectManager->attackScene_ = GetObjectID();
+		}
+	}
 	scriptManager->StartScript(idScript);
 
 	//新ステップ開始通知
@@ -218,14 +263,45 @@ static bool CanGainSpell(StgEnemyBossSceneData& data)
 		data.GetPlayerSpellCount() == 0 && (data.IsDurable() || data.GetSpellTimer() > 0);
 }
 
+bool StgEnemyBossSceneObject::_HasFollowing() const
+{
+	if(static_cast<size_t>(dataIndex_) + 1 < listData_[dataStep_].size())return true;
+	for(size_t step = dataStep_ + 1; step < listData_.size(); ++step)
+		if(!listData_[step].empty())return true;
+	return false;
+}
+void StgEnemyBossSceneObject::_FinishAttack(bool timeout, bool lostLastSpell)
+{
+	if(attack_->reason)return;
+	const bool interrupted = stageController_->IsAttackInterrupted();
+	const bool next = !interrupted && !stageController_->GetStageInformation()->IsEnd() && _HasFollowing();
+	const auto* why = interrupted || lostLastSpell ? L"abort" : timeout ? L"timeout" : L"defeat";
+	const auto* where = next ? L"next-attack" : stageController_->GetAttackDestination();
+	if(!attack_->Finish(why, where, next ? 1 : 0))return;
+
+	auto* manager = stageController_->GetScriptManagerP();
+	if(IsDeleted() || manager->IsError())return;
+	auto owner = manager->GetScript(activeData_->GetScriptID());
+	if(owner == NULL || owner.GetPointer() != activeData_->owner_.GetPointer())return;
+	auto* script = static_cast<StgStageScript*>(owner.GetPointer());
+	if(script->attack_ == attack_)script->_NotifyAttackEnd();
+}
 void StgEnemyBossSceneObject::Work()
 {
+	if(working_ || IsDeleted())return;
+	struct WorkScope {
+		bool& flag;
+		explicit WorkScope(bool& busy) : flag(busy){flag = true;}
+		~WorkScope(){flag = false;}
+	} guard(working_);
+
 	if(activeData_->IsReadyNext())
 	{
+		if(attack_ && attack_->effectFramesLeft)return;
 		// The script can keep defeated enemies alive for their exit animation.
 		for(auto& enemy : activeData_->GetEnemyObjectList())
 			if(!enemy->IsDeleted())return;
-		if(_NextStep())return;
+		if(_NextStep() || IsDeleted())return;
 
 		auto* enemyManager = stageController_->GetEnemyManager();
 		auto objectManager = stageController_->GetMainObjectManager();
@@ -253,6 +329,7 @@ void StgEnemyBossSceneObject::Work()
 		stageController_->GetScriptManagerP()->RequestEventAll(StgStageScript::EV_GAIN_SPELL);
 	}
 	activeData_->SetReadyNext();
+	if(attack_)_FinishAttack(timeout, lostLastSpell);
 }
 void StgEnemyBossSceneObject::Activate()
 {
@@ -285,6 +362,11 @@ void StgEnemyBossSceneObject::Activate()
 
 			if(stageController_->GetSystemInformation()->IsError())continue;
 			if(script->LoadAborted())throw wexception(L"Boss script loading cancelled or failed");
+
+			// The worker has completed. Unused generation 4 and legacy attacks
+			// never allocate a launch record or receive an additional event.
+			if(script->GetCompileProfile()->version == 4 && script->GetEngine()->GetEngine()->uses_attack())
+				data->owner_ = script;
 
 			auto request = [&script](int event){
 				Trace timing(Trace::BossRequest);

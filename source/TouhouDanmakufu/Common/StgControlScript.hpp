@@ -14,6 +14,7 @@ class StgControlScriptManager : public ScriptManager
 	public:
 		StgControlScriptManager();
 		virtual ~StgControlScriptManager();
+		void StartController(_int64 id);
 };
 
 /**********************************************************
@@ -39,6 +40,10 @@ class StgControlScriptInformation
 **********************************************************/
 class StgControlScript : public DnhScript
 {
+		friend class StgControlScriptManager;
+		friend class StgStageScriptManager;
+		bool controlsPlay_ = false;
+		bool _ControlsCurrentSession();
 	friend StgControlScriptManager;
 	public:
 		enum
@@ -93,6 +98,8 @@ class StgControlScript : public DnhScript
 
 	public:
 		StgControlScript(StgSystemController* systemController);
+		static gstd::value Func_GetPlayMode(gstd::script_machine* machine, int argc, gstd::value const* argv);
+		static gstd::value Func_SetPlayMode(gstd::script_machine* machine, int argc, gstd::value const* argv);
 
 		//STG制御共通関数：共通データ
 		static gstd::value Func_SaveCommonDataAreaA1(gstd::script_machine* machine, int argc, gstd::value const * argv);

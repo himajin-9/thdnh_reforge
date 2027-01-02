@@ -2,6 +2,7 @@
 #include"StgStageController.hpp"
 #include"StgSystem.hpp"
 #include "../../GcLib/gstd/StartupLog.hpp"
+#include "../../GcLib/gstd/EditorRun.hpp"
 
 /**********************************************************
 //StgStageController
@@ -13,6 +14,7 @@ StgStageController::StgStageController(StgSystemController* systemController)
 }
 StgStageController::~StgStageController()
 {
+	AbortAttack(L"exit");
 	intersectionManager_ = NULL;
 	itemManager_ = NULL;
 	shotManager_ = NULL;
@@ -216,7 +218,9 @@ void StgStageController::Initialize(ref_count_ptr<StgStageStartData> startData)
 	{
 		std::wstring pathMainScript = EPathProperty::GetSystemResourceDirectory() + L"script/System_PluralStage.txt";
 		_int64 idScript = scriptManager_->LoadScript(pathMainScript, StgStageScript::TYPE_STAGE);
+		scriptManager_->startingPlural_ = true;
 		scriptManager_->StartScript(idScript);
+		scriptManager_->startingPlural_ = false;
 	}
 	else
 	{
@@ -225,7 +229,7 @@ void StgStageController::Initialize(ref_count_ptr<StgStageStartData> startData)
 		{
 			_int64 idScript = scriptManager_->LoadScript(pathMainScript, StgStageScript::TYPE_STAGE);
 			_SetupReplayTargetCommonDataArea(idScript);
-			scriptManager_->StartScript(idScript);
+			scriptManager_->StartController(idScript);
 		}
 	}
 
@@ -282,8 +286,52 @@ void StgStageController::Initialize(ref_count_ptr<StgStageStartData> startData)
 
 
 }
+bool StgStageController::IsAttackInterrupted()
+{
+	auto* package = systemController_->GetPackageController();
+	// A normal CloseStgScene during EV_GAIN_SPELL can end a selected range
+	// without turning a successful attack into a forced interruption.
+	return (infoStage_->IsEnd() && (infoStage_->GetResult() == StgStageInformation::RESULT_BREAK_OFF ||
+		infoStage_->GetResult() == StgStageInformation::RESULT_PLAYER_DOWN)) ||
+		infoSystem_->IsRetry() || infoSystem_->IsStgEnd() || infoSystem_->IsError() ||
+		(package && package->GetPackageInformation()->IsEnd());
+}
+const wchar_t* StgStageController::GetAttackDestination()
+{
+	if(infoSystem_->IsRetry() || infoSystem_->IsStgEnd() || infoSystem_->IsError())return L"exit";
+	if(auto* package = systemController_->GetPackageController())
+	{
+		auto info = package->GetPackageInformation();
+		if(info->IsEnd())return L"exit";
+		// During play GetNextStageData normally still describes this stage.
+		auto pending = info->GetNextStageData();
+		if(pending != NULL)
+		{
+			auto stage = pending->GetStageInformation();
+			if(stage != NULL && stage.GetPointer() != infoStage_.GetPointer())
+			{
+				auto main = stage->GetMainScriptInformation();
+				if(main != NULL && !main->GetScriptPath().empty())return L"next-stage";
+			}
+		}
+		return L"unknown";
+	}
+	// Single's built-in driver closes the stage after this scene. A work's
+	// own stage may still start another scene. Replay uses the logical route.
+	auto main = infoStage_->GetMainScriptInformation();
+	if(infoStage_->IsEnd() || (main != NULL && main->GetType() == ScriptInformation::TYPE_SINGLE))
+		return EditorRun::Current() ? L"exit" : L"result";
+	return L"unknown";
+}
+void StgStageController::AbortAttack(const wchar_t* where)
+{
+	if(enemyManager_ == NULL)return;
+	auto scene = enemyManager_->GetBossSceneObject();
+	if(scene != NULL)scene->AbortAttack(where);
+}
 void StgStageController::CloseScene()
 {
+	AbortAttack(GetAttackDestination());
 	gstd::FpsController::TraceScope timing(gstd::FpsController::TraceScope::StageClose);
 	if(PlayProfile::current)PlayProfile::current->closingStage = infoStage_->GetStageIndex();
 	ref_count_weak_ptr<PseudoSlowInformation> wPtr = infoSlow_;
@@ -358,6 +406,13 @@ void StgStageController::Work()
 	EDirectInput* input = EDirectInput::GetInstance();
 	ref_count_ptr<StgSystemInformation> infoSystem = systemController_->GetSystemInformation();
 	bool bPackageMode = infoSystem->IsPackageMode();
+
+	// Package control runs before the stage. A pending exit must not
+	// give an outstanding effect an extra script tick or start a new step.
+	if(infoSystem->IsRetry() || infoSystem->IsStgEnd() || infoSystem->IsError())
+	{
+		if(enemyManager_->UpdateEffect(StgAttack::EffectUpdate::Cancel))return;
+	}
 
 	bool bPermitRetryKey = !input->IsTargetKeyCode(DIK_BACK);
 	if(!bPackageMode && bPermitRetryKey && input->GetKeyState(DIK_BACK) == KEY_PUSH)
@@ -479,6 +534,7 @@ void StgStageController::_FinishFrame()
 		}
 	}
 
+	enemyManager_->UpdateEffect(StgAttack::EffectUpdate::FrameEnd);
 	infoStage_->AdvanceFrame();
 	if(infoStage_->GetCurrentFrame() == 180)StartupLog::Write("stage frame 180\r\n");
 }

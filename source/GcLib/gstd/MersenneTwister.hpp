@@ -40,6 +40,7 @@ namespace gstd
 			void Initialize(unsigned long *init_key, int key_length);
 			
 			int GetSeed(){return seed_;}
+			unsigned long NextUInt32(){return _GenrandInt32();}
 			long GetInt();
 			long GetInt(long min, long max);
 			_int64 GetInt64();

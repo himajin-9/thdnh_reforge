@@ -15,6 +15,8 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "out/zig-build"
 OUT = ROOT / "out/x64/Zig"
+# Retain legacy projects in source control without making them build targets.
+PROJECTS = {"DnhConfig": "config.exe", "FileArchiver": "FileArchiver.exe", "DnhExecutor": "th_dnh.exe"}
 ZIG = [sys.executable, "-m", "ziglang"]
 ALPHA = os.environ.get("DNH_ALPHA_BUILD") == "1"
 TARGET = ["-target", "x86_64-windows-gnu"]
@@ -92,7 +94,7 @@ def link(name, project, objects):
     rc, = inputs(project, "ResourceCompile")
     res = name + ".res"
     subprocess.run([*ZIG, "rc", "/c65001", "/i", str((ROOT / rc).parent), rc, res], check=True)
-    exe = OUT / ({"DnhExecutor": "th_dnh", "DnhConfig": "config"}.get(name, name) + ".exe")
+    exe = OUT / PROJECTS[name]
     args = [objects[path] for path in inputs(project, "ClCompile")]
     args += [objects[path] for path in ZLIB]
     args += [res, "-lwinmm", "-lcomctl32", "-lpdh", "-lgdi32", "-lshlwapi", "-lpsapi",
@@ -112,7 +114,14 @@ def link(name, project, objects):
     print(f"Verified {exe}", flush=True)
 
 
+def check_output(folder):
+    # Never delete an old product or silently reuse its output directory.
+    if folder.is_dir() and any(p.name.casefold() == "dnhviewer.exe" for p in folder.iterdir()):
+        raise ValueError("Old Viewer output found. Use a separate, clean build directory.")
+
+
 def main():
+    check_output(OUT)
     WORK.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     os.chdir(WORK)
@@ -121,6 +130,8 @@ def main():
         fetch(package, digest)
     # Clang reads UTF-8. Never convert the checkout or runtime scripts in place.
     for path in (ROOT / "source").rglob("*"):
+        if path.is_relative_to(ROOT / "source/TouhouDanmakufu/DnhViewer"):
+            continue
         if path.suffix not in {".h", ".hpp", ".cpp", ".rc", ".rc2"}:
             continue
         dest = path.relative_to(ROOT)
@@ -129,7 +140,9 @@ def main():
         if path.suffix == ".rc":
             text = text.replace("code_page(932)", "code_page(65001)")
         dest.write_text(text, encoding="utf-8")
-    shutil.copytree(ROOT / "source/icons", Path("source/icons"), dirs_exist_ok=True)
+    Path("source/icons").mkdir(parents=True, exist_ok=True)
+    for icon in ("Config.ico", "FileArchiver.ico", "Reforge.ico"):
+        shutil.copyfile(ROOT / "source/icons" / icon, Path("source/icons") / icon)
     # Match the Windows SDK min/max macros omitted by libc++.
     Path("windows-macros.hpp").write_text('''#include "source/GcLib/gstd/GstdConstant.hpp"
 #ifndef min
@@ -137,7 +150,7 @@ def main():
 #define max(a,b) (((a)>(b))?(a):(b))
 #endif
 ''')
-    projects = {p.stem: ET.parse(p) for p in ROOT.glob("*.vcxproj")}
+    projects = {name: ET.parse(ROOT / f"{name}.vcxproj") for name in PROJECTS}
     paths = sorted({p for proj in projects.values() for p in inputs(proj, "ClCompile")}) + AUDIO + ZLIB
     with ThreadPoolExecutor(max_workers=4) as pool:
         objects = dict(zip(paths, pool.map(build_object, paths)))

@@ -1,0 +1,46 @@
+弾幕風Reforge 第三者表示
+
+原版付属の license.txt を全文参照してください。画像の出典表示は当該素材の同梱を意味しません。
+えむ氏のデフォルト弾画像は上海アリス幻樂団さんの作品の二次創作です。
+夢終劇由来画像を使用する場合の表示
+「東方Project（上海アリス幻楽団さん）の二次創作である東方夢終劇（danmaqさん）内の画像を使用しております」
+背景画像など　デジタル素材の部屋 http://yosaku12.cool.ne.jp/
+エフェクト用画像　507@GW氏
+
+原版付属通知（保持）　Mutsuo Saito, Makoto Matsumoto and Hiroshima University（2006, 2007）
+著作権表示、再配布条件、免責の全文は license.txt に収録。
+
+Mersenne Twister MT19937（2002年初期化版）
+原版付属通知に加え、松本眞氏・西村拓士氏の MT19937 の通知を掲載します。
+出典　http://www.math.keio.ac.jp/~matumoto/MT2002/emt19937ar.html
+原文は Python 3.13 の _random に保存された原典の引用から転載。
+
+     Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura,
+     All rights reserved.
+
+     Redistribution and use in source and binary forms, with or without
+     modification, are permitted provided that the following conditions
+     are met:
+
+      1. Redistributions of source code must retain the above copyright
+         notice, this list of conditions and the following disclaimer.
+
+      2. Redistributions in binary form must reproduce the above copyright
+         notice, this list of conditions and the following disclaimer in the
+         documentation and/or other materials provided with the distribution.
+
+      3. The names of its contributors may not be used to endorse or promote
+         products derived from this software without specific prior written
+         permission.
+
+     THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+     "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+     LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+     A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+     OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+     SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+     TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+     PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+     LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+     NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

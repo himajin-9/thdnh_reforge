@@ -17,8 +17,18 @@ StgSystemController::~StgSystemController()
 {
 
 }
+bool StgSystemController::SetPlayMode(const std::wstring& name)
+{
+	if(playModeLocked_ || infoSystem_->IsStgEnd() || infoSystem_->IsRetry() || infoSystem_->IsError())return false;
+	if(name != L"run" && name != L"practice-single" && name != L"practice-multi" &&
+		name != L"other" && name != L"unknown" && !(name.size() > 7 && name.compare(0, 7, L"custom/") == 0))
+		return false;
+	playMode_ = name;
+	return true;
+}
 void StgSystemController::Initialize(ref_count_ptr<StgSystemInformation> infoSystem)
 {
+	_ResetPlayMode();
 	infoSystem_ = infoSystem;
 	commonDataManager_ = new ScriptCommonDataManager();
 	scriptEngineCache_ = new ScriptEngineCache();
@@ -26,6 +36,7 @@ void StgSystemController::Initialize(ref_count_ptr<StgSystemInformation> infoSys
 }
 void StgSystemController::Start(ref_count_ptr<ScriptInformation> infoPlayer, ref_count_ptr<ReplayInformation> infoReplay)
 {
+	_ResetPlayMode();
 	//DirectX
 	DirectGraphics* graphics = DirectGraphics::GetBase();
 	gstd::ref_count_ptr<DxCamera> camera3D = graphics->GetCamera();
@@ -102,6 +113,7 @@ void StgSystemController::Work()
 	EDirectInput* input = EDirectInput::GetInstance();
 	if(infoSystem_->IsRetry())
 	{
+		if(stageController_ != NULL)stageController_->AbortAttack(L"exit");
 		if(PlayProfile::current)PlayProfile::current->retry = true;
 		infoSystem_->SetError(L"Retry");
 
@@ -113,6 +125,8 @@ void StgSystemController::Work()
 
 		if(infoSystem_->IsPackageMode())
 		{
+			// Only the stage restarts. The package VM keeps its mode and
+			// first-attack lock because its @Initialize does not run again.
 			ref_count_ptr<StgStageStartData> oldStageStartData;
 			ref_count_ptr<StgPackageInformation> infoPackage = packageController_->GetPackageInformation();
 			std::vector<ref_count_ptr<StgStageStartData> > listStageData = infoPackage->GetStageDataList();
@@ -139,6 +153,7 @@ void StgSystemController::Work()
 		}
 		else
 		{
+			_ResetPlayMode();
 			gstd::FpsController::TraceScope timing(gstd::FpsController::TraceScope::SceneExit);
 			DoRetry();
 		}
@@ -147,6 +162,8 @@ void StgSystemController::Work()
 
 	if(infoSystem_->IsError() || infoSystem_->IsStgEnd())
 	{
+		if(stageController_ != NULL)stageController_->AbortAttack(L"exit");
+		_ResetPlayMode();
 		EFileManager* fileManager = EFileManager::GetInstance();
 		fileManager->ResetArchiveFile();
 
@@ -716,6 +733,7 @@ void StgSystemController::StartStgScene(ref_count_ptr<StgStageStartData> startDa
 	input->ClearKeyState();
 
 	infoSystem_->SetScene(StgSystemInformation::SCENE_STG);
+	if(stageController_ != NULL)stageController_->AbortAttack(L"next-stage");
 	stageController_ = new StgStageController(this);
 
 	stageController_->Initialize(startData);

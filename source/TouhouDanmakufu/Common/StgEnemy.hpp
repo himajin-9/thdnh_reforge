@@ -2,6 +2,8 @@
 #define __TOUHOUDANMAKUFU_DNHSTG_ENEMY__
 
 #include"StgCommon.hpp"
+#include "StgAttack.hpp"
+#include <memory>
 #include"StgIntersection.hpp"
 
 class StgEnemyObject;
@@ -19,6 +21,8 @@ class StgEnemyManager
 		virtual ~StgEnemyManager();
 		void Work();
 		void RegistIntersectionTarget();
+		// Returns whether there was a wait at entry.
+		bool UpdateEffect(StgAttack::EffectUpdate update);
 
 		void AddEnemy(ref_count_ptr<StgEnemyObject>::unsync obj){listObj_.push_back(obj);}
 		size_t GetEnemyCount(){return listObj_.size();}
@@ -93,9 +97,17 @@ class StgEnemyBossSceneObject : public DxScriptObjectBase
 		ref_count_ptr<StgEnemyBossSceneData>::unsync activeData_;
 		std::vector<std::vector<ref_count_ptr<StgEnemyBossSceneData>::unsync > > listData_;
 
+		friend class StgEnemyManager;
+		bool _UpdateEffect(StgAttack::EffectUpdate update);
+		long long nextOrdinal_ = 0;
+		bool working_ = false;
+		std::shared_ptr<StgAttack> attack_;
+		bool _HasFollowing() const;
+		void _FinishAttack(bool timeout, bool lostLastSpell);
 		bool _NextStep();
 	public:
 		StgEnemyBossSceneObject(StgStageController* stageController);
+		void AbortAttack(const wchar_t* where = L"unknown");
 		virtual void Work();
 		virtual void Activate();
 		virtual void Render(){}//‰½‚à‚µ‚È‚¢
@@ -122,6 +134,8 @@ class StgEnemyBossSceneObject : public DxScriptObjectBase
 class StgEnemyBossSceneData
 {
 	private:
+		friend class StgEnemyBossSceneObject;
+		gstd::ref_count_weak_ptr<ManagedScript> owner_;
 		std::wstring path_;
 		_int64 isScript_;
 		std::vector<double> listLife_;

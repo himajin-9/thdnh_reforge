@@ -1,383 +1,339 @@
-# 定数索引 1.0.1（333件）
+# 定数索引
 
-[言語と使用例](README.md) ｜ [登録元](../../source/) 開発元 8ac407e6c011953a6f83893c5a25815f4a64b856
+世代3・4共通。世代4の修飾定数は[追加登録](generation4.md)を参照してください。
 
-表ごとの登録候補です。同名は登録表で区別します。分類は参照先の目安です。個別の使用可能なスクリプト種別、型、戻り値、定数値は使用例に明記したもの以外は未確認です。0 は引数なし、未確認は情報なしを示します。
-
-## 共通（commonFunction）
-
-- `NULL`
-
-## 本体（dnhFunction）
-
-- `KEY_INVALID`
-- `VK_BOMB`
-- `VK_CANCEL`
-- `VK_DOWN`
-- `VK_LEFT`
-- `VK_OK`
-- `VK_PAUSE`
-- `VK_RIGHT`
-- `VK_SHOT`
-- `VK_SLOWMOVE`
-- `VK_SPELL`
-- `VK_UP`
-- `VK_USER1`
-- `VK_USER2`
-- `VK_USER_ID_PLAYER`
-- `VK_USER_ID_STAGE`
-
-## 描画・音声等（dxFunction）
-
-- `ALIGNMENT_CENTER`
-- `ALIGNMENT_LEFT`
-- `ALIGNMENT_RIGHT`
-- `BLEND_ADD_ARGB`
-- `BLEND_ADD_RGB`
-- `BLEND_ALPHA`
-- `BLEND_INV_DESTRGB`
-- `BLEND_MULTIPLY`
-- `BLEND_NONE`
-- `BLEND_SHADOW`
-- `BLEND_SUBTRACT`
-- `BORDER_FULL`
-- `BORDER_NONE`
-- `BORDER_SHADOW`
-- `CODE_ACP`
-- `CODE_UTF16BE`
-- `CODE_UTF16LE`
-- `CODE_UTF8`
-- `CULL_CCW`
-- `CULL_CW`
-- `CULL_NONE`
-- `ENDIAN_BIG`
-- `ENDIAN_LITTLE`
-- `ID_INVALID`
-- `KEY_0`
-- `KEY_1`
-- `KEY_2`
-- `KEY_3`
-- `KEY_4`
-- `KEY_5`
-- `KEY_6`
-- `KEY_7`
-- `KEY_8`
-- `KEY_9`
-- `KEY_A`
-- `KEY_ADD`
-- `KEY_APOSTROPHE`
-- `KEY_APPS`
-- `KEY_AT`
-- `KEY_AX`
-- `KEY_B`
-- `KEY_BACK`
-- `KEY_BACKSLASH`
-- `KEY_C`
-- `KEY_CAPITAL`
-- `KEY_CIRCUMFLEX`
-- `KEY_COLON`
-- `KEY_COMMA`
-- `KEY_CONVERT`
-- `KEY_D`
-- `KEY_DECIMAL`
-- `KEY_DELETE`
-- `KEY_DIVIDE`
-- `KEY_DOWN`
-- `KEY_E`
-- `KEY_END`
-- `KEY_EQUALS`
-- `KEY_ESCAPE`
-- `KEY_F`
-- `KEY_F1`
-- `KEY_F10`
-- `KEY_F11`
-- `KEY_F12`
-- `KEY_F13`
-- `KEY_F14`
-- `KEY_F15`
-- `KEY_F2`
-- `KEY_F3`
-- `KEY_F4`
-- `KEY_F5`
-- `KEY_F6`
-- `KEY_F7`
-- `KEY_F8`
-- `KEY_F9`
-- `KEY_FREE`
-- `KEY_G`
-- `KEY_GRAVE`
-- `KEY_H`
-- `KEY_HOLD`
-- `KEY_HOME`
-- `KEY_I`
-- `KEY_INSERT`
-- `KEY_J`
-- `KEY_K`
-- `KEY_KANA`
-- `KEY_KANJI`
-- `KEY_L`
-- `KEY_LBRACKET`
-- `KEY_LCONTROL`
-- `KEY_LEFT`
-- `KEY_LMENU`
-- `KEY_LSHIFT`
-- `KEY_LWIN`
-- `KEY_M`
-- `KEY_MINUS`
-- `KEY_MULTIPLY`
-- `KEY_N`
-- `KEY_NEXT`
-- `KEY_NOCONVERT`
-- `KEY_NUMLOCK`
-- `KEY_NUMPAD0`
-- `KEY_NUMPAD1`
-- `KEY_NUMPAD2`
-- `KEY_NUMPAD3`
-- `KEY_NUMPAD4`
-- `KEY_NUMPAD5`
-- `KEY_NUMPAD6`
-- `KEY_NUMPAD7`
-- `KEY_NUMPAD8`
-- `KEY_NUMPAD9`
-- `KEY_NUMPADCOMMA`
-- `KEY_NUMPADENTER`
-- `KEY_NUMPADEQUALS`
-- `KEY_O`
-- `KEY_P`
-- `KEY_PAUSE`
-- `KEY_PERIOD`
-- `KEY_POWER`
-- `KEY_PRIOR`
-- `KEY_PULL`
-- `KEY_PUSH`
-- `KEY_Q`
-- `KEY_R`
-- `KEY_RBRACKET`
-- `KEY_RCONTROL`
-- `KEY_RETURN`
-- `KEY_RIGHT`
-- `KEY_RMENU`
-- `KEY_RSHIFT`
-- `KEY_RWIN`
-- `KEY_S`
-- `KEY_SCROLL`
-- `KEY_SEMICOLON`
-- `KEY_SLASH`
-- `KEY_SLEEP`
-- `KEY_SPACE`
-- `KEY_STOP`
-- `KEY_SUBTRACT`
-- `KEY_SYSRQ`
-- `KEY_T`
-- `KEY_TAB`
-- `KEY_U`
-- `KEY_UNDERLINE`
-- `KEY_UNLABELED`
-- `KEY_UP`
-- `KEY_V`
-- `KEY_W`
-- `KEY_X`
-- `KEY_Y`
-- `KEY_YEN`
-- `KEY_Z`
-- `MOUSE_LEFT`
-- `MOUSE_MIDDLE`
-- `MOUSE_RIGHT`
-- `OBJ_FILE_BINARY`
-- `OBJ_FILE_TEXT`
-- `OBJ_MESH`
-- `OBJ_PRIMITIVE_2D`
-- `OBJ_PRIMITIVE_3D`
-- `OBJ_SHADER`
-- `OBJ_SOUND`
-- `OBJ_SPRITE_2D`
-- `OBJ_SPRITE_3D`
-- `OBJ_SPRITE_LIST_2D`
-- `OBJ_TEXT`
-- `OBJ_TRAJECTORY_3D`
-- `PRIMITIVE_LINELIST`
-- `PRIMITIVE_LINESTRIP`
-- `PRIMITIVE_POINT_LIST`
-- `PRIMITIVE_TRIANGLEFAN`
-- `PRIMITIVE_TRIANGLELIST`
-- `PRIMITIVE_TRIANGLESTRIP`
-- `SOUND_BGM`
-- `SOUND_SE`
-- `SOUND_VOICE`
-
-## イベント（eventFunction）
-
-- `ID_TRANSITION`
-
-## VM 演算（operations）
-
-- `false`
-- `pi`
-- `true`
-
-## 進行制御（stgControlFunction）
-
-- `EV_USER`
-- `EV_USER_COUNT`
-- `EV_USER_PACKAGE`
-- `EV_USER_PLAYER`
-- `EV_USER_STAGE`
-- `EV_USER_SYSTEM`
-- `INFO_SCRIPT_ID`
-- `INFO_SCRIPT_IMAGE`
-- `INFO_SCRIPT_PATH`
-- `INFO_SCRIPT_REPLAY_NAME`
-- `INFO_SCRIPT_TEXT`
-- `INFO_SCRIPT_TITLE`
-- `INFO_SCRIPT_TYPE`
-- `REPLAY_COMMENT`
-- `REPLAY_DATE_TIME`
-- `REPLAY_FILE_PATH`
-- `REPLAY_FPS_AVERAGE`
-- `REPLAY_INDEX_ACTIVE`
-- `REPLAY_INDEX_DIGIT_MAX`
-- `REPLAY_INDEX_DIGIT_MIN`
-- `REPLAY_INDEX_USER`
-- `REPLAY_PLAYER_NAME`
-- `REPLAY_STAGE_INDEX_LIST`
-- `REPLAY_STAGE_LAST_SCORE_LIST`
-- `REPLAY_STAGE_START_SCORE_LIST`
-- `REPLAY_TOTAL_SCORE`
-- `REPLAY_USER_NAME`
-- `RESULT_CANCEL`
-- `RESULT_END`
-- `RESULT_RETRY`
-- `RESULT_SAVE_REPLAY`
-- `TYPE_SCRIPT_ALL`
-- `TYPE_SCRIPT_PACKAGE`
-- `TYPE_SCRIPT_PLAYER`
-- `TYPE_SCRIPT_PLURAL`
-- `TYPE_SCRIPT_SINGLE`
-- `TYPE_SCRIPT_STAGE`
-
-## 終了（stgEndFunction）
-
-- `__stgEndFunction__`
-
-## ステージ（stgFunction）
-
-- `EV_END_BOSS_STEP`
-- `EV_GAIN_SPELL`
-- `EV_PAUSE_ENTER`
-- `EV_PAUSE_LEAVE`
-- `EV_PLAYER_REBIRTH`
-- `EV_PLAYER_SHOOTDOWN`
-- `EV_PLAYER_SPELL`
-- `EV_REQUEST_IS_DURABLE_SPELL`
-- `EV_REQUEST_IS_LAST_SPELL`
-- `EV_REQUEST_IS_SPELL`
-- `EV_REQUEST_LIFE`
-- `EV_REQUEST_REPLAY_TARGET_COMMON_AREA`
-- `EV_REQUEST_SPELL_SCORE`
-- `EV_REQUEST_TIMER`
-- `EV_START_BOSS_SPELL`
-- `EV_START_BOSS_STEP`
-- `EV_TIMEOUT`
-- `INFO_ACTIVE_STEP_LIFE_COUNT`
-- `INFO_ACTIVE_STEP_LIFE_RATE_LIST`
-- `INFO_ACTIVE_STEP_TOTAL_LIFE`
-- `INFO_ACTIVE_STEP_TOTAL_MAX_LIFE`
-- `INFO_BLEND`
-- `INFO_COLLISION`
-- `INFO_COLLISION_LIST`
-- `INFO_CURRENT_LIFE`
-- `INFO_CURRENT_LIFE_MAX`
-- `INFO_DAMAGE_RATE_SHOT`
-- `INFO_DAMAGE_RATE_SPELL`
-- `INFO_DELAY_COLOR`
-- `INFO_IS_DURABLE_SPELL`
-- `INFO_IS_LAST_SPELL`
-- `INFO_IS_LAST_STEP`
-- `INFO_IS_SPELL`
-- `INFO_ITEM_SCORE`
-- `INFO_LIFE`
-- `INFO_ORGTIMERF`
-- `INFO_PLAYER_SHOOTDOWN_COUNT`
-- `INFO_PLAYER_SPELL_COUNT`
-- `INFO_RECT`
-- `INFO_REMAIN_STEP_COUNT`
-- `INFO_SHOT_HIT_COUNT`
-- `INFO_SPELL_SCORE`
-- `INFO_TIMER`
-- `INFO_TIMERF`
-- `ITEM_1UP`
-- `ITEM_1UP_S`
-- `ITEM_MOVE_DOWN`
-- `ITEM_MOVE_TOPLAYER`
-- `ITEM_POINT`
-- `ITEM_POINT_S`
-- `ITEM_POWER`
-- `ITEM_POWER_S`
-- `ITEM_SPELL`
-- `ITEM_SPELL_S`
-- `ITEM_USER`
-- `NO_CHANGE`
-- `OBJ_CURVE_LASER`
-- `OBJ_ENEMY`
-- `OBJ_ENEMY_BOSS`
-- `OBJ_ENEMY_BOSS_SCENE`
-- `OBJ_ITEM`
-- `OBJ_LOOSE_LASER`
-- `OBJ_PLAYER`
-- `OBJ_SHOT`
-- `OBJ_SPELL`
-- `OBJ_SPELL_MANAGE`
-- `OBJ_STRAIGHT_LASER`
-- `SCREEN_HEIGHT`
-- `SCREEN_WIDTH`
-- `STATE_DOWN`
-- `STATE_END`
-- `STATE_HIT`
-- `STATE_NORMAL`
-- `TARGET_ALL`
-- `TARGET_ENEMY`
-- `TARGET_PLAYER`
-- `TYPE_ALL`
-- `TYPE_CHILD`
-- `TYPE_FADE`
-- `TYPE_IMMEDIATE`
-- `TYPE_ITEM`
-- `TYPE_SHOT`
-
-## アイテム（stgItemFunction）
-
-- `EV_DELETE_SHOT_TO_ITEM`
-- `EV_GET_ITEM`
-- `EV_GRAZE`
-
-## パッケージ（stgPackageFunction）
-
-- `STAGE_RESULT_BREAK_OFF`
-- `STAGE_RESULT_CLEARED`
-- `STAGE_RESULT_PLAYER_DOWN`
-- `STAGE_STATE_FINISHED`
-
-## ポーズ（stgPauseFunction）
-
-- `__stgPauseFunction__`
-
-## 自機（stgPlayerFunction）
-
-- `EV_GET_ITEM`
-- `EV_GRAZE`
-- `EV_HIT`
-- `EV_REQUEST_SPELL`
-
-## リプレイ保存（stgReplaySaveFunction）
-
-- `__stgReplaySaveFunction__`
-
-## 弾（stgShotFunction）
-
-- `EV_DELETE_SHOT_FADE`
-- `EV_DELETE_SHOT_IMMEDIATE`
-- `EV_DELETE_SHOT_TO_ITEM`
-
-## システム（stgSystemFunction）
-
-- `__stgSystemFunction__`
+| 名前 | 登録表 | 区分 |
+|---|---|---|
+| `ALIGNMENT_CENTER` | `dxFunction` | 定数 |
+| `ALIGNMENT_LEFT` | `dxFunction` | 定数 |
+| `ALIGNMENT_RIGHT` | `dxFunction` | 定数 |
+| `BLEND_ADD_ARGB` | `dxFunction` | 定数 |
+| `BLEND_ADD_RGB` | `dxFunction` | 定数 |
+| `BLEND_ALPHA` | `dxFunction` | 定数 |
+| `BLEND_INV_DESTRGB` | `dxFunction` | 定数 |
+| `BLEND_MULTIPLY` | `dxFunction` | 定数 |
+| `BLEND_NONE` | `dxFunction` | 定数 |
+| `BLEND_SHADOW` | `dxFunction` | 定数 |
+| `BLEND_SUBTRACT` | `dxFunction` | 定数 |
+| `BORDER_FULL` | `dxFunction` | 定数 |
+| `BORDER_NONE` | `dxFunction` | 定数 |
+| `BORDER_SHADOW` | `dxFunction` | 定数 |
+| `CODE_ACP` | `dxFunction` | 定数 |
+| `CODE_UTF16BE` | `dxFunction` | 定数 |
+| `CODE_UTF16LE` | `dxFunction` | 定数 |
+| `CODE_UTF8` | `dxFunction` | 定数 |
+| `CULL_CCW` | `dxFunction` | 定数 |
+| `CULL_CW` | `dxFunction` | 定数 |
+| `CULL_NONE` | `dxFunction` | 定数 |
+| `ENDIAN_BIG` | `dxFunction` | 定数 |
+| `ENDIAN_LITTLE` | `dxFunction` | 定数 |
+| `EV_DELETE_SHOT_FADE` | `stgShotFunction` | 定数 |
+| `EV_DELETE_SHOT_IMMEDIATE` | `stgShotFunction` | 定数 |
+| `EV_DELETE_SHOT_TO_ITEM` | `stgItemFunction` | 定数 |
+| `EV_DELETE_SHOT_TO_ITEM` | `stgShotFunction` | 定数 |
+| `EV_END_BOSS_STEP` | `stgFunction` | 定数 |
+| `EV_GAIN_SPELL` | `stgFunction` | 定数 |
+| `EV_GET_ITEM` | `stgItemFunction` | 定数 |
+| `EV_GET_ITEM` | `stgPlayerFunction` | 定数 |
+| `EV_GRAZE` | `stgItemFunction` | 定数 |
+| `EV_GRAZE` | `stgPlayerFunction` | 定数 |
+| `EV_HIT` | `stgPlayerFunction` | 定数 |
+| `EV_PAUSE_ENTER` | `stgFunction` | 定数 |
+| `EV_PAUSE_LEAVE` | `stgFunction` | 定数 |
+| `EV_PLAYER_REBIRTH` | `stgFunction` | 定数 |
+| `EV_PLAYER_SHOOTDOWN` | `stgFunction` | 定数 |
+| `EV_PLAYER_SPELL` | `stgFunction` | 定数 |
+| `EV_REQUEST_IS_DURABLE_SPELL` | `stgFunction` | 定数 |
+| `EV_REQUEST_IS_LAST_SPELL` | `stgFunction` | 定数 |
+| `EV_REQUEST_IS_SPELL` | `stgFunction` | 定数 |
+| `EV_REQUEST_LIFE` | `stgFunction` | 定数 |
+| `EV_REQUEST_REPLAY_TARGET_COMMON_AREA` | `stgFunction` | 定数 |
+| `EV_REQUEST_SPELL` | `stgPlayerFunction` | 定数 |
+| `EV_REQUEST_SPELL_SCORE` | `stgFunction` | 定数 |
+| `EV_REQUEST_TIMER` | `stgFunction` | 定数 |
+| `EV_START_BOSS_SPELL` | `stgFunction` | 定数 |
+| `EV_START_BOSS_STEP` | `stgFunction` | 定数 |
+| `EV_TIMEOUT` | `stgFunction` | 定数 |
+| `EV_USER` | `stgControlFunction` | 定数 |
+| `EV_USER_COUNT` | `stgControlFunction` | 定数 |
+| `EV_USER_PACKAGE` | `stgControlFunction` | 定数 |
+| `EV_USER_PLAYER` | `stgControlFunction` | 定数 |
+| `EV_USER_STAGE` | `stgControlFunction` | 定数 |
+| `EV_USER_SYSTEM` | `stgControlFunction` | 定数 |
+| `ID_INVALID` | `dxFunction` | 定数 |
+| `ID_TRANSITION` | `eventFunction` | 定数 |
+| `INFO_ACTIVE_STEP_LIFE_COUNT` | `stgFunction` | 定数 |
+| `INFO_ACTIVE_STEP_LIFE_RATE_LIST` | `stgFunction` | 定数 |
+| `INFO_ACTIVE_STEP_TOTAL_LIFE` | `stgFunction` | 定数 |
+| `INFO_ACTIVE_STEP_TOTAL_MAX_LIFE` | `stgFunction` | 定数 |
+| `INFO_BLEND` | `stgFunction` | 定数 |
+| `INFO_COLLISION` | `stgFunction` | 定数 |
+| `INFO_COLLISION_LIST` | `stgFunction` | 定数 |
+| `INFO_CURRENT_LIFE` | `stgFunction` | 定数 |
+| `INFO_CURRENT_LIFE_MAX` | `stgFunction` | 定数 |
+| `INFO_DAMAGE_RATE_SHOT` | `stgFunction` | 定数 |
+| `INFO_DAMAGE_RATE_SPELL` | `stgFunction` | 定数 |
+| `INFO_DELAY_COLOR` | `stgFunction` | 定数 |
+| `INFO_IS_DURABLE_SPELL` | `stgFunction` | 定数 |
+| `INFO_IS_LAST_SPELL` | `stgFunction` | 定数 |
+| `INFO_IS_LAST_STEP` | `stgFunction` | 定数 |
+| `INFO_IS_SPELL` | `stgFunction` | 定数 |
+| `INFO_ITEM_SCORE` | `stgFunction` | 定数 |
+| `INFO_LIFE` | `stgFunction` | 定数 |
+| `INFO_ORGTIMERF` | `stgFunction` | 定数 |
+| `INFO_PLAYER_SHOOTDOWN_COUNT` | `stgFunction` | 定数 |
+| `INFO_PLAYER_SPELL_COUNT` | `stgFunction` | 定数 |
+| `INFO_RECT` | `stgFunction` | 定数 |
+| `INFO_REMAIN_STEP_COUNT` | `stgFunction` | 定数 |
+| `INFO_SCRIPT_ID` | `stgControlFunction` | 定数 |
+| `INFO_SCRIPT_IMAGE` | `stgControlFunction` | 定数 |
+| `INFO_SCRIPT_PATH` | `stgControlFunction` | 定数 |
+| `INFO_SCRIPT_REPLAY_NAME` | `stgControlFunction` | 定数 |
+| `INFO_SCRIPT_TEXT` | `stgControlFunction` | 定数 |
+| `INFO_SCRIPT_TITLE` | `stgControlFunction` | 定数 |
+| `INFO_SCRIPT_TYPE` | `stgControlFunction` | 定数 |
+| `INFO_SHOT_HIT_COUNT` | `stgFunction` | 定数 |
+| `INFO_SPELL_SCORE` | `stgFunction` | 定数 |
+| `INFO_TIMER` | `stgFunction` | 定数 |
+| `INFO_TIMERF` | `stgFunction` | 定数 |
+| `ITEM_1UP` | `stgFunction` | 定数 |
+| `ITEM_1UP_S` | `stgFunction` | 定数 |
+| `ITEM_MOVE_DOWN` | `stgFunction` | 定数 |
+| `ITEM_MOVE_TOPLAYER` | `stgFunction` | 定数 |
+| `ITEM_POINT` | `stgFunction` | 定数 |
+| `ITEM_POINT_S` | `stgFunction` | 定数 |
+| `ITEM_POWER` | `stgFunction` | 定数 |
+| `ITEM_POWER_S` | `stgFunction` | 定数 |
+| `ITEM_SPELL` | `stgFunction` | 定数 |
+| `ITEM_SPELL_S` | `stgFunction` | 定数 |
+| `ITEM_USER` | `stgFunction` | 定数 |
+| `KEY_0` | `dxFunction` | 定数 |
+| `KEY_1` | `dxFunction` | 定数 |
+| `KEY_2` | `dxFunction` | 定数 |
+| `KEY_3` | `dxFunction` | 定数 |
+| `KEY_4` | `dxFunction` | 定数 |
+| `KEY_5` | `dxFunction` | 定数 |
+| `KEY_6` | `dxFunction` | 定数 |
+| `KEY_7` | `dxFunction` | 定数 |
+| `KEY_8` | `dxFunction` | 定数 |
+| `KEY_9` | `dxFunction` | 定数 |
+| `KEY_A` | `dxFunction` | 定数 |
+| `KEY_ADD` | `dxFunction` | 定数 |
+| `KEY_APOSTROPHE` | `dxFunction` | 定数 |
+| `KEY_APPS` | `dxFunction` | 定数 |
+| `KEY_AT` | `dxFunction` | 定数 |
+| `KEY_AX` | `dxFunction` | 定数 |
+| `KEY_B` | `dxFunction` | 定数 |
+| `KEY_BACK` | `dxFunction` | 定数 |
+| `KEY_BACKSLASH` | `dxFunction` | 定数 |
+| `KEY_C` | `dxFunction` | 定数 |
+| `KEY_CAPITAL` | `dxFunction` | 定数 |
+| `KEY_CIRCUMFLEX` | `dxFunction` | 定数 |
+| `KEY_COLON` | `dxFunction` | 定数 |
+| `KEY_COMMA` | `dxFunction` | 定数 |
+| `KEY_CONVERT` | `dxFunction` | 定数 |
+| `KEY_D` | `dxFunction` | 定数 |
+| `KEY_DECIMAL` | `dxFunction` | 定数 |
+| `KEY_DELETE` | `dxFunction` | 定数 |
+| `KEY_DIVIDE` | `dxFunction` | 定数 |
+| `KEY_DOWN` | `dxFunction` | 定数 |
+| `KEY_E` | `dxFunction` | 定数 |
+| `KEY_END` | `dxFunction` | 定数 |
+| `KEY_EQUALS` | `dxFunction` | 定数 |
+| `KEY_ESCAPE` | `dxFunction` | 定数 |
+| `KEY_F` | `dxFunction` | 定数 |
+| `KEY_F1` | `dxFunction` | 定数 |
+| `KEY_F10` | `dxFunction` | 定数 |
+| `KEY_F11` | `dxFunction` | 定数 |
+| `KEY_F12` | `dxFunction` | 定数 |
+| `KEY_F13` | `dxFunction` | 定数 |
+| `KEY_F14` | `dxFunction` | 定数 |
+| `KEY_F15` | `dxFunction` | 定数 |
+| `KEY_F2` | `dxFunction` | 定数 |
+| `KEY_F3` | `dxFunction` | 定数 |
+| `KEY_F4` | `dxFunction` | 定数 |
+| `KEY_F5` | `dxFunction` | 定数 |
+| `KEY_F6` | `dxFunction` | 定数 |
+| `KEY_F7` | `dxFunction` | 定数 |
+| `KEY_F8` | `dxFunction` | 定数 |
+| `KEY_F9` | `dxFunction` | 定数 |
+| `KEY_FREE` | `dxFunction` | 定数 |
+| `KEY_G` | `dxFunction` | 定数 |
+| `KEY_GRAVE` | `dxFunction` | 定数 |
+| `KEY_H` | `dxFunction` | 定数 |
+| `KEY_HOLD` | `dxFunction` | 定数 |
+| `KEY_HOME` | `dxFunction` | 定数 |
+| `KEY_I` | `dxFunction` | 定数 |
+| `KEY_INSERT` | `dxFunction` | 定数 |
+| `KEY_INVALID` | `dnhFunction` | 定数 |
+| `KEY_J` | `dxFunction` | 定数 |
+| `KEY_K` | `dxFunction` | 定数 |
+| `KEY_KANA` | `dxFunction` | 定数 |
+| `KEY_KANJI` | `dxFunction` | 定数 |
+| `KEY_L` | `dxFunction` | 定数 |
+| `KEY_LBRACKET` | `dxFunction` | 定数 |
+| `KEY_LCONTROL` | `dxFunction` | 定数 |
+| `KEY_LEFT` | `dxFunction` | 定数 |
+| `KEY_LMENU` | `dxFunction` | 定数 |
+| `KEY_LSHIFT` | `dxFunction` | 定数 |
+| `KEY_LWIN` | `dxFunction` | 定数 |
+| `KEY_M` | `dxFunction` | 定数 |
+| `KEY_MINUS` | `dxFunction` | 定数 |
+| `KEY_MULTIPLY` | `dxFunction` | 定数 |
+| `KEY_N` | `dxFunction` | 定数 |
+| `KEY_NEXT` | `dxFunction` | 定数 |
+| `KEY_NOCONVERT` | `dxFunction` | 定数 |
+| `KEY_NUMLOCK` | `dxFunction` | 定数 |
+| `KEY_NUMPAD0` | `dxFunction` | 定数 |
+| `KEY_NUMPAD1` | `dxFunction` | 定数 |
+| `KEY_NUMPAD2` | `dxFunction` | 定数 |
+| `KEY_NUMPAD3` | `dxFunction` | 定数 |
+| `KEY_NUMPAD4` | `dxFunction` | 定数 |
+| `KEY_NUMPAD5` | `dxFunction` | 定数 |
+| `KEY_NUMPAD6` | `dxFunction` | 定数 |
+| `KEY_NUMPAD7` | `dxFunction` | 定数 |
+| `KEY_NUMPAD8` | `dxFunction` | 定数 |
+| `KEY_NUMPAD9` | `dxFunction` | 定数 |
+| `KEY_NUMPADCOMMA` | `dxFunction` | 定数 |
+| `KEY_NUMPADENTER` | `dxFunction` | 定数 |
+| `KEY_NUMPADEQUALS` | `dxFunction` | 定数 |
+| `KEY_O` | `dxFunction` | 定数 |
+| `KEY_P` | `dxFunction` | 定数 |
+| `KEY_PAUSE` | `dxFunction` | 定数 |
+| `KEY_PERIOD` | `dxFunction` | 定数 |
+| `KEY_POWER` | `dxFunction` | 定数 |
+| `KEY_PRIOR` | `dxFunction` | 定数 |
+| `KEY_PULL` | `dxFunction` | 定数 |
+| `KEY_PUSH` | `dxFunction` | 定数 |
+| `KEY_Q` | `dxFunction` | 定数 |
+| `KEY_R` | `dxFunction` | 定数 |
+| `KEY_RBRACKET` | `dxFunction` | 定数 |
+| `KEY_RCONTROL` | `dxFunction` | 定数 |
+| `KEY_RETURN` | `dxFunction` | 定数 |
+| `KEY_RIGHT` | `dxFunction` | 定数 |
+| `KEY_RMENU` | `dxFunction` | 定数 |
+| `KEY_RSHIFT` | `dxFunction` | 定数 |
+| `KEY_RWIN` | `dxFunction` | 定数 |
+| `KEY_S` | `dxFunction` | 定数 |
+| `KEY_SCROLL` | `dxFunction` | 定数 |
+| `KEY_SEMICOLON` | `dxFunction` | 定数 |
+| `KEY_SLASH` | `dxFunction` | 定数 |
+| `KEY_SLEEP` | `dxFunction` | 定数 |
+| `KEY_SPACE` | `dxFunction` | 定数 |
+| `KEY_STOP` | `dxFunction` | 定数 |
+| `KEY_SUBTRACT` | `dxFunction` | 定数 |
+| `KEY_SYSRQ` | `dxFunction` | 定数 |
+| `KEY_T` | `dxFunction` | 定数 |
+| `KEY_TAB` | `dxFunction` | 定数 |
+| `KEY_U` | `dxFunction` | 定数 |
+| `KEY_UNDERLINE` | `dxFunction` | 定数 |
+| `KEY_UNLABELED` | `dxFunction` | 定数 |
+| `KEY_UP` | `dxFunction` | 定数 |
+| `KEY_V` | `dxFunction` | 定数 |
+| `KEY_W` | `dxFunction` | 定数 |
+| `KEY_X` | `dxFunction` | 定数 |
+| `KEY_Y` | `dxFunction` | 定数 |
+| `KEY_YEN` | `dxFunction` | 定数 |
+| `KEY_Z` | `dxFunction` | 定数 |
+| `MOUSE_LEFT` | `dxFunction` | 定数 |
+| `MOUSE_MIDDLE` | `dxFunction` | 定数 |
+| `MOUSE_RIGHT` | `dxFunction` | 定数 |
+| `NO_CHANGE` | `stgFunction` | 定数 |
+| `NULL` | `commonFunction` | 定数 |
+| `OBJ_CURVE_LASER` | `stgFunction` | 定数 |
+| `OBJ_ENEMY` | `stgFunction` | 定数 |
+| `OBJ_ENEMY_BOSS` | `stgFunction` | 定数 |
+| `OBJ_ENEMY_BOSS_SCENE` | `stgFunction` | 定数 |
+| `OBJ_FILE_BINARY` | `dxFunction` | 定数 |
+| `OBJ_FILE_TEXT` | `dxFunction` | 定数 |
+| `OBJ_ITEM` | `stgFunction` | 定数 |
+| `OBJ_LOOSE_LASER` | `stgFunction` | 定数 |
+| `OBJ_MESH` | `dxFunction` | 定数 |
+| `OBJ_PLAYER` | `stgFunction` | 定数 |
+| `OBJ_PRIMITIVE_2D` | `dxFunction` | 定数 |
+| `OBJ_PRIMITIVE_3D` | `dxFunction` | 定数 |
+| `OBJ_SHADER` | `dxFunction` | 定数 |
+| `OBJ_SHOT` | `stgFunction` | 定数 |
+| `OBJ_SOUND` | `dxFunction` | 定数 |
+| `OBJ_SPELL` | `stgFunction` | 定数 |
+| `OBJ_SPELL_MANAGE` | `stgFunction` | 定数 |
+| `OBJ_SPRITE_2D` | `dxFunction` | 定数 |
+| `OBJ_SPRITE_3D` | `dxFunction` | 定数 |
+| `OBJ_SPRITE_LIST_2D` | `dxFunction` | 定数 |
+| `OBJ_STRAIGHT_LASER` | `stgFunction` | 定数 |
+| `OBJ_TEXT` | `dxFunction` | 定数 |
+| `OBJ_TRAJECTORY_3D` | `dxFunction` | 定数 |
+| `PRIMITIVE_LINELIST` | `dxFunction` | 定数 |
+| `PRIMITIVE_LINESTRIP` | `dxFunction` | 定数 |
+| `PRIMITIVE_POINT_LIST` | `dxFunction` | 定数 |
+| `PRIMITIVE_TRIANGLEFAN` | `dxFunction` | 定数 |
+| `PRIMITIVE_TRIANGLELIST` | `dxFunction` | 定数 |
+| `PRIMITIVE_TRIANGLESTRIP` | `dxFunction` | 定数 |
+| `REPLAY_COMMENT` | `stgControlFunction` | 定数 |
+| `REPLAY_DATE_TIME` | `stgControlFunction` | 定数 |
+| `REPLAY_FILE_PATH` | `stgControlFunction` | 定数 |
+| `REPLAY_FPS_AVERAGE` | `stgControlFunction` | 定数 |
+| `REPLAY_INDEX_ACTIVE` | `stgControlFunction` | 定数 |
+| `REPLAY_INDEX_DIGIT_MAX` | `stgControlFunction` | 定数 |
+| `REPLAY_INDEX_DIGIT_MIN` | `stgControlFunction` | 定数 |
+| `REPLAY_INDEX_USER` | `stgControlFunction` | 定数 |
+| `REPLAY_PLAYER_NAME` | `stgControlFunction` | 定数 |
+| `REPLAY_STAGE_INDEX_LIST` | `stgControlFunction` | 定数 |
+| `REPLAY_STAGE_LAST_SCORE_LIST` | `stgControlFunction` | 定数 |
+| `REPLAY_STAGE_START_SCORE_LIST` | `stgControlFunction` | 定数 |
+| `REPLAY_TOTAL_SCORE` | `stgControlFunction` | 定数 |
+| `REPLAY_USER_NAME` | `stgControlFunction` | 定数 |
+| `RESULT_CANCEL` | `stgControlFunction` | 定数 |
+| `RESULT_END` | `stgControlFunction` | 定数 |
+| `RESULT_RETRY` | `stgControlFunction` | 定数 |
+| `RESULT_SAVE_REPLAY` | `stgControlFunction` | 定数 |
+| `SCREEN_HEIGHT` | `stgFunction` | 定数 |
+| `SCREEN_WIDTH` | `stgFunction` | 定数 |
+| `SOUND_BGM` | `dxFunction` | 定数 |
+| `SOUND_SE` | `dxFunction` | 定数 |
+| `SOUND_VOICE` | `dxFunction` | 定数 |
+| `STAGE_RESULT_BREAK_OFF` | `stgPackageFunction` | 定数 |
+| `STAGE_RESULT_CLEARED` | `stgPackageFunction` | 定数 |
+| `STAGE_RESULT_PLAYER_DOWN` | `stgPackageFunction` | 定数 |
+| `STAGE_STATE_FINISHED` | `stgPackageFunction` | 定数 |
+| `STATE_DOWN` | `stgFunction` | 定数 |
+| `STATE_END` | `stgFunction` | 定数 |
+| `STATE_HIT` | `stgFunction` | 定数 |
+| `STATE_NORMAL` | `stgFunction` | 定数 |
+| `TARGET_ALL` | `stgFunction` | 定数 |
+| `TARGET_ENEMY` | `stgFunction` | 定数 |
+| `TARGET_PLAYER` | `stgFunction` | 定数 |
+| `TYPE_ALL` | `stgFunction` | 定数 |
+| `TYPE_CHILD` | `stgFunction` | 定数 |
+| `TYPE_FADE` | `stgFunction` | 定数 |
+| `TYPE_IMMEDIATE` | `stgFunction` | 定数 |
+| `TYPE_ITEM` | `stgFunction` | 定数 |
+| `TYPE_SCRIPT_ALL` | `stgControlFunction` | 定数 |
+| `TYPE_SCRIPT_PACKAGE` | `stgControlFunction` | 定数 |
+| `TYPE_SCRIPT_PLAYER` | `stgControlFunction` | 定数 |
+| `TYPE_SCRIPT_PLURAL` | `stgControlFunction` | 定数 |
+| `TYPE_SCRIPT_SINGLE` | `stgControlFunction` | 定数 |
+| `TYPE_SCRIPT_STAGE` | `stgControlFunction` | 定数 |
+| `TYPE_SHOT` | `stgFunction` | 定数 |
+| `VK_BOMB` | `dnhFunction` | 定数 |
+| `VK_CANCEL` | `dnhFunction` | 定数 |
+| `VK_DOWN` | `dnhFunction` | 定数 |
+| `VK_LEFT` | `dnhFunction` | 定数 |
+| `VK_OK` | `dnhFunction` | 定数 |
+| `VK_PAUSE` | `dnhFunction` | 定数 |
+| `VK_RIGHT` | `dnhFunction` | 定数 |
+| `VK_SHOT` | `dnhFunction` | 定数 |
+| `VK_SLOWMOVE` | `dnhFunction` | 定数 |
+| `VK_SPELL` | `dnhFunction` | 定数 |
+| `VK_UP` | `dnhFunction` | 定数 |
+| `VK_USER1` | `dnhFunction` | 定数 |
+| `VK_USER2` | `dnhFunction` | 定数 |
+| `VK_USER_ID_PLAYER` | `dnhFunction` | 定数 |
+| `VK_USER_ID_STAGE` | `dnhFunction` | 定数 |
+| `__stgEndFunction__` | `stgEndFunction` | 内部 |
+| `__stgPauseFunction__` | `stgPauseFunction` | 内部 |
+| `__stgReplaySaveFunction__` | `stgReplaySaveFunction` | 内部 |
+| `__stgSystemFunction__` | `stgSystemFunction` | 内部 |
+| `false` | `operations` | 定数 |
+| `pi` | `operations` | 定数 |
+| `true` | `operations` | 定数 |
